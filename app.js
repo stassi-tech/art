@@ -6,7 +6,7 @@ const $ = (id) => document.getElementById(id);
 // d'oublier d'en mettre un à jour et de finir avec deux numéros différents affichés selon l'écran. À
 // CHAQUE livraison : mettre à jour CETTE ligne (et elle seule pour le numéro affiché), plus les
 // paramètres ?v= de app.js/style.css dans le <head> de index.html (cache-busting, sujet séparé).
-const APP_VERSION = 'v345';
+const APP_VERSION = 'v346';
 // v257 (profilage sur téléphone : chaque case cochée reconstruit la liste des ~500 artistes, triée avec localeCompare(…, 'fr')) :
 // sur mobile, « a.localeCompare(b, 'fr') » recrée en interne un comparateur de langue à CHAQUE comparaison — très lent (des milliers
 // de comparisons par tri). Ce correctif garde un comparateur Intl.Collator par couple (langue, options) et le réutilise : même
@@ -1902,6 +1902,10 @@ allFields.forEach(({ key, input }) => {
 // est collé au suivant dans un composé allemand (« Kunsthistorisches », « Kunstmuseum »...) — la
 // limite de mot n'est alors imposée qu'au début, pas à la fin.
 const PRONUNCIATION_FIXES = {
+  // v338 (atelier de prononciation, export du 28 nov 23:54) : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
+  'nina cust': 'Ni-na Kust',  // v346 : atelier du 28 nov
+  'the menin road': 'the ménine rôde',  // v346 : atelier du 28 nov
+  'thomas eakins': 'tomasse ikins',  // v346 : atelier du 28 nov
   // v338 (atelier de prononciation, export du 25 nov 07:25) : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
   'grinling gibbons': 'grinn-lingg guib-eunsse',  // v344 : atelier du 25 nov
   // v338 (atelier de prononciation, export du 23 nov 22:12) : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
@@ -2908,6 +2912,29 @@ const PRONUNCIATION_FIXES = {
   'trumbull': 'Treume-beul',  // v342 : atelier du 23 nov soir
   // v338 (atelier de prononciation, export du 25 nov 07:25) : nouveaux mots pour cette voix / table commune.
   'gainsborough': 'gaine-sbeuro',  // v344 : atelier du 25 nov
+  // v338 (atelier de prononciation, export du 28 nov 23:54) : nouveaux mots pour cette voix / table commune.
+  'absalon': 'absalonn',  // v346 : atelier du 28 nov
+  'arachné': 'arakné',  // v346 : atelier du 28 nov
+  'atheneum': 'athénéomm',  // v346 : atelier du 28 nov
+  'bernt': 'berntte',  // v346 : atelier du 28 nov
+  'capodimonte': 'capodimonté',  // v346 : atelier du 28 nov
+  'chintamani': 'tchinn-ta-ma-ni',  // v346 : atelier du 28 nov
+  'cotopaxi': 'cotopaksi',  // v346 : atelier du 28 nov
+  'floris': 'floriss',  // v346 : atelier du 28 nov
+  'francesco': 'franttchesko',  // v346 : atelier du 28 nov
+  'galeazzo': 'galéattzo',  // v346 : atelier du 28 nov
+  'gloriosa': 'gloriosâ',  // v346 : atelier du 28 nov
+  'kauffmann': 'kofmanne',  // v346 : atelier du 28 nov
+  'mazzola': 'matzola',  // v346 : atelier du 28 nov
+  'moholy-nagy': 'Mo-ho-li Nodj',  // v346 : atelier du 28 nov
+  'newton': 'newton',  // v346 : atelier du 28 nov
+  'nollekens': 'nolékénss',  // v346 : atelier du 28 nov
+  'portici': 'portitchi',  // v346 : atelier du 28 nov
+  'primaticcio': 'primatitchio',  // v346 : atelier du 28 nov
+  'sand': 'sande',  // v346 : atelier du 28 nov
+  'sanvitale': 'sanvitâl-lé',  // v346 : atelier du 28 nov
+  'serapion': 'sérapion',  // v346 : atelier du 28 nov
+  'thou': 'tou',  // v346 : atelier du 28 nov
 };
 // Corrections qui dépendent de la nationalité de l'artiste (ex. « Michael » se prononce à
 // l'anglaise pour un artiste anglais, mais pas pour un Michael allemand/autrichien/néerlandais).
@@ -2969,6 +2996,9 @@ const PHONE_PRONUNCIATION = {
   'baldung': 'baldoung',  // v342 : atelier du 23 nov soir
   'cattaneo': 'kattanéo',  // v342 : atelier du 23 nov soir
   'cuyp': 'keup',  // v342 : atelier du 23 nov soir
+  // v338 (atelier de prononciation, export du 28 nov 23:54) : nouveaux mots pour cette voix / table commune.
+  'bernt': 'bernte',  // v346 : atelier du 28 nov
+  'thou': '',  // v346 : atelier du 28 nov
 };
 const PHONE_PRONUNCIATION_CA = {
   // v338 (atelier de prononciation, export du 25 nov 07:25) : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
@@ -3013,6 +3043,10 @@ const PRONUNCIATION_BY_VOICE = {
   'français canada': PHONE_PRONUNCIATION_CA,
   // Une table par voix, repérée par un morceau de son nom. Seules les écritures qui diffèrent de la table commune y figurent ; '' = lire le mot tel quel.
   'hortense': {
+  // v338 (atelier de prononciation, export du 28 nov 23:54) : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
+  'nina cust': 'Ni-na Keuste',  // v346 : atelier du 28 nov
+  'the menin road': 'the ménine rôd',  // v346 : atelier du 28 nov
+  'thomas eakins': 'tomasse ikinse',  // v346 : atelier du 28 nov
   // v338 (atelier de prononciation, export du 18 nov 09:09) : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
   'fine arts': 'faï-nartse',  // v338 : atelier du 18 nov
   'lander\'s peak': 'lénderss-pik',  // v338 : atelier du 18 nov
@@ -3142,6 +3176,20 @@ const PRONUNCIATION_BY_VOICE = {
   'massena': 'massénâ',  // v342 : atelier du 23 nov soir
   'thècle': 'tècl',  // v342 : atelier du 23 nov soir
   'trumbull': 'Treume-beule',  // v342 : atelier du 23 nov soir
+  // v338 (atelier de prononciation, export du 28 nov 23:54) : nouveaux mots pour cette voix / table commune.
+  'absalon': 'absalonne',  // v346 : atelier du 28 nov
+  'arachné': 'arâkné',  // v346 : atelier du 28 nov
+  'atheneum': 'athénéhomm',  // v346 : atelier du 28 nov
+  'bernt': 'bernntt',  // v346 : atelier du 28 nov
+  'chintamani': 'tchinne-ta-ma-ni',  // v346 : atelier du 28 nov
+  'francesco': 'franttcheskô',  // v346 : atelier du 28 nov
+  'mazzola': 'mattzola',  // v346 : atelier du 28 nov
+  'nollekens': 'nolékennsse',  // v346 : atelier du 28 nov
+  'portici': 'portittchi',  // v346 : atelier du 28 nov
+  'primaticcio': 'primatittchio',  // v346 : atelier du 28 nov
+  'roslin': 'rosslinn',  // v346 : atelier du 28 nov
+  'sand': 'sandd',  // v346 : atelier du 28 nov
+  'tarcisius': 'tarcisiusse',  // v346 : atelier du 28 nov
   },
   'charline': {
     // v269 : atelier du 30 oct 22:18 : table complète de la voix (remplace les écritures précédentes) ; les écritures « conservées » sont absentes de l'export.
@@ -3174,6 +3222,10 @@ const PRONUNCIATION_BY_VOICE = {
 
   },
   'julie': {
+  // v338 (atelier de prononciation, export du 28 nov 23:54) : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
+  'nina cust': 'Ni-na Keuste',  // v346 : atelier du 28 nov
+  'the menin road': 'the ménine rôd',  // v346 : atelier du 28 nov
+  'thomas eakins': 'tomasse ikinse',  // v346 : atelier du 28 nov
   // v338 (atelier de prononciation, export du 18 nov 09:09) : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
   'fine arts': 'faï-nartse',  // v338 : atelier du 18 nov
   'lander\'s peak': 'lénderss-pik',  // v338 : atelier du 18 nov
@@ -3302,8 +3354,26 @@ const PRONUNCIATION_BY_VOICE = {
   'cuyp': 'koeup',  // v342 : atelier du 23 nov soir
   'massena': 'massénâ',  // v342 : atelier du 23 nov soir
   'thècle': 'tècl',  // v342 : atelier du 23 nov soir
+  // v338 (atelier de prononciation, export du 28 nov 23:54) : nouveaux mots pour cette voix / table commune.
+  'absalon': 'absalonne',  // v346 : atelier du 28 nov
+  'arachné': 'arâkné',  // v346 : atelier du 28 nov
+  'atheneum': 'athénéhomm',  // v346 : atelier du 28 nov
+  'bernt': 'bernntt',  // v346 : atelier du 28 nov
+  'chintamani': 'tchinne-ta-ma-ni',  // v346 : atelier du 28 nov
+  'francesco': 'franttcheskô',  // v346 : atelier du 28 nov
+  'mazzola': 'mattzola',  // v346 : atelier du 28 nov
+  'nollekens': 'nolékennsse',  // v346 : atelier du 28 nov
+  'portici': 'portittchi',  // v346 : atelier du 28 nov
+  'primaticcio': 'primatittchio',  // v346 : atelier du 28 nov
+  'roslin': 'rosslinn',  // v346 : atelier du 28 nov
+  'sand': 'sandd',  // v346 : atelier du 28 nov
+  'tarcisius': 'tarcisiusse',  // v346 : atelier du 28 nov
   },
   'paul': {
+  // v338 (atelier de prononciation, export du 28 nov 23:54) : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
+  'nina cust': 'Ni-na Keuste',  // v346 : atelier du 28 nov
+  'the menin road': 'the ménine rôd',  // v346 : atelier du 28 nov
+  'thomas eakins': 'tomasse ikinse',  // v346 : atelier du 28 nov
   // v338 (atelier de prononciation, export du 18 nov 09:09) : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
   'fine arts': 'faï-nartse',  // v338 : atelier du 18 nov
   'lander\'s peak': 'lénderss-pik',  // v338 : atelier du 18 nov
@@ -3427,6 +3497,20 @@ const PRONUNCIATION_BY_VOICE = {
   'cuyp': 'koeup',  // v342 : atelier du 23 nov soir
   'massena': 'massénâ',  // v342 : atelier du 23 nov soir
   'thècle': 'tècl',  // v342 : atelier du 23 nov soir
+  // v338 (atelier de prononciation, export du 28 nov 23:54) : nouveaux mots pour cette voix / table commune.
+  'absalon': 'absalonne',  // v346 : atelier du 28 nov
+  'arachné': 'arâkné',  // v346 : atelier du 28 nov
+  'atheneum': 'athénéhomm',  // v346 : atelier du 28 nov
+  'bernt': 'bernntt',  // v346 : atelier du 28 nov
+  'chintamani': 'tchinne-ta-ma-ni',  // v346 : atelier du 28 nov
+  'francesco': 'franttcheskô',  // v346 : atelier du 28 nov
+  'mazzola': 'mattzola',  // v346 : atelier du 28 nov
+  'nollekens': 'nolékennsse',  // v346 : atelier du 28 nov
+  'portici': 'portittchi',  // v346 : atelier du 28 nov
+  'primaticcio': 'primatittchio',  // v346 : atelier du 28 nov
+  'roslin': 'rosslinn',  // v346 : atelier du 28 nov
+  'sand': 'sandd',  // v346 : atelier du 28 nov
+  'tarcisius': 'tarcisiusse',  // v346 : atelier du 28 nov
   },
   'gerard': {
     'giusto di menabuoi': 'djousto di ménabw-oï',  // v276 : atelier du 2 nov
@@ -3553,6 +3637,8 @@ const PRONUNCIATION_BY_VOICE = {
     'mrs.': 'miss-izz',  // v303 : atelier du 12 nov
     'mrs': 'miss-izz',  // v303 : atelier du 12 nov
 
+  // v338 (atelier de prononciation, export du 28 nov 23:54) : nouveaux mots pour cette voix / table commune.
+  'atheneum': 'athénéhomm',  // v346 : atelier du 28 nov
   },
   'fabrice': {
     // v269 : atelier du 30 oct 22:18 : table complète de la voix (remplace les écritures précédentes) ; les écritures « conservées » sont absentes de l'export.
