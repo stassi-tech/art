@@ -6,7 +6,7 @@ const $ = (id) => document.getElementById(id);
 // d'oublier d'en mettre un à jour et de finir avec deux numéros différents affichés selon l'écran. À
 // CHAQUE livraison : mettre à jour CETTE ligne (et elle seule pour le numéro affiché), plus les
 // paramètres ?v= de app.js/style.css dans le <head> de index.html (cache-busting, sujet séparé).
-const APP_VERSION = 'v349';
+const APP_VERSION = 'v350';
 // v257 (profilage sur téléphone : chaque case cochée reconstruit la liste des ~500 artistes, triée avec localeCompare(…, 'fr')) :
 // sur mobile, « a.localeCompare(b, 'fr') » recrée en interne un comparateur de langue à CHAQUE comparaison — très lent (des milliers
 // de comparisons par tri). Ce correctif garde un comparateur Intl.Collator par couple (langue, options) et le réutilise : même
@@ -3972,19 +3972,20 @@ function fixSpeechPronunciation(text) {
   // v163 (retour Stéphane : « peint en 1773, 1774 : ça fait sec ») : deux années qui se suivent ou reliées par un tiret se disent
   // naturellement : « en 1773-1774 » → « entre 1773 et 1774 », « de 1810-1850 » → « de 1810 à 1850 »,
   // « vers 1773-74 » → « vers 1773 ou 1774 ». Avec une virgule, seulement si les deux années se suivent (1773, 1774).
-  out = out.replace(/(?<![\p{L}\p{N}.,])(?:(en|de|du|vers|environ|autour de|entre|depuis)\s+)?(1\d{3}|20\d{2})(\s*[-–—\/]\s*|,\s+)(1\d{3}|20\d{2}|\d{2})(?![\p{L}\p{N}])(?![.,]\d)/giu, (m, prep, a, sep, bRaw) => {
+  out = out.replace(/(?<![\p{L}\p{N}.,])(?:(en|de|du|vers|environ|autour de|entre|depuis)\s+)?(1\d{3}|20\d{2})(\s*[-‐‑‒–—−\/]\s*|,\s+)(1\d{3}|20\d{2}|\d{2})(?![\p{L}\p{N}])(?![.,]\d)/giu, (m, prep, a, sep, bRaw) => {
     const y1 = Number(a); let y2 = Number(bRaw);
     if (bRaw.length === 2) y2 = Math.floor(y1 / 100) * 100 + y2;
     const isComma = sep.includes(',');
     if (y2 <= y1 || (isComma && y2 - y1 !== 1)) return m;
     const p = (prep || '').toLowerCase();
+    // v350 (retour Stéphane, Matisse « 1909-1910 » : « la voix ne dit que 1909 ») : « et dix » ne s'entendait pas comme une année : sous 20, on redit l'année entière, et une plage sans mot devant se dit « entre … et … ».
     // v188 (retour Stéphane, Drouais « peint en 1763-1764 » : « ça fait sec ») : à l'oral on ne répète pas le siècle de la 2e année :
     // « en dix-sept cent soixante-trois et soixante-quatre », « entre dix-sept cent soixante-trois et soixante-six ».
     // (Si le siècle change, ou si la 2e année est de la forme « dix-huit cent un », on garde la forme complète.)
-    const y2w = (Math.floor(y1 / 100) === Math.floor(y2 / 100) && y1 >= 1100 && y2 < 2000 && y2 % 100 >= 10) ? frBelow100(y2 % 100) : frYearInWords(y2);
+    const y2w = (Math.floor(y1 / 100) === Math.floor(y2 / 100) && y1 >= 1100 && y2 < 2000 && y2 % 100 >= 20) ? frBelow100(y2 % 100) : frYearInWords(y2);
     if (p === 'de' || p === 'du' || p === 'depuis') return `${prep} ${y1} à ${y2}`;
     if (p === 'vers' || p === 'environ' || p === 'autour de') return `${prep} ${frYearInWords(y1)} ou ${y2w}`;
-    if (y2 === y1 + 1 && p !== 'entre') return `${p === 'en' ? prep + ' ' : ''}${frYearInWords(y1)} et ${y2w}`;
+    if (y2 === y1 + 1 && p !== 'entre' && (p !== '' || isComma)) return `${p === 'en' ? prep + ' ' : ''}${frYearInWords(y1)} et ${y2w}`;
     return `entre ${frYearInWords(y1)} et ${y2w}`;
   });
   out = out.replace(/(?<![\p{L}\p{N}])(?<!\d[.,])(1\d{3}|20\d{2})(?![\p{L}\p{N}])(?![.,]\d)/gu, (m, y) => frYearInWords(Number(y)));
