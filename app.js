@@ -6,7 +6,7 @@ const $ = (id) => document.getElementById(id);
 // d'oublier d'en mettre un à jour et de finir avec deux numéros différents affichés selon l'écran. À
 // CHAQUE livraison : mettre à jour CETTE ligne (et elle seule pour le numéro affiché), plus les
 // paramètres ?v= de app.js/style.css dans le <head> de index.html (cache-busting, sujet séparé).
-const APP_VERSION = 'v347';
+const APP_VERSION = 'v348';
 // v257 (profilage sur téléphone : chaque case cochée reconstruit la liste des ~500 artistes, triée avec localeCompare(…, 'fr')) :
 // sur mobile, « a.localeCompare(b, 'fr') » recrée en interne un comparateur de langue à CHAQUE comparaison — très lent (des milliers
 // de comparisons par tri). Ce correctif garde un comparateur Intl.Collator par couple (langue, options) et le réutilise : même
@@ -10600,7 +10600,7 @@ function chronoYearOf(w) {
 
 function chronoShowQuestion() {
   setMobileInstructionState(['chrono-instruction', 'chrono-instruction-hint'], chronoIndex);
-  speechSynthesis.cancel();
+  speechEpoch++; speechSynthesis.cancel();   // v348 : « Vrai/Faux : la voix continue sa correction quand on passe à l'image suivante » — cancel() déclenche le onend de la phrase coupée, dont le rappel enchaînait la suite de la correction : on change d'époque (comme showPanel) pour qu'elle ne se déclenche plus
   chronoTimers.forEach(clearTimeout); chronoTimers = [];
   chronoAnswered = false;
   const q = CHRONO_SESSION[chronoIndex];
@@ -11085,7 +11085,7 @@ function famOrdinalWord(i) {
 // attachZoomHold) l'a remplacée avec succès — plus simple à comprendre et à utiliser.
 function famShowQuestion() {
   setMobileInstructionState(['fam-instruction'], famIndex);
-  speechSynthesis.cancel();
+  speechEpoch++; speechSynthesis.cancel();   // v348 : « Vrai/Faux : la voix continue sa correction quand on passe à l'image suivante » — cancel() déclenche le onend de la phrase coupée, dont le rappel enchaînait la suite de la correction : on change d'époque (comme showPanel) pour qu'elle ne se déclenche plus
   famTimers.forEach(clearTimeout); famTimers = [];
   famSelectedImages = [];
   // Bref délai de sécurité avant que la sélection ne devienne possible (famStep !== 0 bloque les
@@ -11627,7 +11627,7 @@ $('vf-start-button')?.addEventListener('click', async () => {
 
 function vfShowQuestion() {
   setMobileInstructionState(['vf-instruction'], vfIndex);
-  speechSynthesis.cancel();
+  speechEpoch++; speechSynthesis.cancel();   // v348 : « Vrai/Faux : la voix continue sa correction quand on passe à l'image suivante » — cancel() déclenche le onend de la phrase coupée, dont le rappel enchaînait la suite de la correction : on change d'époque (comme showPanel) pour qu'elle ne se déclenche plus
   vfTimers.forEach(clearTimeout); vfTimers = [];
   vfAnswered = false;
   const q = VF_SESSION[vfIndex];
@@ -12068,7 +12068,7 @@ $('recon-launch-first-button')?.addEventListener('click', () => {
 });
 function reconShowQuestion() {
   setMobileInstructionState(['recon-instruction'], reconIndex);
-  speechSynthesis.cancel();
+  speechEpoch++; speechSynthesis.cancel();   // v348 : « Vrai/Faux : la voix continue sa correction quand on passe à l'image suivante » — cancel() déclenche le onend de la phrase coupée, dont le rappel enchaînait la suite de la correction : on change d'époque (comme showPanel) pour qu'elle ne se déclenche plus
   reconTimers.forEach(clearTimeout); reconTimers = [];
   // Même correction que pour Intrus : bref délai de sécurité avant que les choix deviennent
   // cliquables, pour éviter qu'un tap trop rapide juste après « Suivant » ne réponde par accident.
@@ -16473,7 +16473,7 @@ $('intrus-launch-first-button')?.addEventListener('click', () => {
 });
 function intrusShowQuestion() {
   setMobileInstructionState(['intrus-instruction'], intrusIndex);
-  speechSynthesis.cancel();
+  speechEpoch++; speechSynthesis.cancel();   // v348 : « Vrai/Faux : la voix continue sa correction quand on passe à l'image suivante » — cancel() déclenche le onend de la phrase coupée, dont le rappel enchaînait la suite de la correction : on change d'époque (comme showPanel) pour qu'elle ne se déclenche plus
   intrusTimers.forEach(clearTimeout); intrusTimers = [];
   // Bref délai de sécurité avant que les images ne deviennent cliquables : sur un tap rapide
   // (bouton « Suivant » puis nouvelle image au même endroit à l'écran), le second tap pouvait
