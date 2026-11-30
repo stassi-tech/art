@@ -6,7 +6,7 @@ const $ = (id) => document.getElementById(id);
 // d'oublier d'en mettre un à jour et de finir avec deux numéros différents affichés selon l'écran. À
 // CHAQUE livraison : mettre à jour CETTE ligne (et elle seule pour le numéro affiché), plus les
 // paramètres ?v= de app.js/style.css dans le <head> de index.html (cache-busting, sujet séparé).
-const APP_VERSION = 'v348';
+const APP_VERSION = 'v349';
 // v257 (profilage sur téléphone : chaque case cochée reconstruit la liste des ~500 artistes, triée avec localeCompare(…, 'fr')) :
 // sur mobile, « a.localeCompare(b, 'fr') » recrée en interne un comparateur de langue à CHAQUE comparaison — très lent (des milliers
 // de comparisons par tri). Ce correctif garde un comparateur Intl.Collator par couple (langue, options) et le réutilise : même
@@ -1902,6 +1902,12 @@ allFields.forEach(({ key, input }) => {
 // est collé au suivant dans un composé allemand (« Kunsthistorisches », « Kunstmuseum »...) — la
 // limite de mot n'est alors imposée qu'au début, pas à la fin.
 const PRONUNCIATION_FIXES = {
+  // v338 (atelier de prononciation, export du 30 nov 23:03) : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
+  'egmond aan zee': 'Ekh-montt ann Zé',  // v349 : atelier du 30 nov
+  'gerard ter borch': 'guérarte tèr bork',  // v349 : atelier du 30 nov
+  'norton simon': 'nortonne saïmonne',  // v349 : atelier du 30 nov
+  'saint andré': 'Saint-André',  // v349 : atelier du 30 nov
+  'virgo inter virgines': 'virgô innttère virguinèsse',  // v349 : atelier du 30 nov
   // v338 (atelier de prononciation, export du 28 nov 23:54) : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
   'nina cust': 'Ni-na Kust',  // v346 : atelier du 28 nov
   'the menin road': 'the ménine rôde',  // v346 : atelier du 28 nov
@@ -2935,6 +2941,32 @@ const PRONUNCIATION_FIXES = {
   'sanvitale': 'sanvitâl-lé',  // v346 : atelier du 28 nov
   'serapion': 'sérapion',  // v346 : atelier du 28 nov
   'thou': 'tou',  // v346 : atelier du 28 nov
+  // v338 (atelier de prononciation, export du 30 nov 23:03) : nouveaux mots pour cette voix / table commune.
+  'absinthe': 'absinte',  // v349 : atelier du 30 nov
+  'augsburg': 'augsbour',  // v349 : atelier du 30 nov
+  'colomb': 'colon',  // v349 : atelier du 30 nov
+  'farnesina': 'farnézinâ',  // v349 : atelier du 30 nov
+  'greenwich': 'grénitch',  // v349 : atelier du 30 nov
+  'issos': 'issosse',  // v349 : atelier du 30 nov
+  'kaisheim': 'kaïz-aïe-me',  // v349 : atelier du 30 nov
+  'keppel': 'képel',  // v349 : atelier du 30 nov
+  'königstein': 'keuniggchtayne',  // v349 : atelier du 30 nov
+  'lenbachhaus': 'lemmbak-haousse',  // v349 : atelier du 30 nov
+  'medici': 'méditchi',  // v349 : atelier du 30 nov
+  'mocenigo': 'motchénigo',  // v349 : atelier du 30 nov
+  'mordaunt': 'mordénte',  // v349 : atelier du 30 nov
+  'nettuno': 'nettouno',  // v349 : atelier du 30 nov
+  'nordrhein-westfalen': 'nordde-raïne vesttfalène',  // v349 : atelier du 30 nov
+  'oeufs': 'eux',  // v349 : atelier du 30 nov
+  'ordóñez': 'ordognèze',  // v349 : atelier du 30 nov
+  'phaon': 'fand',  // v349 : atelier du 30 nov
+  'picture': 'piktcheure',  // v349 : atelier du 30 nov
+  'sankt': 'sankt',  // v349 : atelier du 30 nov
+  'senecio': 'sénécio',  // v349 : atelier du 30 nov
+  'verna': 'vernâ',  // v349 : atelier du 30 nov
+  'vigna': 'vignâ',  // v349 : atelier du 30 nov
+  'whistlejacket': 'wisseldjackett',  // v349 : atelier du 30 nov
+  'ezechiel': 'ézékièl',  // v349 : atelier du 30 nov
 };
 // Corrections qui dépendent de la nationalité de l'artiste (ex. « Michael » se prononce à
 // l'anglaise pour un artiste anglais, mais pas pour un Michael allemand/autrichien/néerlandais).
@@ -2960,6 +2992,9 @@ function deArtist(name) {
 // (atelier de prononciation, 16 oct) : écritures communes aux deux voix + écritures propres, identiques pour les deux.
 // Voix du smartphone (« français France » et « français Canada ») : tables réglées à l'oreille dans l'atelier de prononciation (export du 26 oct 11:51, v235).
 const PHONE_PRONUNCIATION = {
+  // v338 (atelier de prononciation, export du 30 nov 23:03) : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
+  'egmond aan zee': 'Ekhmontt ann Zé',  // v349 : atelier du 30 nov
+  'gerard ter borch': 'guérarte ter bork',  // v349 : atelier du 30 nov
   // v338 (atelier de prononciation, export du 25 nov 07:25) : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
   'grinling gibbons': 'grinn-lingg guibeunse',  // v344 : atelier du 25 nov
   // v338 (atelier de prononciation, export du 18 nov 09:09) : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
@@ -2999,8 +3034,15 @@ const PHONE_PRONUNCIATION = {
   // v338 (atelier de prononciation, export du 28 nov 23:54) : nouveaux mots pour cette voix / table commune.
   'bernt': 'bernte',  // v346 : atelier du 28 nov
   'thou': '',  // v346 : atelier du 28 nov
+  // v338 (atelier de prononciation, export du 30 nov 23:03) : nouveaux mots pour cette voix / table commune.
+  'königstein': '',  // v349 : atelier du 30 nov
+  'mordaunt': 'mordént',  // v349 : atelier du 30 nov
+  'phaon': 'faon',  // v349 : atelier du 30 nov
 };
 const PHONE_PRONUNCIATION_CA = {
+  // v338 (atelier de prononciation, export du 30 nov 23:03) : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
+  'egmond aan zee': 'Ekhmontt ann Zé',  // v349 : atelier du 30 nov
+  'gerard ter borch': 'guérarte ter bork',  // v349 : atelier du 30 nov
   // v338 (atelier de prononciation, export du 25 nov 07:25) : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
   'grinling gibbons': 'grinn-lingg guibeunse',  // v344 : atelier du 25 nov
   // v338 (atelier de prononciation, export du 18 nov 09:09) : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
@@ -3036,6 +3078,10 @@ const PHONE_PRONUNCIATION_CA = {
   // v338 (atelier de prononciation, export du 23 nov 22:12) : nouveaux mots pour cette voix / table commune.
   'baldung': 'baldoung',  // v342 : atelier du 23 nov soir
   'cattaneo': 'kattanéo',  // v342 : atelier du 23 nov soir
+  // v338 (atelier de prononciation, export du 30 nov 23:03) : nouveaux mots pour cette voix / table commune.
+  'königstein': '',  // v349 : atelier du 30 nov
+  'mordaunt': 'mordént',  // v349 : atelier du 30 nov
+  'phaon': 'faon',  // v349 : atelier du 30 nov
 };
 const PHONE_VOICE_KEYS = ['français france', 'français canada'];
 const PRONUNCIATION_BY_VOICE = {
@@ -3043,6 +3089,9 @@ const PRONUNCIATION_BY_VOICE = {
   'français canada': PHONE_PRONUNCIATION_CA,
   // Une table par voix, repérée par un morceau de son nom. Seules les écritures qui diffèrent de la table commune y figurent ; '' = lire le mot tel quel.
   'hortense': {
+  // v338 (atelier de prononciation, export du 30 nov 23:03) : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
+  'norton simon': 'nortonne saïmonn',  // v349 : atelier du 30 nov
+  'virgo inter virgines': 'virgô innttère virguinesse',  // v349 : atelier du 30 nov
   // v338 (atelier de prononciation, export du 28 nov 23:54) : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
   'nina cust': 'Ni-na Keuste',  // v346 : atelier du 28 nov
   'the menin road': 'the ménine rôd',  // v346 : atelier du 28 nov
@@ -3190,6 +3239,15 @@ const PRONUNCIATION_BY_VOICE = {
   'roslin': 'rosslinn',  // v346 : atelier du 28 nov
   'sand': 'sandd',  // v346 : atelier du 28 nov
   'tarcisius': 'tarcisiusse',  // v346 : atelier du 28 nov
+  // v338 (atelier de prononciation, export du 30 nov 23:03) : nouveaux mots pour cette voix / table commune.
+  'augsburg': 'auksbour',  // v349 : atelier du 30 nov
+  'königstein': 'keuniggchtaïne',  // v349 : atelier du 30 nov
+  'lenbachhaus': 'lemmbake-haousse',  // v349 : atelier du 30 nov
+  'mordaunt': 'mordèntt',  // v349 : atelier du 30 nov
+  'ordóñez': 'ordonièze',  // v349 : atelier du 30 nov
+  'picture': 'piktch-eure',  // v349 : atelier du 30 nov
+  'sankt': 'sanct',  // v349 : atelier du 30 nov
+  'whistlejacket': 'ouisseldjackett',  // v349 : atelier du 30 nov
   },
   'charline': {
     // v269 : atelier du 30 oct 22:18 : table complète de la voix (remplace les écritures précédentes) ; les écritures « conservées » sont absentes de l'export.
@@ -3222,6 +3280,9 @@ const PRONUNCIATION_BY_VOICE = {
 
   },
   'julie': {
+  // v338 (atelier de prononciation, export du 30 nov 23:03) : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
+  'norton simon': 'nortonne saïmonn',  // v349 : atelier du 30 nov
+  'virgo inter virgines': 'virgô innttère virguinesse',  // v349 : atelier du 30 nov
   // v338 (atelier de prononciation, export du 28 nov 23:54) : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
   'nina cust': 'Ni-na Keuste',  // v346 : atelier du 28 nov
   'the menin road': 'the ménine rôd',  // v346 : atelier du 28 nov
@@ -3368,8 +3429,19 @@ const PRONUNCIATION_BY_VOICE = {
   'roslin': 'rosslinn',  // v346 : atelier du 28 nov
   'sand': 'sandd',  // v346 : atelier du 28 nov
   'tarcisius': 'tarcisiusse',  // v346 : atelier du 28 nov
+  // v338 (atelier de prononciation, export du 30 nov 23:03) : nouveaux mots pour cette voix / table commune.
+  'augsburg': 'auksbour',  // v349 : atelier du 30 nov
+  'lenbachhaus': 'lemmbake-haousse',  // v349 : atelier du 30 nov
+  'mordaunt': 'mordèntt',  // v349 : atelier du 30 nov
+  'ordóñez': 'ordonièze',  // v349 : atelier du 30 nov
+  'picture': 'piktch-eure',  // v349 : atelier du 30 nov
+  'sankt': 'sanct',  // v349 : atelier du 30 nov
+  'whistlejacket': 'ouisseldjackett',  // v349 : atelier du 30 nov
   },
   'paul': {
+  // v338 (atelier de prononciation, export du 30 nov 23:03) : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
+  'norton simon': 'nortonne saïmonn',  // v349 : atelier du 30 nov
+  'virgo inter virgines': 'virgô innttère virguinesse',  // v349 : atelier du 30 nov
   // v338 (atelier de prononciation, export du 28 nov 23:54) : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
   'nina cust': 'Ni-na Keuste',  // v346 : atelier du 28 nov
   'the menin road': 'the ménine rôd',  // v346 : atelier du 28 nov
@@ -3511,6 +3583,14 @@ const PRONUNCIATION_BY_VOICE = {
   'roslin': 'rosslinn',  // v346 : atelier du 28 nov
   'sand': 'sandd',  // v346 : atelier du 28 nov
   'tarcisius': 'tarcisiusse',  // v346 : atelier du 28 nov
+  // v338 (atelier de prononciation, export du 30 nov 23:03) : nouveaux mots pour cette voix / table commune.
+  'augsburg': 'auksbour',  // v349 : atelier du 30 nov
+  'lenbachhaus': 'lemmbake-haousse',  // v349 : atelier du 30 nov
+  'mordaunt': 'mordèntt',  // v349 : atelier du 30 nov
+  'ordóñez': 'ordonièze',  // v349 : atelier du 30 nov
+  'picture': 'piktch-eure',  // v349 : atelier du 30 nov
+  'sankt': 'sanct',  // v349 : atelier du 30 nov
+  'whistlejacket': 'ouisseldjackett',  // v349 : atelier du 30 nov
   },
   'gerard': {
     'giusto di menabuoi': 'djousto di ménabw-oï',  // v276 : atelier du 2 nov
@@ -3695,6 +3775,8 @@ const PRONUNCIATION_BY_VOICE = {
     'von': 'von',  // v293 : atelier du 11 nov
   // v338 (atelier de prononciation, export du 23 nov 14:01) : nouveaux mots pour cette voix / table commune.
   'poison': 'pwason',  // v341 : atelier du 23 nov
+  // v338 (atelier de prononciation, export du 30 nov 23:03) : nouveaux mots pour cette voix / table commune.
+  'mordaunt': 'mordént',  // v349 : atelier du 30 nov
   },
   'rémy': {
     // v269 : atelier du 30 oct 22:18 : table complète de la voix (remplace les écritures précédentes) ; les écritures « conservées » sont absentes de l'export.
@@ -3733,6 +3815,8 @@ const PRONUNCIATION_BY_VOICE = {
   'vela': 'vél',  // v338 : atelier du 18 nov
   // v338 (atelier de prononciation, export du 23 nov 14:01) : nouveaux mots pour cette voix / table commune.
   'poison': 'pwason',  // v341 : atelier du 23 nov
+  // v338 (atelier de prononciation, export du 30 nov 23:03) : nouveaux mots pour cette voix / table commune.
+  'mordaunt': 'mordént',  // v349 : atelier du 30 nov
   },
   'eloise': {
     'cassai': 'casaille',  // v319 : atelier du 14 nov
@@ -4702,7 +4786,7 @@ function checkedQuestions() { return state.answers.filter((answer) => answer?.ch
 function ensembleSpoken(work) {
   const raw = String(work.cycle || '').trim();
   const m = raw.match(/^(?:un\s+|le\s+)?(triptyque|diptyque|polyptyque|retable)\s*\.?$/i);
-  if (!m) return /^partie\s/i.test(raw) ? `Il s’agit de la ${impLowerFirst(raw)}` : raw;   // v304 : « Partie centrale d'un polyptique perdu » → « Il s’agit de la partie centrale… »
+  if (!m) return /^partie\s/i.test(raw) ? `Il s’agit de la ${impLowerFirst(raw)}` : (raw ? `${/^tableau/i.test(String(work.nature || '').trim()) ? 'Ce tableau' : 'Cette œuvre'} fait partie d’un ensemble intitulé «\u00a0${raw}\u00a0»` : raw);   // v349 (retour Stéphane : « cette œuvre fait partie d'un ensemble intitulé … »)     // v304 : « Partie centrale d'un polyptique perdu » → « Il s’agit de la partie centrale… »
   const sujet = /^tableau/i.test(String(work.nature || '').trim()) ? 'Ce tableau' : 'Cette œuvre';
   return `${sujet} faisait partie d'un ${m[1].toLowerCase()}`;
 }
@@ -4913,8 +4997,10 @@ function showImpBioCredit(imageRef, linkId, textId) {
     commonsCreditCache[fileTitle] = label; apply(label);
   }).catch(() => { commonsCreditCache[fileTitle] = ''; });
 }
+const quizLoupe = attachProgressiveLoupe($('artwork-image')?.closest('figure'), $('artwork-image'), { mode: 'pan', maxLevel: 2, lazyTouch: true, zoomFor: (level) => [1, 1.8, 2.8][level] });   // v349
 function displayArtworkImage(work, altText, showSourceLink = false) {
   const image = $('artwork-image'); const message = $('image-message'); const source = imageSourceSized(work.image, 900);
+  if (image.dataset.originalSource !== source) quizLoupe?.setLevel(0);   // v349 : nouvelle œuvre = loupe remise à zéro ; la même œuvre (question → correction) garde son agrandissement
   image.dataset.originalSource = source; image.dataset.proxyTried = 'false'; image.src = source; image.alt = altText; message.classList.add('hidden');
   image.onerror = () => {
     if (image.dataset.proxyTried === 'false' && /^https?:/i.test(image.dataset.originalSource)) {
@@ -4943,6 +5029,7 @@ $('quiz-launch-first-button')?.addEventListener('click', () => {
   renderQuestion();
 });
 function renderQuestion() {
+  speechLogReset();
   setMobileInstructionState(['quiz-instruction'], state.index);
   document.body.classList.remove('has-other-works'); // repart d'un état propre à chaque question
   // v82 (retour Stéphane : « la tablette est encore présente ») : ce bandeau de vignettes (portrait/
@@ -5069,9 +5156,15 @@ function correctionInfoRow(label, value) {
 function formatTitleWithCycle(work) {
   // Titre entre guillemets et en italique ; si l'œuvre est extraite d'un cycle (ex. un
   // manuscrit ou une série de fresques), on ajoute « extrait du "Cycle" », lui aussi en italique.
-  const titlePart = `<em>"${escapeHtml(work.title)}\u00a0"</em>`;
-  if (!work.cycle) return titlePart;
-  return `${titlePart}, extrait du <em>"${escapeHtml(work.cycle)}"</em>`;
+  // v349 (retour Stéphane, William Blake : « l'ensemble doit être une rubrique à part, sous le lieu de conservation, pas collé au titre ») : le titre est seul ici ;
+  // l'ensemble a sa propre ligne (voir renderCorrectionDetails) — même ordre qu'Imprégnation.
+  return `<em>"${escapeHtml(work.title)}\u00a0"</em>`;
+}
+// v349 : l'ensemble est un titre : entre guillemets et en italique — sauf quand la colonne ne donne que le genre (« Triptyque », « Partie centrale d'un polyptyque… »).
+function ensembleHtml(cycle) {
+  const raw = String(cycle || '').trim(); if (!raw) return '';
+  const plain = /^(?:un\s+|le\s+)?(triptyque|diptyque|polyptyque|retable)\s*\.?$/i.test(raw) || /^partie\s/i.test(raw);
+  return plain ? escapeHtml(raw) : `<em>«\u00a0${escapeHtml(raw)}\u00a0»</em>`;
 }
 // Retire l'unité (cm/mm/m) d'une valeur si elle y figure déjà, en gardant tout le reste intact
 // (le nombre, un « environ », une note entre parenthèses comme « (diamètre) ») — utilisé pour ne
@@ -5310,6 +5403,13 @@ function renderCorrectionDetails(testedQuestion, displayedWork, answer) {
         <strong class="correction-value">${value}</strong>
       </div>`;
     }
+    // v349 : rubrique Ensemble, juste après le lieu de conservation (même ordre qu'Imprégnation).
+    if (key === 'location' && displayedWork.cycle) {
+      html += `<div class="correction-item correction-extra">
+        <span class="correction-label">Ensemble</span>
+        <strong class="correction-value">${ensembleHtml(displayedWork.cycle)}</strong>
+      </div>`;
+    }
     // Matériaux/technique et dimensions : toujours purement informatifs, jamais quizzés, affichés
     // juste après la ligne « date de création ».
     if (key === 'date') {
@@ -5325,7 +5425,21 @@ function renderCorrectionDetails(testedQuestion, displayedWork, answer) {
     return html;
   }).join('');
 }
+
+// v349 (retour Stéphane : « dans toutes les corrections, un bouton pour réentendre la correction ») : chaque jeu note ici ce que dit la voix depuis le début de
+// la question (ou de la correction) ; le bouton 🔊 le redit d'une traite, avec la même voix que le jeu.
+const speechLog = { texts: [], fn: null, replaying: false };
+function speechLogReset() { speechLog.texts = []; speechLog.fn = null; }
+function speechLogAdd(text, fn) { if (speechLog.replaying || !text) return; speechLog.texts.push(String(text)); speechLog.fn = fn; }
+function replayCorrectionSpeech() {
+  if (!speechLog.fn || !speechLog.texts.length) return false;
+  speechEpoch++; try { speechSynthesis.cancel(); } catch (e) { /* ignoré */ }
+  speechLog.replaying = true;
+  try { speechLog.fn(speechLog.texts.join(' ')); } finally { speechLog.replaying = false; }
+  return true;
+}
 function quizSpeak(text) {
+  speechLogAdd(text, quizSpeak);
   if (!getGlobalPrefs().audioOn || !window.speechSynthesis) return;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(fixSpeechPronunciation(text));
@@ -5335,6 +5449,7 @@ function quizSpeak(text) {
   speechSynthesis.speak(u);
 }
 function renderCorrection(answer, question) {
+  speechLogReset();
   correctionMainWork = question;
   renderCorrectionDetails(question, question, answer);
   // v82 (retour Stéphane : « la tablette est encore présente ») : ce bandeau de vignettes cliquables
@@ -5361,7 +5476,16 @@ function renderCorrection(answer, question) {
   // déjà que la question a été ratée la première fois — la répéter à voix haute n'apporte rien de
   // plus que l'indicateur écrit déjà affiché ; seul l'encouragement sur le lieu (ville seule)
   // garde son utilité, lui aussi conservé.
-  const spokenParts = [(isFullyCorrect(answer, question) && state.mode !== 'review') ? spokenVerdictOpener(true) : '', cityOnlyHint].filter(Boolean);
+  // v349 (retour Stéphane, William Blake) : quand l'œuvre fait partie d'un ensemble, la voix le dit (« Cette œuvre fait partie d'un ensemble intitulé … »), puis son commanditaire d'origine.
+  let ensemblePart = '';
+  if (question.cycle) {
+    try {
+      ensemblePart = ensembleSpoken(question).replace(/[.\s]*$/, '.');
+      const org = impLinkedSegment(question, ['commanditaire', 'lieuInitial']);
+      if (org && org.text) ensemblePart += ` ${org.text}`;
+    } catch (e) { /* la correction reste lisible sans cette phrase */ }
+  }
+  const spokenParts = [(isFullyCorrect(answer, question) && state.mode !== 'review') ? spokenVerdictOpener(true) : '', cityOnlyHint, ensemblePart].filter(Boolean);
   if (spokenParts.length) quizSpeak(spokenParts.join(' '));
 }
 let currentArtistWorksIndex = -1;
@@ -5555,7 +5679,7 @@ function attachProgressiveLoupe(cellEl, imgEl, options = {}) {
     return (mode === 'pan' && level > 0) || (mode === 'solo' && level === maxLevel);
   }
   function updateTouchAction() {
-    if (mode === 'pan') { cellEl.style.touchAction = 'none'; imgEl.style.touchAction = 'none'; return; }
+    if (mode === 'pan') { const none = options.lazyTouch ? level > 0 : true; cellEl.style.touchAction = none ? 'none' : ''; imgEl.style.touchAction = none ? 'none' : ''; return; }   // v349 : lazyTouch = ne bloque le défilement de la page qu'une fois l'image agrandie
     // Mode 'solo' : ne couper le geste de scroll tactile par défaut qu'une fois le
     // glisser-déplacer réellement actif (palier maximal). Le laisser sinon, sans quoi on
     // reproduit le blocage du scroll mobile signalé par Stéphane sur l'ancienne version
@@ -10598,9 +10722,32 @@ function chronoYearOf(w) {
   return m ? Number(m[0]) : null;
 }
 
+
+// v349 (retour Stéphane : « Chronologie : la voix dit d'abord l'artiste, puis la date, puis le titre, puis le lieu — ça évite de répéter la date qui termine souvent le titre »)
+function chronoDateSpoken(d) {
+  let s = String(d || '').trim(); if (!s) return '';
+  const r = s.match(/^(\d{3,4})\s*[-–—]\s*(\d{3,4})$/);
+  if (r) return `a été réalisée entre ${r[1]} et ${r[2]}`;
+  const v = s.match(/^(?:vers|environ)\s+(.+)$/i);
+  if (v) return `date d’environ ${v[1]}`;
+  if (/siècle/i.test(s)) return `date du ${s.replace(/^le\s+/i, '')}`;
+  return `date de ${s}`;
+}
+function chronoSpokenWork(w, i) {
+  const ord = ['La première', 'La deuxième', 'La troisième', 'La quatrième'][i] || `La ${i + 1}ᵉ`;
+  const deA = impArtistDe(spokenArtistWithSurnom(w));
+  const ds = chronoDateSpoken(w.date || chronoYearOf(w));
+  const T = `« ${w.title} »`;
+  let s;
+  if (i % 2 === 0) s = `${ord} œuvre est ${deA}.${ds ? ` C’est une œuvre qui ${ds}, intitulée ${T}.` : ` Elle est intitulée ${T}.`}`;
+  else s = ds ? `${ord} œuvre ${deA} ${ds}. Elle s’intitule ${T}.` : `${ord} œuvre est ${deA}. Elle s’intitule ${T}.`;
+  const place = w.location ? impPlacePhrase(w.location, 0) : '';
+  if (place) s += ` On peut la voir ${place}.`;
+  return s;
+}
 function chronoShowQuestion() {
   setMobileInstructionState(['chrono-instruction', 'chrono-instruction-hint'], chronoIndex);
-  speechEpoch++; speechSynthesis.cancel();   // v348 : « Vrai/Faux : la voix continue sa correction quand on passe à l'image suivante » — cancel() déclenche le onend de la phrase coupée, dont le rappel enchaînait la suite de la correction : on change d'époque (comme showPanel) pour qu'elle ne se déclenche plus
+  speechLogReset(); speechEpoch++; speechSynthesis.cancel();   // v348 : « Vrai/Faux : la voix continue sa correction quand on passe à l'image suivante » — cancel() déclenche le onend de la phrase coupée, dont le rappel enchaînait la suite de la correction : on change d'époque (comme showPanel) pour qu'elle ne se déclenche plus
   chronoTimers.forEach(clearTimeout); chronoTimers = [];
   chronoAnswered = false;
   const q = CHRONO_SESSION[chronoIndex];
@@ -10684,6 +10831,7 @@ function updateChronoValidateState() {
 // Petit relais vocal indépendant du module Famille (mêmes réglages que les autres exercices).
 let chronoAudioOn = true, chronoSelectedVoiceRef = null;
 function famSpeak2(text, onEnd) {
+  speechLogAdd(text, famSpeak2);
   chronoAudioOn = getGlobalPrefs().audioOn;
   chronoSelectedVoiceRef = getGlobalVoice();
   if (!chronoAudioOn || !window.speechSynthesis) { if (onEnd) onEnd(); return; }
@@ -10777,20 +10925,21 @@ $('chrono-validate-button')?.addEventListener('click', () => {
     }, 2200));
   }
 
+  speechLogReset();
   const ordinals = ['la première', 'la deuxième', 'la troisième', 'la quatrième'];
   let spokenText;
   if (isCorrect) {
-    const list = correctOrder.map((w, i) => `${ordinals[i]}, ${spokenArtistWithSurnom(w)}, ${w.title}, en ${chronoYearOf(w)}`).join('. ');
-    spokenText = `${spokenVerdictOpener(true)} Voici l'ordre chronologique. ${list}.`;
+    const list = correctOrder.map((w, i) => chronoSpokenWork(w, i)).join(' ');
+    spokenText = `${spokenVerdictOpener(true)} Voici l'ordre chronologique. ${list}`;
   } else {
     const correctIndices = rightFlags.map((ok, i) => (ok ? i : -1)).filter((i) => i !== -1);
     const wrongIndices = rightFlags.map((ok, i) => (!ok ? i : -1)).filter((i) => i !== -1);
-    const wrongList = wrongIndices.map((i) => `à ${ordinals[i]} position, ${spokenArtistWithSurnom(correctOrder[i])}, ${correctOrder[i].title}, en ${chronoYearOf(correctOrder[i])}`).join('. ');
+    const wrongList = wrongIndices.map((i) => chronoSpokenWork(correctOrder[i], i)).join(' ');
     if (!correctIndices.length) {
-      spokenText = `${spokenVerdictOpener(false)} Voici l'ordre chronologique. ${wrongList}.`;
+      spokenText = `${spokenVerdictOpener(false)} Voici l'ordre chronologique. ${wrongList}`;
     } else {
       const goodList = correctIndices.map((i) => ordinals[i]).join(', ');
-      spokenText = `Vous avez bien placé ${goodList}. Les autres œuvres se répartissent ainsi\u00a0: ${wrongList}.`;
+      spokenText = `Vous avez bien placé ${goodList}. Les autres œuvres se répartissent ainsi\u00a0: ${wrongList}`;
     }
   }
   famSpeak2(spokenText);
@@ -10945,6 +11094,7 @@ function detectCenturyFromDate(dateStr) {
 let FAM_SESSION = [], famIndex = 0, famScore = 0, famAnswered = false, famAudioOn = true, famSelectedVoiceRef = null, famSelectedImages = [], famStep = 1, famTimers = [], famPickedLabel = null, famFieldLabel = '';
 const famTimer = createTimer('topbar-timer');
 function famSpeak(text, onEnd) {
+  speechLogAdd(text, famSpeak);
   if (!famAudioOn || !window.speechSynthesis) { if (onEnd) onEnd(); return; }
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(fixSpeechPronunciation(text));
@@ -11085,7 +11235,7 @@ function famOrdinalWord(i) {
 // attachZoomHold) l'a remplacée avec succès — plus simple à comprendre et à utiliser.
 function famShowQuestion() {
   setMobileInstructionState(['fam-instruction'], famIndex);
-  speechEpoch++; speechSynthesis.cancel();   // v348 : « Vrai/Faux : la voix continue sa correction quand on passe à l'image suivante » — cancel() déclenche le onend de la phrase coupée, dont le rappel enchaînait la suite de la correction : on change d'époque (comme showPanel) pour qu'elle ne se déclenche plus
+  speechLogReset(); speechEpoch++; speechSynthesis.cancel();   // v348 : « Vrai/Faux : la voix continue sa correction quand on passe à l'image suivante » — cancel() déclenche le onend de la phrase coupée, dont le rappel enchaînait la suite de la correction : on change d'époque (comme showPanel) pour qu'elle ne se déclenche plus
   famTimers.forEach(clearTimeout); famTimers = [];
   famSelectedImages = [];
   // Bref délai de sécurité avant que la sélection ne devienne possible (famStep !== 0 bloque les
@@ -11189,6 +11339,7 @@ $('fam-validate-selection-button')?.addEventListener('click', () => {
   // v81 : .fam-image-cell est un conteneur (div), plus un bouton — on désactive le vrai bouton
   // cliquable à l'intérieur (.fam-image-tap-button).
   document.querySelectorAll('.fam-image-tap-button').forEach((btn) => { btn.disabled = true; });
+  speechLogReset();
   $('fam-validate-selection-button').disabled = true;
 
   const familyIndexes = q.images.map((w, i) => q.family.includes(w) ? i : -1).filter((i) => i >= 0);
@@ -11497,6 +11648,7 @@ function vfSameMaterials(a, b) {
 let VF_SESSION = [], vfIndex = 0, vfScore = 0, vfAnswered = false, vfAudioOn = true, vfSelectedVoiceRef = null, vfTimers = [], vfFieldLabel = '';
 const vfTimer = createTimer('topbar-timer');
 function vfSpeak(text, onEnd) {
+  speechLogAdd(text, vfSpeak);
   if (!vfAudioOn || !window.speechSynthesis) { if (onEnd) onEnd(); return; }
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(fixSpeechPronunciation(text));
@@ -11625,9 +11777,11 @@ $('vf-start-button')?.addEventListener('click', async () => {
   }
 });
 
+// v349 (retour Stéphane : « Vrai/Faux et Quiz final : les loupes pour la question et la correction ») : une loupe posée une fois sur l'image, remise à zéro à chaque nouvelle œuvre.
+const vfLoupe = attachProgressiveLoupe($('vf-stage-img')?.closest('figure'), $('vf-stage-img'), { mode: 'pan', maxLevel: 2, lazyTouch: true, zoomFor: (level) => [1, 1.8, 2.8][level] });
 function vfShowQuestion() {
   setMobileInstructionState(['vf-instruction'], vfIndex);
-  speechEpoch++; speechSynthesis.cancel();   // v348 : « Vrai/Faux : la voix continue sa correction quand on passe à l'image suivante » — cancel() déclenche le onend de la phrase coupée, dont le rappel enchaînait la suite de la correction : on change d'époque (comme showPanel) pour qu'elle ne se déclenche plus
+  speechLogReset(); speechEpoch++; speechSynthesis.cancel();   // v348 : « Vrai/Faux : la voix continue sa correction quand on passe à l'image suivante » — cancel() déclenche le onend de la phrase coupée, dont le rappel enchaînait la suite de la correction : on change d'époque (comme showPanel) pour qu'elle ne se déclenche plus
   vfTimers.forEach(clearTimeout); vfTimers = [];
   vfAnswered = false;
   const q = VF_SESSION[vfIndex];
@@ -11644,6 +11798,7 @@ function vfShowQuestion() {
   $('vf-validate-button').textContent = 'Valider';
   $('vf-validate-button').disabled = false;
   resetVerdictSquare('vf-verdict-square');
+  vfLoupe?.setLevel(0);
   $('vf-stage-img').src = imageSourceSized(q.correct.image, 700);
   preloadImage(VF_SESSION[vfIndex + 1]?.correct?.image, 700);
 
@@ -11768,6 +11923,7 @@ $('vf-validate-button')?.addEventListener('click', async () => {
     return;
   }
   vfAnswered = true;
+  speechLogReset();
   const q = VF_SESSION[vfIndex];
   const artWord = artDesignation(q.correct);
   document.querySelectorAll('.vf-toggle button').forEach((b) => { b.disabled = true; });
@@ -11975,6 +12131,7 @@ let RECON_SESSION = [], reconIndex = 0, reconCorrectCount = 0, reconAnswered = f
 const reconTimer = createTimer('topbar-timer');
 $('recon-opt-autoadvance')?.addEventListener('change', () => { $('recon-delay-row').style.display = $('recon-opt-autoadvance').checked ? 'flex' : 'none'; });
 function reconSpeak(text) {
+  speechLogAdd(text, reconSpeak);
   if (!reconAudioOn || !window.speechSynthesis) return;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(fixSpeechPronunciation(text));
@@ -12068,7 +12225,7 @@ $('recon-launch-first-button')?.addEventListener('click', () => {
 });
 function reconShowQuestion() {
   setMobileInstructionState(['recon-instruction'], reconIndex);
-  speechEpoch++; speechSynthesis.cancel();   // v348 : « Vrai/Faux : la voix continue sa correction quand on passe à l'image suivante » — cancel() déclenche le onend de la phrase coupée, dont le rappel enchaînait la suite de la correction : on change d'époque (comme showPanel) pour qu'elle ne se déclenche plus
+  speechLogReset(); speechEpoch++; speechSynthesis.cancel();   // v348 : « Vrai/Faux : la voix continue sa correction quand on passe à l'image suivante » — cancel() déclenche le onend de la phrase coupée, dont le rappel enchaînait la suite de la correction : on change d'époque (comme showPanel) pour qu'elle ne se déclenche plus
   reconTimers.forEach(clearTimeout); reconTimers = [];
   // Même correction que pour Intrus : bref délai de sécurité avant que les choix deviennent
   // cliquables, pour éviter qu'un tap trop rapide juste après « Suivant » ne réponde par accident.
@@ -12128,6 +12285,7 @@ function reconRefreshCorrectionDetails() {
 function reconAnswer(chosenIndex) {
   if (reconAnswered) return;
   reconAnswered = true;
+  speechLogReset();
   const q = RECON_SESSION[reconIndex];
   const chosen = q.choices[chosenIndex];
   const isCorrect = chosen === q.correct;
@@ -12168,9 +12326,12 @@ function reconAnswer(chosenIndex) {
   // lien « Crédits et licence de l'image » que dans Imprégnation, ajouté seulement ICI (à la
   // correction) car la page Commons révèle le titre et l'auteur de l'œuvre.
   const reconCommonsUrl = commonsFilePageUrl(imageSourceSized(q.correct.image, 700));
-  $('recon-prompt-card').innerHTML = `<img class="recon-full-image" src="${escapeHtml(imageSourceSized(q.correct.image, 700))}" alt="" />`
+  $('recon-prompt-card').innerHTML = `<div class="recon-full-wrap"><img class="recon-full-image" src="${escapeHtml(imageSourceSized(q.correct.image, 700))}" alt="" /></div>`
     + (reconCommonsUrl ? `<a id="recon-source-link" class="artwork-source-link" href="${escapeHtml(reconCommonsUrl)}" target="_blank" rel="noopener">Crédits et licence de l'image ↗</a>` : '');
 
+  // v349 : loupe sur l'image entière de la correction (comme Imprégnation).
+  { const _rw = $('recon-prompt-card').querySelector('.recon-full-wrap'); const _ri = _rw?.querySelector('img');
+    if (_rw && _ri) attachProgressiveLoupe(_rw, _ri, { mode: 'pan', maxLevel: 2, lazyTouch: true, zoomFor: (level) => [1, 1.8, 2.8][level] }); }
   // « Exact »/« À réviser » dit à voix haute avant d'enchaîner sur la référence, pas seulement
   // affiché — plus stimulant à l'oral (retour de Stéphane, valable pour tous les jeux), et
   // cohérent avec ce que fait déjà Chronologie.
@@ -12796,6 +12957,15 @@ function impSameSpotOf(loc, iniAll, city) {   // v318 : `city` = ville de l'œuv
     const sameSpot = !!(iniAll && loc && ((firstSeg && keyName(iniAll).includes(firstSeg)) || inSegs(locCore, segsOf(iniAll)) || inSegs(iniCore, segsOf(loc))));
     return { same: sameSpot, morePrecise: sameSpot && iniAll.split(',').length > loc.split(',').length };
 }
+// v349 (retour Stéphane, « Le fantôme d'une puce » : « œuvre réalisée pour le compte de l'artiste » / « œuvre destinée au libre marché » ne sont pas des commanditaires) :
+// la voix n'écrit plus « il a été commandé par une œuvre réalisée… » mais dit simplement ce qu'il en est.
+const IMP_COM_NOTE_RE = /^(?:œuvre|oeuvre)\s+(?:réalisée|realisee|destinée|destinee)\b|libre\s+march|compte\s+de\s+l.artiste/i;
+function impComNoteText(raw, subj, e) {
+  const r = String(raw || '').trim();
+  if (/libre\s+march/i.test(r)) return `${subj} était destiné${e} au libre marché`;
+  if (/compte\s+de\s+l.artiste/i.test(r)) return `${subj} a été réalisé${e} pour le compte de l’artiste`;
+  return impUpperFirst(r.replace(/\.\s*$/, ''));
+}
 function impLinkedSegment(work, keys) {
   const has = (k) => keys.includes(k);
   const h = impHash(`${work.title}|${work.artist}|${work.date}`);
@@ -12872,7 +13042,7 @@ function impLinkedSegment(work, keys) {
   if (has('location') || has('commanditaire') || has('lieuInitial')) {
     const fresh = !has('location');   // segment d'origine seul : il vient APRÈS l'ensemble (« L’ensemble avait été commandé par… »)
     const loc = String(work.location || '').trim(); const iniAll = impIsBareCity(work.lieuInitial) ? '' : String(work.lieuInitial || '').trim();
-    const ini = has('lieuInitial') ? iniAll : ''; const com = has('commanditaire') ? String(work.commanditaire || '').trim() : '';
+    const ini = has('lieuInitial') ? iniAll : ''; const comRaw = has('commanditaire') ? String(work.commanditaire || '').trim() : ''; const comIsNote = IMP_COM_NOTE_RE.test(comRaw); const com = comIsNote ? '' : comRaw;
     const P = fresh ? '' : impPlacePhrase(loc, 0);
     const C = com ? impPersonPhrase(com) : ''; const deC = C ? impDeNom(C) : ''; const Cc = /,/.test(C) ? `${C},` : C;   // « Jean sans Peur, duc de Bourgogne, pour… »
     const _ss = impSameSpotOf(loc, iniAll, work.ville); const sameSpot = _ss.same; const iniMorePrecise = _ss.morePrecise;
@@ -12881,6 +13051,7 @@ function impLinkedSegment(work, keys) {
     if (fresh && sameSpot && C) { Lp = ''; Ld = ''; }   // l'œuvre est encore là où elle a été commandée : inutile de répéter le lieu
     let { pron, e, le, dem } = info;
     if (fresh) { pron = 'l’ensemble'; e = ''; }
+    const comNote = comIsNote ? `${impComNoteText(comRaw, impUpperFirst(pron), e)}.` : '';   // v349
     // origine : le commanditaire PUIS le lieu initial
     let orig = '';
     if (C && Ld) orig = [
@@ -12934,6 +13105,7 @@ function impLinkedSegment(work, keys) {
         s = `${cur}. ${impUpperFirst(oc.replace(/,$/, ''))}.`;
       } else s = orig ? (V === 4 ? `${cur}. ${impUpperFirst(orig)}.` : `${cur}, mais ${orig}.`) : `${cur}.`;
     } else s = `Le lieu de conservation actuel est le suivant : ${loc}.${orig ? ` ${impUpperFirst(orig)}.` : ''}`;
+    if (comNote) s = s ? `${s} ${comNote}` : comNote;   // v349
     if (!s) return null;
     add(fresh ? (com ? 'commanditaire' : 'lieuInitial') : 'location', s);
     ['location', 'commanditaire', 'lieuInitial'].forEach((k) => { if (has(k)) offsets[k] = 0; });
@@ -14043,6 +14215,17 @@ function launchGameAfterConfig(prefix) {
     btn.title = 'Modifier mes choix (valables pour tous les jeux)';
     btn.setAttribute('aria-label', 'Modifier mes choix, valables pour tous les jeux');
     btn.addEventListener('click', () => openGameConfig(prefix));   // v324 : même page que « Mes choix de configuration »
+    // v349 : bouton « réécouter » — jeux : redit la correction (ou la question) ; Imprégnation : reprend la fiche en cours depuis le début.
+    const replay = document.createElement('button');
+    replay.type = 'button';
+    replay.className = 'nav-arrow-button panel-replay-button';
+    replay.textContent = '🔊';
+    replay.title = prefix === 'imp' ? 'Réécouter cette fiche depuis le début' : 'Réécouter la correction';
+    replay.setAttribute('aria-label', replay.title);
+    replay.addEventListener('click', () => {
+      if (prefix === 'imp') { if (typeof IMP_SESSION !== 'undefined' && IMP_SESSION.length) impShowCurrent(); return; }
+      replayCorrectionSpeech();
+    });
     // v147 : bouton « Quitter la session » à droite des boutons de défilement — ouvre l'écran de sortie (nom facultatif).
     const quit = document.createElement('button');
     quit.type = 'button';
@@ -14052,13 +14235,13 @@ function launchGameAfterConfig(prefix) {
     quit.setAttribute('aria-label', 'Quitter la session');
     quit.addEventListener('click', () => $('menu-item-quit')?.click());
     anchor.parentNode.appendChild(quit);
-    if (mode === 'before') anchor.parentNode.insertBefore(btn, anchor);
-    else if (mode === 'rowStart') anchor.parentNode.insertBefore(btn, anchor.parentNode.firstChild);
+    if (mode === 'before') { anchor.parentNode.insertBefore(btn, anchor); anchor.parentNode.insertBefore(replay, anchor); }
+    else if (mode === 'rowStart') { anchor.parentNode.insertBefore(btn, anchor.parentNode.firstChild); btn.after(replay); }
     else {
       const row = document.createElement('div');
       row.className = 'config-action-row';
       anchor.parentNode.insertBefore(row, anchor);
-      row.append(btn, anchor, quit);
+      row.append(btn, replay, anchor, quit);
     }
   });
 })();
@@ -14707,8 +14890,8 @@ function impShowCurrent() {
     // v299 (retour Stéphane : « le lieu de conservation avant Ensemble, sinon on confond le lieu d'un panneau avec les différents lieux des panneaux de l'ensemble ») : ordre = ..., Dimensions, Lieu de conservation, puis Ensemble (annule le v74).
     { key: 'location', label: 'Lieu de conservation actuel', value: workFlag(work) ? `${escapeHtml(work.location)} <span title="${escapeHtml(workCountryName(work))}">${workFlag(work)}</span>` : escapeHtml(work.location), spoken: work.location, on: fieldOn('location') },
     // v300 : lieu de conservation initial puis commanditaire, juste après le lieu actuel (rubriques absentes quand la cellule est vide)
-    { key: 'cycle', label: 'Ensemble', value: escapeHtml(work.cycle), spoken: ensembleSpoken(work), on: !!work.cycle && (showFullCorrection || !anyFieldChecked) /* v294 (retour Stéphane : « après Dimensions, une rubrique Ensemble avec l'indication de la colonne M, et l'image de la colonne N qui apparaît à ce moment-là ») : rubrique rétablie (écrite ET lue) ; l'image du cycle se montre quand la voix lit cette rubrique (voir impSpeakSegment) */ },
-    { key: 'commanditaire', label: 'Commanditaire', value: escapeHtml(work.commanditaire), spoken: work.commanditaire ? `Le commanditaire est ${impPersonPhrase(work.commanditaire)}.` : '', on: !!work.commanditaire && (showFullCorrection || !anyFieldChecked) },
+    { key: 'cycle', label: 'Ensemble', value: ensembleHtml(work.cycle), spoken: ensembleSpoken(work), on: !!work.cycle && (showFullCorrection || !anyFieldChecked) /* v294 (retour Stéphane : « après Dimensions, une rubrique Ensemble avec l'indication de la colonne M, et l'image de la colonne N qui apparaît à ce moment-là ») : rubrique rétablie (écrite ET lue) ; l'image du cycle se montre quand la voix lit cette rubrique (voir impSpeakSegment) */ },
+    { key: 'commanditaire', label: 'Commanditaire', value: escapeHtml(work.commanditaire), spoken: work.commanditaire ? (IMP_COM_NOTE_RE.test(work.commanditaire) ? `${impComNoteText(work.commanditaire, 'Cette œuvre', 'e')}.` : `Le commanditaire est ${impPersonPhrase(work.commanditaire)}.`) : '', on: !!work.commanditaire && (showFullCorrection || !anyFieldChecked) },
     { key: 'lieuInitial', label: 'Lieu de conservation initial', value: escapeHtml(work.lieuInitial), spoken: work.lieuInitial ? (impPlacePhrase(work.lieuInitial, 1) ? `Le lieu de conservation initial est ${impPlacePhrase(work.lieuInitial, 1)}.` : `Le lieu de conservation initial est le suivant : ${work.lieuInitial}.`) : '', on: !!work.lieuInitial && !impIsBareCity(work.lieuInitial) && !impSameSpotOf(work.location, work.lieuInitial, work.ville).same && (showFullCorrection || !anyFieldChecked) },
   ].filter((f) => f.on);
 
@@ -16221,6 +16404,7 @@ $('intrus-opt-autoadvance')?.addEventListener('change', () => { $('intrus-delay-
 // sécurité par minuterie si la voix est coupée ou échoue), pour enchaîner l'étape 2 (révélation de
 // la bonne image) uniquement une fois l'étape 1 lue.
 function intrusSpeak(text, onEnd) {
+  speechLogAdd(text, intrusSpeak);
   if (!intrusAudioOn || !window.speechSynthesis) { if (onEnd) onEnd(); return; }
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(fixSpeechPronunciation(text));
@@ -16473,7 +16657,7 @@ $('intrus-launch-first-button')?.addEventListener('click', () => {
 });
 function intrusShowQuestion() {
   setMobileInstructionState(['intrus-instruction'], intrusIndex);
-  speechEpoch++; speechSynthesis.cancel();   // v348 : « Vrai/Faux : la voix continue sa correction quand on passe à l'image suivante » — cancel() déclenche le onend de la phrase coupée, dont le rappel enchaînait la suite de la correction : on change d'époque (comme showPanel) pour qu'elle ne se déclenche plus
+  speechLogReset(); speechEpoch++; speechSynthesis.cancel();   // v348 : « Vrai/Faux : la voix continue sa correction quand on passe à l'image suivante » — cancel() déclenche le onend de la phrase coupée, dont le rappel enchaînait la suite de la correction : on change d'époque (comme showPanel) pour qu'elle ne se déclenche plus
   intrusTimers.forEach(clearTimeout); intrusTimers = [];
   // Bref délai de sécurité avant que les images ne deviennent cliquables : sur un tap rapide
   // (bouton « Suivant » puis nouvelle image au même endroit à l'écran), le second tap pouvait
@@ -16603,11 +16787,14 @@ function intrusRenderConfusionStep(work, label, isCorrectStep, titleOnly = false
   promptCard.innerHTML = `<div class="intrus-image-choices">
     <div class="intrus-image-choice intrus-image-choice-solo intrus-confusion-step">
       ${labelHtml}
-      <img src="${escapeHtml(imageSourceSized(work.image, 700))}" alt="" />
+      <div class="intrus-confusion-imgwrap"><img src="${escapeHtml(imageSourceSized(work.image, 700))}" alt="" /></div>
       <span class="intrus-confusion-ref">${refHtml}</span>
       ${extraHtml}
     </div>
   </div>`;
+  // v349 (retour Stéphane : « laisser la loupe dans Intrus à la correction ») : même loupe qu'Imprégnation, sur l'image de la correction.
+  const _cw = promptCard.querySelector('.intrus-confusion-imgwrap'); const _ci = _cw?.querySelector('img');
+  if (_cw && _ci) attachProgressiveLoupe(_cw, _ci, { mode: 'pan', maxLevel: 2, lazyTouch: true, zoomFor: (level) => [1, 1.8, 2.8][level] });
 }
 // v73 : regroupe la révélation des boutons de correction (Suivant + bandeau retour-menu/correction
 // complète), pour pouvoir la retarder jusqu'à l'étape 2 en cas d'erreur (voir intrusAnswer) sans
@@ -16634,6 +16821,7 @@ const INTRUS_SPOKEN_FIELDS = ['date', 'location'];
 function intrusAnswer(chosenIndex) {
   if (intrusAnswered) return;
   intrusAnswered = true;
+  speechLogReset();
   const q = INTRUS_SESSION[intrusIndex];
   const chosen = q.choices[chosenIndex];
   const isCorrect = chosen === q.correct;

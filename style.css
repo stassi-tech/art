@@ -3062,3 +3062,27 @@ body[data-ambiance="gothique"].in-exercise .app-shell { background-color:transpa
 .imp-bio-split.bio-dual.bio-vert .imp-bio-vert-title.hidden { display:none; }
 .imp-bio-vert-title .vt-name { font-size:1.05rem; font-weight:700; line-height:1.25; }
 .imp-bio-vert-title .vt-sub { font-size:.82rem; color:#c9c9c9; font-family:Arial,sans-serif; margin-top:1px; }
+
+
+/* ============================================================
+   v349
+   ============================================================ */
+/* Quiz : les 4 boutons de rubrique (Artiste, Titre, Date, Lieu) ont exactement la même largeur, dans toutes les ambiances */
+.field-label-button { width:5.6rem; min-width:5.6rem; padding:0 4px; text-align:center; line-height:1.15; }
+@media (max-width:760px) { .field-label-button { width:4.4rem; min-width:4.4rem; font-size:.75rem; } }
+/* loupes des corrections (Intrus, Reconstitution) : l'image est dans un cadre qui porte la loupe */
+.intrus-confusion-imgwrap, .recon-full-wrap { position:relative; display:flex; justify-content:center; align-items:center; width:100%; }
+.recon-full-wrap .recon-full-image { margin:0 auto; }
+/* boutons « réécouter » à côté de ⚙️ */
+.panel-replay-button { font-size:1.05rem; }
+/* film de bio sur smartphone : images plus petites, plus de place pour le texte, cadre descendu */
+.imp-bio-split.bio-dual.bio-vert .imp-bio-photo-col { flex:0 0 27%; }
+.imp-bio-split.bio-dual.bio-vert .imp-bio-slide-col { flex:0 0 27%; }
+.imp-bio-vert-title .vt-name { font-size:.9rem; }
+.imp-bio-vert-title .vt-sub { font-size:.72rem; }
+.imp-bio-split.bio-dual.bio-vert .imp-bio-vert-title { padding:4px 52px 3px 12px; }
+.imp-bio-split.bio-dual.bio-vert .imp-bio-split-caption { font-size:.62rem; padding:8px 8px 0; bottom:14px; }
+.imp-bio-split.bio-dual.bio-vert.bio-film #imp-bio-scroll { -webkit-mask-image:linear-gradient(to bottom, transparent 0, #000 10%, #000 80%, transparent 100%); mask-image:linear-gradient(to bottom, transparent 0, #000 10%, #000 80%, transparent 100%); }
+@media (max-width:760px) {
+  #imp-quiz-grid.imp-bio-open .artwork-card { min-height:calc(100vh - 92px); min-height:calc(100svh - 92px); }
+}

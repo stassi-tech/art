@@ -66,7 +66,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png" />
     <meta name="theme-color" content="#1f3a5f" />
     <link rel="manifest" href="manifest.json" />
-    <link rel="stylesheet" href="style.css?v=329" />
+    <link rel="stylesheet" href="style.css?v=330" />
     <!-- Drapeaux rendus en vraies images (librairie flag-icons) plutôt qu'en emoji Unicode : sur
          certains systèmes (Windows notamment), l'emoji drapeau ne s'affiche pas comme une image et
          retombe sur les 2 lettres du code pays écrites telles quelles — bug réel repéré (« les
@@ -1835,7 +1835,7 @@
                 </div>
                 <div class="field-row" data-field="location">
                   <input id="location-input" name="location" autocomplete="off" placeholder="Lieu de conservation" aria-label="Lieu de conservation" />
-                  <button type="button" class="field-label-button" data-field="location">Lieu de conservation actuel</button>
+                  <button type="button" class="field-label-button" data-field="location" title="Lieu de conservation actuel" aria-label="Lieu de conservation actuel">Lieu</button>
                 </div>
               </form>
 
@@ -2448,6 +2448,6 @@
       </div>
       <div id="report-sheet" class="report-sheet"></div>
     </div>
-    <script defer src="app.js?v=568"></script>
+    <script defer src="app.js?v=569"></script>
   </body>
 </html>
