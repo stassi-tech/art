@@ -6,7 +6,7 @@ const $ = (id) => document.getElementById(id);
 // d'oublier d'en mettre un à jour et de finir avec deux numéros différents affichés selon l'écran. À
 // CHAQUE livraison : mettre à jour CETTE ligne (et elle seule pour le numéro affiché), plus les
 // paramètres ?v= de app.js/style.css dans le <head> de index.html (cache-busting, sujet séparé).
-const APP_VERSION = 'v346';
+const APP_VERSION = 'v347';
 // v257 (profilage sur téléphone : chaque case cochée reconstruit la liste des ~500 artistes, triée avec localeCompare(…, 'fr')) :
 // sur mobile, « a.localeCompare(b, 'fr') » recrée en interne un comparateur de langue à CHAQUE comparaison — très lent (des milliers
 // de comparisons par tri). Ce correctif garde un comparateur Intl.Collator par couple (langue, options) et le réutilise : même
@@ -5267,6 +5267,11 @@ function spokenLiaisonArtiste(isBonne, trueValue, wrongValue, artVerb, artWord, 
 // Reconstitution ; sans surnom, le nom seul.
 function spokenArtistWithSurnom(work) {
   return spokenArtistFull(work, true);
+}
+// v347 (retour Stéphane : « dans la correction de Famille, la voix doit lire également la date et le lieu de conservation »)
+function famDateLoc(w) {
+  const p = [w.date, w.location].filter(Boolean);
+  return p.length ? `, ${p.join(', ')}` : '';
 }
 function spokenFullReference(work, extraFields = null, withSurnom = false) {
   const on = (key) => !extraFields || extraFields.includes(key);
@@ -10642,7 +10647,7 @@ function renderChronoCards() {
   $('chrono-cards-row').innerHTML = q.displayOrder.map((work, i) => {
     const num = chronoAssigned[i];
     return `<div class="fam-image-cell chrono-source-item${num ? ' numbered' : ''}" data-index="${i}" style="order:${num || (10 + i)};position:relative;">
-      ${num ? `<span class="chrono-slot-num" style="position:absolute;top:6px;left:6px;z-index:2;">${num}</span>` : ''}
+      ${num ? `<span class="chrono-slot-num" style="position:absolute;top:4px;right:4px;left:auto;z-index:5;">${num}</span>` : ''}
       <button type="button" class="chrono-tap-button" data-index="${i}"><img src="${escapeHtml(imageSourceSized(work.image, 250))}" alt="" /></button>
       <div class="chrono-loupe-zone"></div>
     </div>`;
@@ -10734,18 +10739,26 @@ $('chrono-validate-button')?.addEventListener('click', () => {
   // rouge sur toute carte où l'ordre était faux, avec la référence complète sous chaque image.
   $('chrono-cards-row').innerHTML = playerOrder.map((work, i) => {
     const meta = [escapeHtml(work.date), locationWithFlag(work)].filter(Boolean).join(' — ');
-    return `<div class="fam-image-cell ${rightFlags[i] ? 'right' : 'wrong'}" style="position:relative;margin-bottom:58px;">
+    return `<div class="fam-image-cell ${rightFlags[i] ? 'right' : 'wrong'}" style="position:relative;">
       <span class="chrono-slot-num">${i + 1}</span><img src="${escapeHtml(imageSourceSized(work.image, 250))}" alt="" />
-      <span class="fam-result-caption" style="position:absolute;bottom:-58px;left:0;right:0;">
+      <span class="fam-result-caption" style="position:absolute;top:100%;margin-top:6px;left:0;right:0;">
         <strong>${formatArtistDisplayName(work)}</strong><br><em>«\u00a0${escapeHtml(work.title)}\u00a0»</em><br>${meta}
       </span>
     </div>`;
   }).join('');
+  // v347 (retour Stéphane : « dans Chronologie, les noms d'artiste débordent sur les œuvres ») : la légende, posée en absolu sous la case, mordait sur l'image dès qu'elle
+  // faisait plus de 58 px (titre ou lieu sur deux lignes) ; elle part désormais du bord bas de la case, et l'espace réservé sous les cartes s'adapte à la légende la plus haute.
+  const chronoFitCaptions = () => {
+    const row = $('chrono-cards-row'); if (!row) return;
+    const h = Math.max(0, ...[...row.querySelectorAll('.fam-result-caption')].map((c) => c.offsetHeight));
+    row.querySelectorAll('.fam-image-cell').forEach((c) => { c.style.marginBottom = `${h + 14}px`; });
+  };
+  chronoFitCaptions(); requestAnimationFrame(chronoFitCaptions); setTimeout(chronoFitCaptions, 400);
 
   // S'il y a eu une erreur, un second tableau montre le bon ordre (images + références).
   if (!isCorrect) {
     $('chrono-correct-table').classList.remove('hidden');
-    $('chrono-correct-table').innerHTML = `<p class="modal-subheading" style="margin:70px 0 8px;">Le bon ordre était :</p>
+    $('chrono-correct-table').innerHTML = `<p class="modal-subheading" style="margin:16px 0 8px;">Le bon ordre était :</p>
       <div class="fam-result-grid">${correctOrder.map((work) => {
         const meta = [escapeHtml(work.date), locationWithFlag(work)].filter(Boolean).join(' — ');
         return `<div class="fam-result-item">
@@ -11225,7 +11238,7 @@ $('fam-validate-selection-button')?.addEventListener('click', () => {
     $('fam-image-grid').className = 'fam-result-grid';
     $('fam-image-grid').innerHTML = chronological.map((w) => cellHtml(w, true)).join('');
     $('fam-image-grid').querySelectorAll('.fam-result-item').forEach(famWireResultLoupe);
-    const titleList = chronological.map((w, i) => `${famOrdinalWord(i)}, ${w.title}`).join('. ');
+    const titleList = chronological.map((w, i) => `${famOrdinalWord(i)}, ${w.title}${famDateLoc(w)}`).join('. ');
     currentSpeechNationality = chronological[0]?.nationality || '';
     // La voix dit le surnom quand il existe (ex. « El Greco »), pas le nom complet parfois moins
     // reconnaissable (« Domenikos Theotokopoulos ») — cohérent avec ce qui est écrit à l'écran.
@@ -11255,7 +11268,7 @@ $('fam-validate-selection-button')?.addEventListener('click', () => {
       // v81 (docx 29 sept, FAMILLE : « la voix tutoie le joueur en page de correction, remplacer
       // par un vouvoiement ») :
       const intro = wrongSelected.length > 1 ? `Vous avez fait ${famNumberWord(wrongSelected.length)} erreurs.` : 'Vous avez fait une erreur.';
-      const details = wrongSelected.map((w) => `${artDesignation(w).charAt(0).toUpperCase()}${artDesignation(w).slice(1)} était ${deArtist(w.surnomFr || w.artist)}, intitulé ${w.title}.`).join(' ');
+      const details = wrongSelected.map((w) => `${artDesignation(w).charAt(0).toUpperCase()}${artDesignation(w).slice(1)} était ${deArtist(w.surnomFr || w.artist)}, intitulé ${w.title}${famDateLoc(w)}.`).join(' ');
       currentSpeechNationality = wrongSelected[0]?.nationality || '';
       famSpeak(`${intro} ${details}`, next);
     }
@@ -11268,7 +11281,7 @@ $('fam-validate-selection-button')?.addEventListener('click', () => {
     function announceMissed() {
       if (!missedFamily.length) return;
       missedFamily.forEach(revealTop);
-      const titles = missedFamily.map((w) => w.title).join(', ');
+      const titles = missedFamily.map((w) => `${w.title}${famDateLoc(w)}`).join('. ');
       famSpeak(`${missedFamily.length > 1 ? 'Les autres étaient' : "L'autre était"} : ${titles}.`);
     }
     announceWrong(() => announceFound(announceMissed));
@@ -16615,6 +16628,9 @@ function intrusRevealCorrectionControls() {
   updateTopBannerScore(`${intrusCorrectCount}/${intrusIndex + 1}`);
   $('intrus-next-button').textContent = intrusIndex === INTRUS_SESSION.length - 1 ? 'Terminer' : 'Suivant →';
 }
+// v347 (retour Stéphane : « dans Intrus, à la correction la voix ne doit dire que l'artiste, le titre, la date et le lieu ») : plus de matériaux ni de dimensions à la voix,
+// quelles que soient les rubriques cochées ou le mode « correction complète » (ils restent affichés à l'écran).
+const INTRUS_SPOKEN_FIELDS = ['date', 'location'];
 function intrusAnswer(chosenIndex) {
   if (intrusAnswered) return;
   intrusAnswered = true;
@@ -16654,7 +16670,7 @@ function intrusAnswer(chosenIndex) {
     $('intrus-choices').innerHTML = '';
     if (isCorrect) {
       setVerdictSquare('intrus-verdict-square', true);
-      intrusSpeak(`${spokenVerdictOpener(true)} ${spokenFullReference(q.correct, showFullCorrection ? null : intrusExtraFields, true)}`);
+      intrusSpeak(`${spokenVerdictOpener(true)} ${spokenFullReference(q.correct, INTRUS_SPOKEN_FIELDS, true)}`);
     } else {
       // Étape 2 (après la phrase de l'étape 1) : révèle la bonne image + sa référence complète,
       // introduite par « La bonne référence était » (à l'écran comme à la voix) — puis réaffiche les
@@ -16663,7 +16679,7 @@ function intrusAnswer(chosenIndex) {
       intrusSpeak(`À réviser. Vous avez confondu avec ${artDesignation(chosen)} de ${spokenArtistWithSurnom(chosen)}, ${chosen.title || 'œuvre non titrée'}.`, () => {
         intrusRenderConfusionStep(q.correct, 'La bonne référence était :', true);
         setVerdictSquare('intrus-verdict-square', false);
-        intrusSpeak(`La bonne référence était : ${spokenFullReference(q.correct, showFullCorrection ? null : intrusExtraFields, true)}`);
+        intrusSpeak(`La bonne référence était : ${spokenFullReference(q.correct, INTRUS_SPOKEN_FIELDS, true)}`);
         intrusRevealCorrectionControls();
       });
     }
@@ -16677,7 +16693,7 @@ function intrusAnswer(chosenIndex) {
     // v82 (« même système » étendu à Intrus) : le verdict écrit dans le bouton disparaît, remplacé
     // par le carré coloré commun à tous les jeux.
     setVerdictSquare('intrus-verdict-square', isCorrect);
-    intrusSpeak(`${spokenVerdictOpener(isCorrect)} ${spokenFullReference(q.correct, showFullCorrection ? null : intrusExtraFields, true)}`);
+    intrusSpeak(`${spokenVerdictOpener(isCorrect)} ${spokenFullReference(q.correct, INTRUS_SPOKEN_FIELDS, true)}`);
   }
 
   if (!deferControlsReveal) intrusRevealCorrectionControls();
