@@ -3086,3 +3086,6 @@ body[data-ambiance="gothique"].in-exercise .app-shell { background-color:transpa
 @media (max-width:760px) {
   #imp-quiz-grid.imp-bio-open .artwork-card { min-height:calc(100vh - 92px); min-height:calc(100svh - 92px); }
 }
+
+/* v351 : pendant le film de bio, la barre « Œuvre 1 / 340 » est masquée (elle revient avec la fiche) : le cadre monte et n'est plus coupé en bas */
+#impregnation-panel.imp-film-open > #imp-progress-row, #impregnation-panel.imp-film-open > .progress-track { display:none; }

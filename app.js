@@ -6,7 +6,7 @@ const $ = (id) => document.getElementById(id);
 // d'oublier d'en mettre un à jour et de finir avec deux numéros différents affichés selon l'écran. À
 // CHAQUE livraison : mettre à jour CETTE ligne (et elle seule pour le numéro affiché), plus les
 // paramètres ?v= de app.js/style.css dans le <head> de index.html (cache-busting, sujet séparé).
-const APP_VERSION = 'v350';
+const APP_VERSION = 'v351';
 // v257 (profilage sur téléphone : chaque case cochée reconstruit la liste des ~500 artistes, triée avec localeCompare(…, 'fr')) :
 // sur mobile, « a.localeCompare(b, 'fr') » recrée en interne un comparateur de langue à CHAQUE comparaison — très lent (des milliers
 // de comparisons par tri). Ce correctif garde un comparateur Intl.Collator par couple (langue, options) et le réutilise : même
@@ -12960,6 +12960,8 @@ function impSameSpotOf(loc, iniAll, city) {   // v318 : `city` = ville de l'œuv
 }
 // v349 (retour Stéphane, « Le fantôme d'une puce » : « œuvre réalisée pour le compte de l'artiste » / « œuvre destinée au libre marché » ne sont pas des commanditaires) :
 // la voix n'écrit plus « il a été commandé par une œuvre réalisée… » mais dit simplement ce qu'il en est.
+// v351 (retour Stéphane : « si le commanditaire est inconnu, la voix doit dire : mais il avait été créé par un commanditaire inconnu pour telle église »)
+const IMP_COM_UNKNOWN_RE = /^(?:le\s+)?(?:commanditaire\s+)?(?:inconnu(?:e)?|non\s+connu(?:e)?|ignor[ée]e?|\?+)\.?$|^inconnu/i;
 const IMP_COM_NOTE_RE = /^(?:œuvre|oeuvre)\s+(?:réalisée|realisee|destinée|destinee)\b|libre\s+march|compte\s+de\s+l.artiste/i;
 function impComNoteText(raw, subj, e) {
   const r = String(raw || '').trim();
@@ -13043,7 +13045,7 @@ function impLinkedSegment(work, keys) {
   if (has('location') || has('commanditaire') || has('lieuInitial')) {
     const fresh = !has('location');   // segment d'origine seul : il vient APRÈS l'ensemble (« L’ensemble avait été commandé par… »)
     const loc = String(work.location || '').trim(); const iniAll = impIsBareCity(work.lieuInitial) ? '' : String(work.lieuInitial || '').trim();
-    const ini = has('lieuInitial') ? iniAll : ''; const comRaw = has('commanditaire') ? String(work.commanditaire || '').trim() : ''; const comIsNote = IMP_COM_NOTE_RE.test(comRaw); const com = comIsNote ? '' : comRaw;
+    const ini = has('lieuInitial') ? iniAll : ''; const comRaw = has('commanditaire') ? String(work.commanditaire || '').trim() : ''; const comIsNote = IMP_COM_NOTE_RE.test(comRaw); const comUnknown = !comIsNote && IMP_COM_UNKNOWN_RE.test(comRaw); const com = (comIsNote || comUnknown) ? '' : comRaw;
     const P = fresh ? '' : impPlacePhrase(loc, 0);
     const C = com ? impPersonPhrase(com) : ''; const deC = C ? impDeNom(C) : ''; const Cc = /,/.test(C) ? `${C},` : C;   // « Jean sans Peur, duc de Bourgogne, pour… »
     const _ss = impSameSpotOf(loc, iniAll, work.ville); const sameSpot = _ss.same; const iniMorePrecise = _ss.morePrecise;
@@ -13076,6 +13078,7 @@ function impLinkedSegment(work, keys) {
       `originellement ${pron} avait été placé${e} ${Lp}`,
       `${pron} a été créé${e} pour ${Ld}`,
     ][V];
+    if (comUnknown) orig = Ld ? `${pron} avait été créé${e} par un commanditaire inconnu pour ${Ld}` : `à l’origine ${pron} avait été créé${e} par un commanditaire inconnu`;   // v351
     let s = '';
     if (fresh) s = (sameSpot && !C) ? 'L’œuvre est conservée au même endroit depuis l’origine.' : (orig ? `${impUpperFirst(orig)}.` : '');   // v307
     else if (sameSpot && P) {   // v307 : le lieu actuel EST le lieu initial : on le dit, avec le nom le plus précis des deux
@@ -13088,7 +13091,7 @@ function impLinkedSegment(work, keys) {
         `Depuis l’origine, on peut ${le} voir ${Pp}`,
         `${impUpperFirst(dem)} est conservé${e} ${Pp}, depuis l’origine`,
       ][V];
-      s = `${base}.${C ? ` ${impUpperFirst(pron)} a été commandé${e} par ${Cc} pour ce lieu.` : ''}`;
+      s = `${base}.${C ? ` ${impUpperFirst(pron)} a été commandé${e} par ${Cc} pour ce lieu.` : (comUnknown ? ` ${impUpperFirst(pron)} avait été créé${e} par un commanditaire inconnu pour ce lieu.` : '')}`;
     }
     else if (P) {
       const verb = /^dans\b/.test(P) ? 'conservé' : 'exposé';
@@ -14892,7 +14895,7 @@ function impShowCurrent() {
     { key: 'location', label: 'Lieu de conservation actuel', value: workFlag(work) ? `${escapeHtml(work.location)} <span title="${escapeHtml(workCountryName(work))}">${workFlag(work)}</span>` : escapeHtml(work.location), spoken: work.location, on: fieldOn('location') },
     // v300 : lieu de conservation initial puis commanditaire, juste après le lieu actuel (rubriques absentes quand la cellule est vide)
     { key: 'cycle', label: 'Ensemble', value: ensembleHtml(work.cycle), spoken: ensembleSpoken(work), on: !!work.cycle && (showFullCorrection || !anyFieldChecked) /* v294 (retour Stéphane : « après Dimensions, une rubrique Ensemble avec l'indication de la colonne M, et l'image de la colonne N qui apparaît à ce moment-là ») : rubrique rétablie (écrite ET lue) ; l'image du cycle se montre quand la voix lit cette rubrique (voir impSpeakSegment) */ },
-    { key: 'commanditaire', label: 'Commanditaire', value: escapeHtml(work.commanditaire), spoken: work.commanditaire ? (IMP_COM_NOTE_RE.test(work.commanditaire) ? `${impComNoteText(work.commanditaire, 'Cette œuvre', 'e')}.` : `Le commanditaire est ${impPersonPhrase(work.commanditaire)}.`) : '', on: !!work.commanditaire && (showFullCorrection || !anyFieldChecked) },
+    { key: 'commanditaire', label: 'Commanditaire', value: escapeHtml(work.commanditaire), spoken: work.commanditaire ? (IMP_COM_UNKNOWN_RE.test(work.commanditaire) ? 'Le commanditaire est inconnu.' : IMP_COM_NOTE_RE.test(work.commanditaire) ? `${impComNoteText(work.commanditaire, 'Cette œuvre', 'e')}.` : `Le commanditaire est ${impPersonPhrase(work.commanditaire)}.`) : '', on: !!work.commanditaire && (showFullCorrection || !anyFieldChecked) },
     { key: 'lieuInitial', label: 'Lieu de conservation initial', value: escapeHtml(work.lieuInitial), spoken: work.lieuInitial ? (impPlacePhrase(work.lieuInitial, 1) ? `Le lieu de conservation initial est ${impPlacePhrase(work.lieuInitial, 1)}.` : `Le lieu de conservation initial est le suivant : ${work.lieuInitial}.`) : '', on: !!work.lieuInitial && !impIsBareCity(work.lieuInitial) && !impSameSpotOf(work.location, work.lieuInitial, work.ville).same && (showFullCorrection || !anyFieldChecked) },
   ].filter((f) => f.on);
 
@@ -18576,3 +18579,11 @@ $('open-placement-proto-temp')?.addEventListener('click', () => {
   setTimeout(check, 4000);
 })();
 window.__mnemartBooted = true;   // v254 : repère « tout le programme s'est exécuté jusqu'au bout » (voir le filet de sécurité dans index.html)
+
+// v351 (retour Stéphane : « quand on ouvre le film, la barre Œuvre 1/340 n'a pas d'intérêt : elle disparaît, et revient avec la fiche ») : la classe du panneau suit celle de la grille (une seule observation, au lieu de 4 endroits à modifier).
+(function watchImpFilm() {
+  const grid = $('imp-quiz-grid'); const panel = $('impregnation-panel'); if (!grid || !panel) return;
+  const sync = () => panel.classList.toggle('imp-film-open', grid.classList.contains('imp-bio-open'));
+  new MutationObserver(sync).observe(grid, { attributes: true, attributeFilter: ['class'] });
+  sync();
+})();
