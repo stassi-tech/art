@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="fr">
   <head>
+    <!-- MNEMART v352 -->
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="index, follow" />
@@ -66,7 +67,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png" />
     <meta name="theme-color" content="#1f3a5f" />
     <link rel="manifest" href="manifest.json" />
-    <link rel="stylesheet" href="style.css?v=331" />
+    <link rel="stylesheet" href="style.css?v=332" />
     <!-- Drapeaux rendus en vraies images (librairie flag-icons) plutôt qu'en emoji Unicode : sur
          certains systèmes (Windows notamment), l'emoji drapeau ne s'affiche pas comme une image et
          retombe sur les 2 lettres du code pays écrites telles quelles — bug réel repéré (« les
@@ -179,6 +180,11 @@
       <label class="rubrique-option"><input type="radio" name="quick-ambiance" value="" /><span>Salon Renoir</span></label>
       <label class="rubrique-option"><input type="radio" name="quick-ambiance" value="bauhaus" /><span>Bauhaus</span></label>
       <label class="rubrique-option"><input type="radio" name="quick-ambiance" value="space" /><span>Space Age</span></label>
+      <!-- v352 (Stéphane : retrouver le choix droitier / gaucher sous les ambiances, sans passer par Mon compte) :
+           le même réglage que « Emplacement des boutons » dans Mes paramètres techniques, et commun aux applications MNEMO. -->
+      <p style="font-family:Arial,sans-serif;font-size:.78rem;font-weight:700;color:var(--muted);margin:12px 0 8px;text-transform:uppercase;letter-spacing:.03em;">Disposition</p>
+      <label class="rubrique-option"><input type="radio" name="quick-handedness" value="right" /><span>Boutons à droite (droitier)</span></label>
+      <label class="rubrique-option"><input type="radio" name="quick-handedness" value="left" /><span>Boutons à gauche (gaucher)</span></label>
     </div>
     <div id="exhibition-picker" class="hidden" style="position:fixed;top:56px;right:16px;z-index:300;background:var(--paper);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.25);padding:16px;width:min(340px, 90vw);">
       <!-- Proposé seulement quand une exposition est déjà en cours dans cette session : choix
@@ -2448,6 +2454,6 @@
       </div>
       <div id="report-sheet" class="report-sheet"></div>
     </div>
-    <script defer src="app.js?v=571"></script>
+    <script defer src="app.js?v=572"></script>
   </body>
 </html>

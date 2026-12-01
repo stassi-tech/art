@@ -1,3 +1,4 @@
+// MNEMART v352 — app.js
 const $ = (id) => document.getElementById(id);
 // v87 (retour Stéphane : « remets-moi le numéro de version... je ne sais jamais si je suis sur la
 // bonne version, dans la salle de musée ») : source UNIQUE du numéro de version affiché — avant cette
@@ -6,7 +7,8 @@ const $ = (id) => document.getElementById(id);
 // d'oublier d'en mettre un à jour et de finir avec deux numéros différents affichés selon l'écran. À
 // CHAQUE livraison : mettre à jour CETTE ligne (et elle seule pour le numéro affiché), plus les
 // paramètres ?v= de app.js/style.css dans le <head> de index.html (cache-busting, sujet séparé).
-const APP_VERSION = 'v351';
+// v352 : la Disposition (boutons à droite / à gauche) est aussi dans le menu 🎨, sous les ambiances.
+const APP_VERSION = 'v352';
 // v257 (profilage sur téléphone : chaque case cochée reconstruit la liste des ~500 artistes, triée avec localeCompare(…, 'fr')) :
 // sur mobile, « a.localeCompare(b, 'fr') » recrée en interne un comparateur de langue à CHAQUE comparaison — très lent (des milliers
 // de comparisons par tri). Ce correctif garde un comparateur Intl.Collator par couple (langue, options) et le réutilise : même
@@ -868,6 +870,10 @@ $('global-ambiance-button')?.addEventListener('click', (event) => {
     const current = localStorage.getItem('ambiance') || '';
     const radio = document.querySelector(`input[name="quick-ambiance"][value="${current}"]`);
     if (radio) radio.checked = true;
+    // v352 : la disposition affichée est celle en cours (elle a pu changer dans Mon compte)
+    const h = document.body.classList.contains('lefty') ? 'left' : 'right';
+    const hr = document.querySelector(`input[name="quick-handedness"][value="${h}"]`);
+    if (hr) hr.checked = true;
   }
   picker.classList.toggle('hidden');
 });
@@ -878,6 +884,16 @@ document.querySelectorAll('input[name="quick-ambiance"]').forEach((radio) => {
     applyAmbiance(radio.value);
     const mainRadio = document.querySelector(`input[name="pf-ambiance"][value="${radio.value}"]`);
     if (mainRadio) mainRadio.checked = true;
+  });
+});
+// v352 : droitier / gaucher depuis le menu 🎨 — même réglage que « Emplacement des boutons » de Mon compte
+document.querySelectorAll('input[name="quick-handedness"]').forEach((radio) => {
+  radio.addEventListener('change', () => {
+    if (!radio.checked) return;
+    const lefty = radio.value === 'left';
+    localStorage.setItem('handedness', lefty ? 'lefty' : 'righty');
+    applyHandedness(lefty);
+    if ($('pf-handedness')) $('pf-handedness').value = radio.value;
   });
 });
 document.addEventListener('click', (event) => {
