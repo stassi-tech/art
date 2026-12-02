@@ -8,7 +8,7 @@ const $ = (id) => document.getElementById(id);
 // CHAQUE livraison : mettre à jour CETTE ligne (et elle seule pour le numéro affiché), plus les
 // paramètres ?v= de app.js/style.css dans le <head> de index.html (cache-busting, sujet séparé).
 // v352 : la Disposition (boutons à droite / à gauche) est aussi dans le menu 🎨, sous les ambiances.
-const APP_VERSION = 'v352';
+const APP_VERSION = 'v355';
 // v257 (profilage sur téléphone : chaque case cochée reconstruit la liste des ~500 artistes, triée avec localeCompare(…, 'fr')) :
 // sur mobile, « a.localeCompare(b, 'fr') » recrée en interne un comparateur de langue à CHAQUE comparaison — très lent (des milliers
 // de comparisons par tri). Ce correctif garde un comparateur Intl.Collator par couple (langue, options) et le réutilise : même
@@ -1918,6 +1918,9 @@ allFields.forEach(({ key, input }) => {
 // est collé au suivant dans un composé allemand (« Kunsthistorisches », « Kunstmuseum »...) — la
 // limite de mot n'est alors imposée qu'au début, pas à la fin.
 const PRONUNCIATION_FIXES = {
+  // v338 (atelier de prononciation, export du 2 déc 21:25) : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
+  'pieter de hooch': 'pitère de hôre',  // v353 : atelier du 2 déc
+  'saint éloi': 'Saint-tÉloi',  // v353 : atelier du 2 déc
   // v338 (atelier de prononciation, export du 30 nov 23:03) : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
   'egmond aan zee': 'Ekh-montt ann Zé',  // v349 : atelier du 30 nov
   'gerard ter borch': 'guérarte tèr bork',  // v349 : atelier du 30 nov
@@ -1944,7 +1947,7 @@ const PRONUNCIATION_FIXES = {
   'de canon': 'de canont',  // v303 : atelier du 12 nov
   'lange pier': 'langue piire',  // v303 : atelier du 12 nov
   'le canon': 'le canont',  // v303 : atelier du 12 nov
-  'peter christus': 'pétère kristousse',  // v303 : atelier du 12 nov
+  'peter christus': 'Pétruss Kristuss',  // v355 : atelier du 2 déc 21:32
   'thomas guy': 'thomasse gaille',  // v303 : atelier du 12 nov
   'valle romita': 'val-lé romiitâ',  // v303 : atelier du 12 nov
   // v293 (atelier de prononciation, export du 11 nov 10:34) : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
@@ -2983,6 +2986,17 @@ const PRONUNCIATION_FIXES = {
   'vigna': 'vignâ',  // v349 : atelier du 30 nov
   'whistlejacket': 'wisseldjackett',  // v349 : atelier du 30 nov
   'ezechiel': 'ézékièl',  // v349 : atelier du 30 nov
+  // v338 (atelier de prononciation, export du 2 déc 21:25) : nouveaux mots pour cette voix / table commune.
+  '=ezechiel': 'ézékièl',  // v353 : atelier du 2 déc
+  'andrews': 'ann-drouze',  // v353 : atelier du 2 déc
+  'antequera': 'antéquérâ',  // v353 : atelier du 2 déc
+  'arte': 'arté',  // v353 : atelier du 2 déc
+  'galleria': 'galériâ',  // v353 : atelier du 2 déc
+  'graefe': 'grèfeu',  // v353 : atelier du 2 déc
+  'grotekerkplein': 'Khroteukerk-plaïnn',  // v353 : atelier du 2 déc
+  'moderna': 'modernâ',  // v353 : atelier du 2 déc
+  'niccolo': 'nikôlô',  // v353 : atelier du 2 déc
+  'nieuwe': 'niou-e',  // v353 : atelier du 2 déc
 };
 // Corrections qui dépendent de la nationalité de l'artiste (ex. « Michael » se prononce à
 // l'anglaise pour un artiste anglais, mais pas pour un Michael allemand/autrichien/néerlandais).
