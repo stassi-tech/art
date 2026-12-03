@@ -8,7 +8,7 @@ const $ = (id) => document.getElementById(id);
 // CHAQUE livraison : mettre à jour CETTE ligne (et elle seule pour le numéro affiché), plus les
 // paramètres ?v= de app.js/style.css dans le <head> de index.html (cache-busting, sujet séparé).
 // v352 : la Disposition (boutons à droite / à gauche) est aussi dans le menu 🎨, sous les ambiances.
-const APP_VERSION = 'v356';
+const APP_VERSION = 'v357';
 // v257 (profilage sur téléphone : chaque case cochée reconstruit la liste des ~500 artistes, triée avec localeCompare(…, 'fr')) :
 // sur mobile, « a.localeCompare(b, 'fr') » recrée en interne un comparateur de langue à CHAQUE comparaison — très lent (des milliers
 // de comparisons par tri). Ce correctif garde un comparateur Intl.Collator par couple (langue, options) et le réutilise : même
@@ -1960,7 +1960,7 @@ const PRONUNCIATION_FIXES = {
   'prouts neck': 'praowtse nek',  // v288 : atelier du 10 nov
   'sarah bernhardt': 'sara bernar',  // v288 : atelier du 10 nov
   // v287 (atelier de prononciation, export du 8 nov 23:39) : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
-  'buen retiro': 'buen rétiro',  // v287 : atelier du 8 nov
+  'buen retiro': 'bouen rétiro',  // v287 : atelier du 8 nov ; v357 : « bouen » écrit ici, car la règle « buen » ne se superpose plus à une écriture phonétique
   'en plein air': 'en plainair',  // v287 : atelier du 8 nov
   'karel van mander': 'karèl van mandère',  // v287 : atelier du 8 nov
   // v285 (atelier de prononciation, export du 7 nov 23:46) : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
@@ -2934,7 +2934,7 @@ const PRONUNCIATION_FIXES = {
   'melozzo': 'mélotzo',  // v342 : atelier du 23 nov soir
   'nabuchodonosor': 'nabukodonosor',  // v342 : atelier du 23 nov soir
   'preti': 'préti',  // v342 : atelier du 23 nov soir
-  'teucer': 'tious-soeur',  // v342 : atelier du 23 nov soir
+  'teucer': 'tious-seur',  // v342 : atelier du 23 nov soir ; v357 : « seur » écrit ici (même son qu'avant), car « sœur » ne se superpose plus à une écriture phonétique
   'thècle': 'tècle',  // v342 : atelier du 23 nov soir
   'trumbull': 'Treume-beul',  // v342 : atelier du 23 nov soir
   // v338 (atelier de prononciation, export du 25 nov 07:25) : nouveaux mots pour cette voix / table commune.
@@ -4078,6 +4078,11 @@ function fixSpeechPronunciation(text) {
   // uniquement à cette voix : pour les autres voix, ils n'existent pas dans la liste).
   const fixEntries = Object.entries(PRONUNCIATION_FIXES);
   if (voiceOverrides) Object.keys(voiceOverrides).forEach((w) => { if (!Object.prototype.hasOwnProperty.call(PRONUNCIATION_FIXES, w)) fixEntries.push([w, w]); });
+  // v357 (retour Stéphane : « j'avais écrit "off arte" comme phonétique de "of art" ; puis j'ai réglé "arte" à l'italienne : "of art" s'est mis à dire "off arté" — la traduction phonétique devient un mot à prononcer ») :
+  // les corrections se faisaient l'une après l'autre sur le texte DÉJÀ corrigé, donc l'écriture phonétique d'une entrée pouvait être re-corrigée par une autre entrée.
+  // Désormais chaque écriture phonétique est mise à l'abri (un signe privé la remplace) pendant toute la passe, et n'est remise dans le texte qu'à la fin : une entrée ne corrige que le texte d'origine.
+  const _prot = [];
+  const protect = (str) => { const i = _prot.length; if (i >= 6000) return str; _prot.push(str); return String.fromCharCode(0xE100 + i); };
   fixEntries.forEach(([wrong, baseRight]) => {
     const isPrefix = wrong.endsWith('*');
     const stem = isPrefix ? wrong.slice(0, -1) : wrong;
@@ -4086,10 +4091,10 @@ function fixSpeechPronunciation(text) {
     const fol = variants.follow.get(wrong);   // v263 : en minuscules (nom commun), ce mot imite son singulier / pluriel
     if (hasOverride && right === '' && fol === undefined) return; // '' = cette voix lit le mot tel quel
     if (/^[a-zà-ÿ0-9 '’-]+$/.test(stem) && !lowOut.includes(stem)) return;
-    const next = out.replace(cachedRegExp(`${NB}${stem}${isPrefix ? '' : NA}`, 'giu'), fol === undefined ? right : (m, off, str) => {
+    const next = out.replace(cachedRegExp(`${NB}${stem}${isPrefix ? '' : NA}`, 'giu'), fol === undefined ? (m) => protect(right) : (m, off, str) => {
       const lw = nounCase(m, off, str, fol);
-      if (lw === null) return right === '' ? m : right;
-      return fol === '' ? m : lw;
+      if (lw === null) return right === '' ? m : protect(right);
+      return fol === '' ? m : protect(lw);
     });
     if (next !== out) { out = next; lowOut = out.toLowerCase(); }
   });
@@ -4098,7 +4103,7 @@ function fixSpeechPronunciation(text) {
     const next = out.replace(cachedRegExp(`${NB}${word}${NA}`, 'giu'), (m, off, str) => { const lw = nounCase(m, off, str, right); return lw === null ? m : lw; });
     if (next !== out) { out = next; lowOut = out.toLowerCase(); }
   });
-  return out;
+  return out.replace(/[\uE100-\uF8FF]/g, (c) => { const v = _prot[c.charCodeAt(0) - 0xE100]; return v === undefined ? c : v; });   // v357 : on remet les écritures phonétiques
 }
 // v257 : keyName est appelée des dizaines de milliers de fois à chaque case cochée (comparaisons de noms, filtres) ; son résultat ne dépend que
 // du texte reçu, on le mémorise donc (jusqu'à 30 000 textes) plutôt que de refaire les 6 transformations à chaque appel.
