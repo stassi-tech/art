@@ -8,7 +8,7 @@ const $ = (id) => document.getElementById(id);
 // CHAQUE livraison : mettre à jour CETTE ligne (et elle seule pour le numéro affiché), plus les
 // paramètres ?v= de app.js/style.css dans le <head> de index.html (cache-busting, sujet séparé).
 // v352 : la Disposition (boutons à droite / à gauche) est aussi dans le menu 🎨, sous les ambiances.
-const APP_VERSION = 'v357';
+const APP_VERSION = 'v358';
 // v257 (profilage sur téléphone : chaque case cochée reconstruit la liste des ~500 artistes, triée avec localeCompare(…, 'fr')) :
 // sur mobile, « a.localeCompare(b, 'fr') » recrée en interne un comparateur de langue à CHAQUE comparaison — très lent (des milliers
 // de comparisons par tri). Ce correctif garde un comparateur Intl.Collator par couple (langue, options) et le réutilise : même
@@ -3955,7 +3955,7 @@ function nounCase(m, off, str, val) {
   if (!/(^|[.!?…:»\n])\s*$/.test(str.slice(Math.max(0, off - 12), off)) && off > 12) return null;
   return val.charAt(0).toUpperCase() + val.slice(1);
 }
-const PLURAL_SANS_DEDUCTION = new Set(['fine', 'gardens', 'marsyas', 'congonhas', 'manzanares', 'rubeus', 'rogers', 'bouts']);  // v339 : « rogers » et « bouts » (noms propres) ne déduisent plus « roger » / « bout » : sinon « Roger » (écriture de « Rogier ») était relu « Rogers » ; v285 : ces mots finissent par « s » mais sont des noms propres (pas de singulier à déduire)
+const PLURAL_SANS_DEDUCTION = new Set(['oeufs', 'fine', 'gardens', 'marsyas', 'congonhas', 'manzanares', 'rubeus', 'rogers', 'bouts']);  // v339 : « rogers » et « bouts » (noms propres) ne déduisent plus « roger » / « bout » : sinon « Roger » (écriture de « Rogier ») était relu « Rogers » ; v285 : ces mots finissent par « s » mais sont des noms propres (pas de singulier à déduire)
 const pronunciationVariantsCache = new Map();
 function pronunciationVariants(vo) {
   if (pronunciationVariantsCache.has(vo || null)) return pronunciationVariantsCache.get(vo || null);
@@ -4090,8 +4090,12 @@ function fixSpeechPronunciation(text) {
     const right = hasOverride ? voiceOverrides[wrong] : baseRight;
     const fol = variants.follow.get(wrong);   // v263 : en minuscules (nom commun), ce mot imite son singulier / pluriel
     if (hasOverride && right === '' && fol === undefined) return; // '' = cette voix lit le mot tel quel
-    if (/^[a-zà-ÿ0-9 '’-]+$/.test(stem) && !lowOut.includes(stem)) return;
-    const next = out.replace(cachedRegExp(`${NB}${stem}${isPrefix ? '' : NA}`, 'giu'), fol === undefined ? (m) => protect(right) : (m, off, str) => {
+    // v358 (retour Stéphane : « j'ai rentré "œufs" comme se prononçant "eux", mais j'entends encore "la danse des ufs" ») : l'atelier écrit « oeufs » (oe, sans ligature) alors que les textes de l'application écrivent « œufs » :
+    // un mot de la table qui contient « oe » s'applique donc aussi à sa forme avec la ligature « œ » (chef-d'œuvre, œufs, sœurs…) ; de même pour l'apostrophe droite ou courbe (chef-d’œuvre).
+    const simpleStem = /^[a-zà-ÿ0-9 '’-]+$/.test(stem);
+    const needNorm = simpleStem && (stem.includes('oe') || /['’]/.test(stem));
+    if (simpleStem && !(needNorm ? lowOut.replace(/’/g, "'").replace(/œ/g, 'oe') : lowOut).includes(stem.replace(/’/g, "'"))) return;
+    const next = out.replace(cachedRegExp(`${NB}${simpleStem ? stem.replace(/oe/g, '(?:oe|œ)').replace(/['’]/g, '[\'’]') : stem}${isPrefix ? '' : NA}`, 'giu'), fol === undefined ? (m) => protect(right) : (m, off, str) => {
       const lw = nounCase(m, off, str, fol);
       if (lw === null) return right === '' ? m : protect(right);
       return fol === '' ? m : protect(lw);
