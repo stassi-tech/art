@@ -8,7 +8,7 @@ const $ = (id) => document.getElementById(id);
 // CHAQUE livraison : mettre à jour CETTE ligne (et elle seule pour le numéro affiché), plus les
 // paramètres ?v= de app.js/style.css dans le <head> de index.html (cache-busting, sujet séparé).
 // v352 : la Disposition (boutons à droite / à gauche) est aussi dans le menu 🎨, sous les ambiances.
-const APP_VERSION = 'v358';
+const APP_VERSION = 'v359';
 // v257 (profilage sur téléphone : chaque case cochée reconstruit la liste des ~500 artistes, triée avec localeCompare(…, 'fr')) :
 // sur mobile, « a.localeCompare(b, 'fr') » recrée en interne un comparateur de langue à CHAQUE comparaison — très lent (des milliers
 // de comparisons par tri). Ce correctif garde un comparateur Intl.Collator par couple (langue, options) et le réutilise : même
@@ -1918,6 +1918,8 @@ allFields.forEach(({ key, input }) => {
 // est collé au suivant dans un composé allemand (« Kunsthistorisches », « Kunstmuseum »...) — la
 // limite de mot n'est alors imposée qu'au début, pas à la fin.
 const PRONUNCIATION_FIXES = {
+  // v338 (atelier de prononciation, export du 3 déc 10:37) : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
+  'artus quellinus': 'Artuss kélinuss',  // v359 : atelier du 3 déc 10:37
   // v338 (atelier de prononciation, export du 2 déc 21:25) : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
   'pieter de hooch': 'pitère de hôre',  // v353 : atelier du 2 déc
   'saint éloi': 'Saint-tÉloi',  // v353 : atelier du 2 déc
@@ -3000,6 +3002,8 @@ const PRONUNCIATION_FIXES = {
   'nieuwe': 'niou-e',  // v353 : atelier du 2 déc
   // v338 (atelier de prononciation, export du 3 déc 10:10) : nouveaux mots pour cette voix / table commune.
   'maximilianstraße': 'maximiliann-strasseu',  // v356 : atelier du 3 déc 10:10
+  // v338 (atelier de prononciation, export du 3 déc 10:37) : nouveaux mots pour cette voix / table commune.
+  'pâris': 'parisse',  // v359 : atelier du 3 déc 10:37
 };
 // Corrections qui dépendent de la nationalité de l'artiste (ex. « Michael » se prononce à
 // l'anglaise pour un artiste anglais, mais pas pour un Michael allemand/autrichien/néerlandais).
