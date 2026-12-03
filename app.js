@@ -8,7 +8,7 @@ const $ = (id) => document.getElementById(id);
 // CHAQUE livraison : mettre à jour CETTE ligne (et elle seule pour le numéro affiché), plus les
 // paramètres ?v= de app.js/style.css dans le <head> de index.html (cache-busting, sujet séparé).
 // v352 : la Disposition (boutons à droite / à gauche) est aussi dans le menu 🎨, sous les ambiances.
-const APP_VERSION = 'v355';
+const APP_VERSION = 'v356';
 // v257 (profilage sur téléphone : chaque case cochée reconstruit la liste des ~500 artistes, triée avec localeCompare(…, 'fr')) :
 // sur mobile, « a.localeCompare(b, 'fr') » recrée en interne un comparateur de langue à CHAQUE comparaison — très lent (des milliers
 // de comparisons par tri). Ce correctif garde un comparateur Intl.Collator par couple (langue, options) et le réutilise : même
@@ -2104,6 +2104,8 @@ const PRONUNCIATION_FIXES = {
   // v198 : « Kunsthaus » / « Kunsthalle » doivent passer AVANT le préfixe générique « kunst* », sinon celui-ci les transformait en premier et leur écriture validée ne s'appliquait jamais
   'kunsthaus': 'kounsthaosse',  // v269 : atelier du 30 oct
   'kunsthalle': 'kounst-halleu',  // v269 : atelier du 30 oct
+  // v356 : un mot précis doit venir AVANT le motif « kunst* » (sinon « kunst* » le transforme d'abord en « kounsthistorisches » et l'écriture de l'atelier ne s'applique plus)
+  'kunsthistorisches': 'kounstistorichess',  // v356 : atelier du 3 déc 10:10
   'kunst*': 'kounst',
   // v116 (docx 29 sept, tableau PRONONCIATION) : réécritures phonétiques ajoutées d'après les
   // indications de Stéphane (les noms déjà présents plus haut — Sœurs, Adam, Kunst…, Rijn… — n'ont pas
@@ -2987,7 +2989,6 @@ const PRONUNCIATION_FIXES = {
   'whistlejacket': 'wisseldjackett',  // v349 : atelier du 30 nov
   'ezechiel': 'ézékièl',  // v349 : atelier du 30 nov
   // v338 (atelier de prononciation, export du 2 déc 21:25) : nouveaux mots pour cette voix / table commune.
-  '=ezechiel': 'ézékièl',  // v353 : atelier du 2 déc
   'andrews': 'ann-drouze',  // v353 : atelier du 2 déc
   'antequera': 'antéquérâ',  // v353 : atelier du 2 déc
   'arte': 'arté',  // v353 : atelier du 2 déc
@@ -2997,6 +2998,8 @@ const PRONUNCIATION_FIXES = {
   'moderna': 'modernâ',  // v353 : atelier du 2 déc
   'niccolo': 'nikôlô',  // v353 : atelier du 2 déc
   'nieuwe': 'niou-e',  // v353 : atelier du 2 déc
+  // v338 (atelier de prononciation, export du 3 déc 10:10) : nouveaux mots pour cette voix / table commune.
+  'maximilianstraße': 'maximiliann-strasseu',  // v356 : atelier du 3 déc 10:10
 };
 // Corrections qui dépendent de la nationalité de l'artiste (ex. « Michael » se prononce à
 // l'anglaise pour un artiste anglais, mais pas pour un Michael allemand/autrichien/néerlandais).
@@ -3068,6 +3071,8 @@ const PHONE_PRONUNCIATION = {
   'königstein': '',  // v349 : atelier du 30 nov
   'mordaunt': 'mordént',  // v349 : atelier du 30 nov
   'phaon': 'faon',  // v349 : atelier du 30 nov
+  // v338 (atelier de prononciation, export du 3 déc 10:10) : nouveaux mots pour cette voix / table commune.
+  'kunsthistorisches': 'kounstistoricheuss',  // v356 : atelier du 3 déc 10:10
 };
 const PHONE_PRONUNCIATION_CA = {
   // v338 (atelier de prononciation, export du 30 nov 23:03) : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
@@ -3112,6 +3117,8 @@ const PHONE_PRONUNCIATION_CA = {
   'königstein': '',  // v349 : atelier du 30 nov
   'mordaunt': 'mordént',  // v349 : atelier du 30 nov
   'phaon': 'faon',  // v349 : atelier du 30 nov
+  // v338 (atelier de prononciation, export du 3 déc 10:10) : nouveaux mots pour cette voix / table commune.
+  'kunsthistorisches': 'kounstistoricheuss',  // v356 : atelier du 3 déc 10:10
 };
 const PHONE_VOICE_KEYS = ['français france', 'français canada'];
 const PRONUNCIATION_BY_VOICE = {
