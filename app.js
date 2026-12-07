@@ -8,7 +8,7 @@ const $ = (id) => document.getElementById(id);
 // CHAQUE livraison : mettre à jour CETTE ligne (et elle seule pour le numéro affiché), plus les
 // paramètres ?v= de app.js/style.css dans le <head> de index.html (cache-busting, sujet séparé).
 // v352 : la Disposition (boutons à droite / à gauche) est aussi dans le menu 🎨, sous les ambiances.
-const APP_VERSION = 'v359';
+const APP_VERSION = 'v360';
 // v257 (profilage sur téléphone : chaque case cochée reconstruit la liste des ~500 artistes, triée avec localeCompare(…, 'fr')) :
 // sur mobile, « a.localeCompare(b, 'fr') » recrée en interne un comparateur de langue à CHAQUE comparaison — très lent (des milliers
 // de comparisons par tri). Ce correctif garde un comparateur Intl.Collator par couple (langue, options) et le réutilise : même
@@ -1918,6 +1918,13 @@ allFields.forEach(({ key, input }) => {
 // est collé au suivant dans un composé allemand (« Kunsthistorisches », « Kunstmuseum »...) — la
 // limite de mot n'est alors imposée qu'au début, pas à la fin.
 const PRONUNCIATION_FIXES = {
+  // v338 (atelier de prononciation, export du 7 déc 22:53) : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
+  'bellas artes': 'bélyass artesse',  // v360 : atelier du 7 déc 22:53
+  'of arts': 'of artz',  // v360 : atelier du 7 déc 22:53
+  'pedro de mena': 'pédro dé ménâ',  // v360 : atelier du 7 déc 22:53
+  'saint antoine': 'saint-Antoine',  // v360 : atelier du 7 déc 22:53
+  'tate modern': 'téte modern',  // v360 : atelier du 7 déc 22:53
+  'the arts': 'zzi artz',  // v360 : atelier du 7 déc 22:53
   // v338 (atelier de prononciation, export du 3 déc 10:37) : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
   'artus quellinus': 'Artuss kélinuss',  // v359 : atelier du 3 déc 10:37
   // v338 (atelier de prononciation, export du 2 déc 21:25) : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
@@ -3004,6 +3011,27 @@ const PRONUNCIATION_FIXES = {
   'maximilianstraße': 'maximiliann-strasseu',  // v356 : atelier du 3 déc 10:10
   // v338 (atelier de prononciation, export du 3 déc 10:37) : nouveaux mots pour cette voix / table commune.
   'pâris': 'parisse',  // v359 : atelier du 3 déc 10:37
+  // v338 (atelier de prononciation, export du 7 déc 22:53) : nouveaux mots pour cette voix / table commune.
+  'bentheim': 'bentheym',  // v360 : atelier du 7 déc 22:53
+  'carnegie': 'carnédji',  // v360 : atelier du 7 déc 22:53
+  'cerasi': 'tchérasi',  // v360 : atelier du 7 déc 22:53
+  'dolorosa': 'dolorosâ',  // v360 : atelier du 7 déc 22:53
+  'duisbourg': 'Douïsbour',  // v360 : atelier du 7 déc 22:53
+  'fourment': 'fourman',  // v360 : atelier du 7 déc 22:53
+  'jever': 'yéfeur',  // v360 : atelier du 7 déc 22:53
+  'kelvingrove': 'kelvinne-grôve',  // v360 : atelier du 7 déc 22:53
+  'kurpfälzisches': 'kourpfèltsichess',  // v360 : atelier du 7 déc 22:53
+  'mainfränkisches': 'maïnn-frennkichesse',  // v360 : atelier du 7 déc 22:53
+  'nœud': 'neu',  // v360 : atelier du 7 déc 22:53
+  'ossian': 'ossyan',  // v360 : atelier du 7 déc 22:53
+  'pacioli': 'patchioli',  // v360 : atelier du 7 déc 22:53
+  'pinacoteca': 'pinacotékâ',  // v360 : atelier du 7 déc 22:53
+  'postdam': 'postdamm',  // v360 : atelier du 7 déc 22:53
+  'quirinale': 'kwirina-lé',  // v360 : atelier du 7 déc 22:53
+  'rioseco': 'rioséco',  // v360 : atelier du 7 déc 22:53
+  'schleswig': 'schlésvig',  // v360 : atelier du 7 déc 22:53
+  'upsalla': 'üpsallâ',  // v360 : atelier du 7 déc 22:53
+  'windsheim': 'Vinn',  // v360 : atelier du 7 déc 22:53
 };
 // Corrections qui dépendent de la nationalité de l'artiste (ex. « Michael » se prononce à
 // l'anglaise pour un artiste anglais, mais pas pour un Michael allemand/autrichien/néerlandais).
@@ -3029,6 +3057,8 @@ function deArtist(name) {
 // (atelier de prononciation, 16 oct) : écritures communes aux deux voix + écritures propres, identiques pour les deux.
 // Voix du smartphone (« français France » et « français Canada ») : tables réglées à l'oreille dans l'atelier de prononciation (export du 26 oct 11:51, v235).
 const PHONE_PRONUNCIATION = {
+  // v338 (atelier de prononciation, export du 7 déc 22:53) : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
+  'the arts': 'zi artz',  // v360 : atelier du 7 déc 22:53
   // v338 (atelier de prononciation, export du 30 nov 23:03) : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
   'egmond aan zee': 'Ekhmontt ann Zé',  // v349 : atelier du 30 nov
   'gerard ter borch': 'guérarte ter bork',  // v349 : atelier du 30 nov
@@ -3077,8 +3107,16 @@ const PHONE_PRONUNCIATION = {
   'phaon': 'faon',  // v349 : atelier du 30 nov
   // v338 (atelier de prononciation, export du 3 déc 10:10) : nouveaux mots pour cette voix / table commune.
   'kunsthistorisches': 'kounstistoricheuss',  // v356 : atelier du 3 déc 10:10
+  // v338 (atelier de prononciation, export du 7 déc 22:53) : nouveaux mots pour cette voix / table commune.
+  'mainfränkisches': 'maïnfrennkichesse',  // v360 : atelier du 7 déc 22:53
+  'nœud': 'neud',  // v360 : atelier du 7 déc 22:53
+  'ossian': 'ossyant',  // v360 : atelier du 7 déc 22:53
+  'upsalla': 'üppsallâ',  // v360 : atelier du 7 déc 22:53
+  'windsheim': '',  // v360 : atelier du 7 déc 22:53
 };
 const PHONE_PRONUNCIATION_CA = {
+  // v338 (atelier de prononciation, export du 7 déc 22:53) : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
+  'the arts': 'zi artz',  // v360 : atelier du 7 déc 22:53
   // v338 (atelier de prononciation, export du 30 nov 23:03) : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
   'egmond aan zee': 'Ekhmontt ann Zé',  // v349 : atelier du 30 nov
   'gerard ter borch': 'guérarte ter bork',  // v349 : atelier du 30 nov
@@ -3123,6 +3161,11 @@ const PHONE_PRONUNCIATION_CA = {
   'phaon': 'faon',  // v349 : atelier du 30 nov
   // v338 (atelier de prononciation, export du 3 déc 10:10) : nouveaux mots pour cette voix / table commune.
   'kunsthistorisches': 'kounstistoricheuss',  // v356 : atelier du 3 déc 10:10
+  // v338 (atelier de prononciation, export du 7 déc 22:53) : nouveaux mots pour cette voix / table commune.
+  'mainfränkisches': 'maïnfrennkichesse',  // v360 : atelier du 7 déc 22:53
+  'nœud': 'neud',  // v360 : atelier du 7 déc 22:53
+  'ossian': 'ossyant',  // v360 : atelier du 7 déc 22:53
+  'windsheim': '',  // v360 : atelier du 7 déc 22:53
 };
 const PHONE_VOICE_KEYS = ['français france', 'français canada'];
 const PRONUNCIATION_BY_VOICE = {
@@ -3130,6 +3173,8 @@ const PRONUNCIATION_BY_VOICE = {
   'français canada': PHONE_PRONUNCIATION_CA,
   // Une table par voix, repérée par un morceau de son nom. Seules les écritures qui diffèrent de la table commune y figurent ; '' = lire le mot tel quel.
   'hortense': {
+  // v338 (atelier de prononciation, export du 7 déc 22:53) : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
+  'bellas artes': 'bélyas artesse',  // v360 : atelier du 7 déc 22:53
   // v338 (atelier de prononciation, export du 30 nov 23:03) : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
   'norton simon': 'nortonne saïmonn',  // v349 : atelier du 30 nov
   'virgo inter virgines': 'virgô innttère virguinesse',  // v349 : atelier du 30 nov
@@ -3289,8 +3334,13 @@ const PRONUNCIATION_BY_VOICE = {
   'picture': 'piktch-eure',  // v349 : atelier du 30 nov
   'sankt': 'sanct',  // v349 : atelier du 30 nov
   'whistlejacket': 'ouisseldjackett',  // v349 : atelier du 30 nov
+  // v338 (atelier de prononciation, export du 7 déc 22:53) : nouveaux mots pour cette voix / table commune.
+  'kurpfälzisches': 'kour-pfèl-tsi-choess',  // v360 : atelier du 7 déc 22:53
+  'mainfränkisches': 'maïnfrennkichesse',  // v360 : atelier du 7 déc 22:53
   },
   'charline': {
+  // v338 (atelier de prononciation, export du 7 déc 22:53) : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
+  'tate modern': 'tétt modern',  // v360 : atelier du 7 déc 22:53
     // v269 : atelier du 30 oct 22:18 : table complète de la voix (remplace les écritures précédentes) ; les écritures « conservées » sont absentes de l'export.
     'adam': 'Adant',
     'edward burne-jones': 'Edward BeURNE-JôNtze',
@@ -3321,6 +3371,8 @@ const PRONUNCIATION_BY_VOICE = {
 
   },
   'julie': {
+  // v338 (atelier de prononciation, export du 7 déc 22:53) : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
+  'bellas artes': 'bélyas artesse',  // v360 : atelier du 7 déc 22:53
   // v338 (atelier de prononciation, export du 30 nov 23:03) : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
   'norton simon': 'nortonne saïmonn',  // v349 : atelier du 30 nov
   'virgo inter virgines': 'virgô innttère virguinesse',  // v349 : atelier du 30 nov
@@ -3478,8 +3530,13 @@ const PRONUNCIATION_BY_VOICE = {
   'picture': 'piktch-eure',  // v349 : atelier du 30 nov
   'sankt': 'sanct',  // v349 : atelier du 30 nov
   'whistlejacket': 'ouisseldjackett',  // v349 : atelier du 30 nov
+  // v338 (atelier de prononciation, export du 7 déc 22:53) : nouveaux mots pour cette voix / table commune.
+  'kurpfälzisches': 'kour-pfèl-tsi-choess',  // v360 : atelier du 7 déc 22:53
+  'mainfränkisches': 'maïnfrennkichesse',  // v360 : atelier du 7 déc 22:53
   },
   'paul': {
+  // v338 (atelier de prononciation, export du 7 déc 22:53) : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
+  'bellas artes': 'bélyas artesse',  // v360 : atelier du 7 déc 22:53
   // v338 (atelier de prononciation, export du 30 nov 23:03) : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
   'norton simon': 'nortonne saïmonn',  // v349 : atelier du 30 nov
   'virgo inter virgines': 'virgô innttère virguinesse',  // v349 : atelier du 30 nov
@@ -3632,8 +3689,13 @@ const PRONUNCIATION_BY_VOICE = {
   'picture': 'piktch-eure',  // v349 : atelier du 30 nov
   'sankt': 'sanct',  // v349 : atelier du 30 nov
   'whistlejacket': 'ouisseldjackett',  // v349 : atelier du 30 nov
+  // v338 (atelier de prononciation, export du 7 déc 22:53) : nouveaux mots pour cette voix / table commune.
+  'kurpfälzisches': 'kour-pfèl-tsi-choess',  // v360 : atelier du 7 déc 22:53
+  'mainfränkisches': 'maïnfrennkichesse',  // v360 : atelier du 7 déc 22:53
   },
   'gerard': {
+  // v338 (atelier de prononciation, export du 7 déc 22:53) : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
+  'tate modern': 'tétt modern',  // v360 : atelier du 7 déc 22:53
     'giusto di menabuoi': 'djousto di ménabw-oï',  // v276 : atelier du 2 nov
     // v269 : atelier du 30 oct 22:18 : table complète de la voix (remplace les écritures précédentes) ; les écritures « conservées » sont absentes de l'export.
     'adam': 'Adant',
@@ -3743,6 +3805,8 @@ const PRONUNCIATION_BY_VOICE = {
   'jongkind': 'jon-kinde',  // v338 : atelier du 18 nov
   },
   'ariane': {
+  // v338 (atelier de prononciation, export du 7 déc 22:53) : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
+  'tate modern': 'tétt modern',  // v360 : atelier du 7 déc 22:53
     // v269 : atelier du 30 oct 22:18 : table complète de la voix (remplace les écritures précédentes) ; les écritures « conservées » sont absentes de l'export.
     'adam': 'Adant',
     'edward burne-jones': 'Edward BeURNE-JôNtze',
@@ -3762,6 +3826,8 @@ const PRONUNCIATION_BY_VOICE = {
   'atheneum': 'athénéhomm',  // v346 : atelier du 28 nov
   },
   'fabrice': {
+  // v338 (atelier de prononciation, export du 7 déc 22:53) : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
+  'tate modern': 'tétt modern',  // v360 : atelier du 7 déc 22:53
     // v269 : atelier du 30 oct 22:18 : table complète de la voix (remplace les écritures précédentes) ; les écritures « conservées » sont absentes de l'export.
     'adam': 'Adant',
     'edward burne-jones': 'Edward BeURNE-JôNtze',
@@ -4047,6 +4113,9 @@ function fixSpeechPronunciation(text) {
     if (ord || nextSiecle) return frOrdinal(n);
     return n === 1 ? 'un' : frBelow100(n);
   });
+  // v360 (retour Stéphane, « Piet Mondrian, Composition 10 » : la voix dit « di » au lieu de « disse ») : « dix » en fin de groupe (devant une virgule, un point, la fin du texte) garde son « x » : on l'écrit « disse ».
+  // Devant un mot (« dix de… », « dix-huit »), la voix le lit déjà correctement : on n'y touche pas.
+  out = out.replace(/(?<![\p{L}\p{N}.,\-])(10|dix)(?=\s*(?:[;:!?)»"…]|[,.](?!\d)|$))/giu, (m, w) => (w === 'dix' ? 'disse' : w === 'Dix' ? 'Disse' : w === 'DIX' ? 'DISSE' : 'disse'));
   // v201 (retour Stéphane, voix du téléphone : « J'en veux pluS (le s se prononce) / je n'en veux plus (le s ne se prononce pas dans une négation simple) ») :
   // « plus » de négation (ne… plus, plus rien / jamais / personne…, plus de) se dit [plu] : on l'écrit « plu » pour la voix, qui n'a plus de « s » à lire.
   // « plus » positif (« j'en veux plus », « en plus », « de plus ») reste inchangé : le s se prononce. Écrit ici et non dans l'atelier,
@@ -4110,6 +4179,13 @@ function fixSpeechPronunciation(text) {
     if (!lowOut.includes(word)) return;
     const next = out.replace(cachedRegExp(`${NB}${word}${NA}`, 'giu'), (m, off, str) => { const lw = nounCase(m, off, str, right); return lw === null ? m : lw; });
     if (next !== out) { out = next; lowOut = out.toLowerCase(); }
+  });
+  // v360 (retour Stéphane : « pour les saints dont le prénom commence par une voyelle, saint Antoine doit se dire saint-Antoine, avec la liaison ») : « saint » + prénom commençant par une voyelle (ou un h muet) reçoit un trait d'union,
+  // que la voix lit avec la liaison (« sin-t-Antoine »). Fait après la table : une écriture propre à la table (« Saint-tÉloi », « saint-Antoine ») est déjà à l'abri et n'est pas retouchée ; on regarde la 1re lettre de ce qu'elle a mis à la place du prénom.
+  out = out.replace(/(?<![\p{L}\p{N}-])(saint)[ \u00a0]+(?=[\uE100-\uF8FF]|h?[aeiouyàâäéèêëîïôöùûüœ])/giu, (m, w, off, str) => {
+    const c = str.charAt(off + m.length);
+    if (/[\uE100-\uF8FF]/.test(c)) { const v = _prot[c.charCodeAt(0) - 0xE100]; if (v === undefined || !/^h?[aeiouyàâäéèêëîïôöùûüœ]/i.test(v)) return m; }
+    return `${w}-`;
   });
   return out.replace(/[\uE100-\uF8FF]/g, (c) => { const v = _prot[c.charCodeAt(0) - 0xE100]; return v === undefined ? c : v; });   // v357 : on remet les écritures phonétiques
 }
@@ -9338,7 +9414,7 @@ function renderOtherWorksPanel() {
     return `<button type="button" class="other-work-card-big${hCm ? ' scaled' : ''}${isFixedGroup && twoGroups ? ' fixed' : ''}" data-index="${index}"${scaleStyle}>
       <img src="${escapeHtml(source)}" alt="" loading="lazy" data-original="${escapeHtml(source)}"
            onerror="if(!this.dataset.fallbackTried){this.dataset.fallbackTried='1';this.src='https://images.weserv.nl/?url='+encodeURIComponent(this.dataset.original)+'&w=300';}" />
-      <span class="other-work-caption"><strong>${titleValue}</strong><br>${otherWorksSource === 'museum' ? `${escapeHtml(otherQuestion.artist)}<br>${escapeHtml(otherQuestion.date)}` : `${escapeHtml(otherQuestion.date)} — ${escapeHtml(otherQuestion.location)}`}${sizeText ? `<br><span class="other-work-size">${escapeHtml(sizeText)}</span>` : ''}</span>
+      <span class="other-work-caption"><strong>${titleValue}</strong><br>${(otherWorksSource === 'museum' || otherWorksSource === 'search') ? `${escapeHtml(otherQuestion.artist)}<br>${escapeHtml(otherQuestion.date)}` : `${escapeHtml(otherQuestion.date)} — ${escapeHtml(otherQuestion.location)}`}${sizeText ? `<br><span class="other-work-size">${escapeHtml(sizeText)}</span>` : ''}</span>
     </button>`;
   };
   let html = '';
@@ -9871,7 +9947,7 @@ $('artist-list-refresh')?.addEventListener('click', async () => {
   const status = $('artist-list-status');
   status.textContent = 'Actualisation…';
   quizRowsCache.clear(); quizRowsResolvedCache.clear(); quizFileCache.clear();
-  titleSearchIndex = null; titleSearchIndexCacheSize = -1;
+  titleSearchIndex = null; titleSearchIndexCacheSize = -1; titleSearchRows = null;
   museumIndexRows = null; cityViewKey = null;
   artistListLoaded = false; artistListPromise = null; artistListAutoDone = false; natureTextsPromise = null; NATURE_TEXTS = null;
   DATA_CACHE_BUST = Date.now();
@@ -9908,6 +9984,98 @@ $('artist-list-search')?.addEventListener('input', (e) => {
   const value = e.target.value;
   clearTimeout(artistListSearchDebounceTimer);
   artistListSearchDebounceTimer = setTimeout(() => { artistListSearchTerm = value; renderCurrentListMode(); }, 200);
+});
+// =====================================================================================================
+// v360 (retour Stéphane : « un moteur de recherche dans la base du site : on tape un nom, toutes les œuvres dont le titre contient ce mot apparaissent par ordre chronologique ; icône dans le bandeau supérieur »).
+// Toutes les œuvres des fichiers (peinture et sculpture, 15e–20e) sont lues une fois (en mémoire jusqu'à « Actualiser » dans la liste des artistes), puis filtrées à chaque frappe :
+// un mot tapé trouve les titres où un mot COMMENCE ainsi (« mad » → « Madone »), sans tenir compte des accents ni des majuscules ; plusieurs mots tapés doivent tous s'y trouver.
+let titleSearchRows = null;
+let titleSearchLoading = null;
+let titleSearchResults = [];
+async function loadTitleSearchRows() {
+  if (titleSearchRows) return titleSearchRows;
+  if (!titleSearchLoading) {
+    titleSearchLoading = (async () => {
+      const arts = ['peinture', 'sculpture']; const centuries = ['15e', '16e', '17e', '18e', '19e', '20e'];
+      const batches = await Promise.all(arts.flatMap((art) => centuries.map((century) =>
+        fetchQuizRows(art, century).then((rows) => rows.map((r) => ({ ...r, artCategory: art }))).catch(() => []))));
+      const seen = new Set(); const all = [];
+      batches.flat().forEach((w) => {
+        if (!w || !w.title) return;
+        const tk = keyName(w.title); if (!tk) return;
+        const id = `${tk}|${keyName(w.artist)}|${keyName(w.date)}`;
+        if (seen.has(id)) return; seen.add(id);
+        w._titleKey = ` ${tk} `;   // espaces autour : « début de mot » = « espace + mot »
+        all.push(w);
+      });
+      titleSearchRows = all;
+      return all;
+    })().finally(() => { titleSearchLoading = null; });
+  }
+  return titleSearchLoading;
+}
+function titleSearchYear(w) { const y = yearsOf(w.date); return y.length ? y[0] : null; }
+function runTitleSearch(raw) {
+  const tokens = keyName(String(raw || '')).split(' ').filter((t) => t.length >= 1);
+  if (!tokens.length || !titleSearchRows) return [];
+  const rows = titleSearchRows.filter((w) => tokens.every((t) => w._titleKey.includes(` ${t}`)));
+  return rows.sort((a, b) => {
+    const ya = titleSearchYear(a); const yb = titleSearchYear(b);
+    if (ya == null && yb == null) return keyName(a.artist).localeCompare(keyName(b.artist), 'fr');
+    if (ya == null) return 1; if (yb == null) return -1;
+    return ya - yb || keyName(a.artist).localeCompare(keyName(b.artist), 'fr');
+  });
+}
+function renderTitleSearch() {
+  const input = $('title-search-input'); const status = $('title-search-status'); const box = $('title-search-results'); const imgBtn = $('title-search-images');
+  if (!input || !status || !box) return;
+  const raw = input.value; const has = keyName(raw).length > 0;
+  if (!titleSearchRows) { status.textContent = 'Chargement des œuvres…'; box.innerHTML = ''; imgBtn?.classList.add('hidden'); return; }
+  if (!has) { titleSearchResults = []; box.innerHTML = ''; imgBtn?.classList.add('hidden'); status.textContent = `Tapez un mot : toutes les œuvres dont le titre le contient s’affichent, de la plus ancienne à la plus récente (${titleSearchRows.length} œuvres dans la base).`; return; }
+  const res = runTitleSearch(raw); titleSearchResults = res;
+  const MAX = 400;
+  status.textContent = res.length ? `${res.length} œuvre${res.length > 1 ? 's' : ''} dont le titre contient « ${raw.trim()} », par ordre chronologique${res.length > MAX ? ` (les ${MAX} premières sont affichées : précisez votre recherche)` : ''}. Cliquez sur un titre pour voir l’image.` : `Aucune œuvre dont le titre contient « ${raw.trim()} ».`;
+  imgBtn?.classList.toggle('hidden', !res.length);
+  const html = ['<table class="artist-table"><thead><tr><th>Date</th><th>Artiste</th><th>Titre</th><th>Lieu</th></tr></thead><tbody>'];
+  res.slice(0, MAX).forEach((w, i) => {
+    html.push(`<tr><td>${escapeHtml(w.date || '')}</td><td>${escapeHtml(w.artist || '')}</td><td><button type="button" class="artist-name-link" data-idx="${i}"><em>${escapeHtml(w.title)}</em></button></td><td>${escapeHtml(String(w.location || w.ville || ''))}</td></tr>`);
+  });
+  html.push('</tbody></table>');
+  box.innerHTML = html.join('');
+  box.querySelectorAll('.artist-name-link').forEach((btn) => btn.addEventListener('click', () => {
+    const work = titleSearchResults[Number(btn.dataset.idx)]; if (!work) return;
+    $('lightbox-image').src = imageSourceSized(work.image, 1000);
+    $('lightbox-caption').innerHTML = `<strong>${formatCorrectionValue('title', work.title)}</strong><br>${escapeHtml(work.artist || '')}<br>${escapeHtml(work.date || '')} — ${escapeHtml(work.location || '')}`;
+    setLightboxScaleData(work);
+    const sourceLink = $('lightbox-source-link'); const commonsUrl = commonsFilePageUrl(imageSource(work.image));
+    if (sourceLink) { if (commonsUrl) { sourceLink.href = commonsUrl; sourceLink.classList.remove('hidden'); } else sourceLink.classList.add('hidden'); }
+    $('image-lightbox').classList.remove('hidden');
+  }));
+}
+async function openTitleSearch() {
+  closeHamburgerMenu();
+  openModal('modal-title-search');
+  const input = $('title-search-input');
+  renderTitleSearch();
+  try { input?.focus(); } catch (e) { /* ignoré */ }
+  if (!titleSearchRows) { await loadTitleSearchRows(); renderTitleSearch(); }
+}
+let titleSearchDebounce = null;
+$('title-search-input')?.addEventListener('input', () => { clearTimeout(titleSearchDebounce); titleSearchDebounce = setTimeout(renderTitleSearch, 150); });
+$('global-search-button')?.addEventListener('click', (event) => { event.stopPropagation(); openTitleSearch(); });
+$('menu-item-search')?.addEventListener('click', (event) => { event.stopPropagation(); openTitleSearch(); });
+$('title-search-images')?.addEventListener('click', () => {
+  if (!titleSearchResults.length) return;
+  otherWorksSource = 'search';
+  if (currentPanelName !== 'other-works') panelBeforeArtistList = currentPanelName;
+  closeModal('modal-title-search');
+  showPanel('other-works');
+  const works = titleSearchResults.slice(0, 200);
+  $('other-works-artist-name').textContent = `« ${($('title-search-input')?.value || '').trim()} »`;
+  $('other-works-artist-flag').innerHTML = '';
+  $('other-works-artist-dates').textContent = `${titleSearchResults.length} œuvre${titleSearchResults.length > 1 ? 's' : ''}${titleSearchResults.length > works.length ? ` (les ${works.length} plus anciennes)` : ''}`;
+  state.currentOtherWorks = works;
+  renderOtherWorksPanel();
 });
 // v189 : met en majuscules les mots « nom » d'un patronyme, en laissant les particules et épithètes telles quelles.
 function upperPatronymeCore(p) {
@@ -10531,7 +10699,7 @@ $('global-back-button')?.addEventListener('click', () => {
   // sauter tout droit jusqu'à ce panneau sans repasser par la liste.
   if (!$('other-works-panel')?.classList.contains('hidden')) {
     showPanel(panelBeforeArtistList || 'welcome');
-    openModal('modal-artist-list');
+    openModal(otherWorksSource === 'search' ? 'modal-title-search' : 'modal-artist-list');   // v360 : depuis une recherche par titre, on retrouve la recherche
     return;
   }
   history.back();
@@ -12451,11 +12619,12 @@ applyHandedness(localStorage.getItem('handedness') === 'lefty');
 // Bandeau du haut déplaçable : glisser la poignée ⠿, position mémorisée sur l'appareil.
 $('other-works-back-button')?.addEventListener('click', () => {
   const prevIdx = currentArtistWorksIndex - 1;
-  if (prevIdx < 0) return;
+  if (prevIdx < 0 || otherWorksSource === 'search') return;
   if (otherWorksSource === 'museum') openMuseumWorksPage(prevIdx); else openArtistWorksPage(prevIdx);
 });
 $('other-works-next-button')?.addEventListener('click', () => {
   const nextIdx = currentArtistWorksIndex + 1;
+  if (otherWorksSource === 'search') return;
   if (otherWorksSource === 'museum') { if (nextIdx < museumNavRows.length) openMuseumWorksPage(nextIdx); }
   else if (nextIdx < artistNavRows.length) openArtistWorksPage(nextIdx);
 });
@@ -13093,7 +13262,8 @@ function impLinkedSegment(work, keys) {
     return { text: parts.join(' '), offsets };
   }
   if (has('location') || has('commanditaire') || has('lieuInitial')) {
-    const fresh = !has('location');   // segment d'origine seul : il vient APRÈS l'ensemble (« L’ensemble avait été commandé par… »)
+    const fresh = !has('location');   // segment d'origine seul (commanditaire, lieu initial) : v360 : il vient AVANT le lieu actuel, juste après l'ensemble s'il y en a un (« L’ensemble avait été commandé par… »)
+    const ens = fresh && !!work.cycle;   // v360 : « l'ensemble » seulement quand l'œuvre fait partie d'un ensemble ; sinon c'est l'œuvre elle-même qui avait été commandée
     const loc = String(work.location || '').trim(); const iniAll = impIsBareCity(work.lieuInitial) ? '' : String(work.lieuInitial || '').trim();
     const ini = has('lieuInitial') ? iniAll : ''; const comRaw = has('commanditaire') ? String(work.commanditaire || '').trim() : ''; const comIsNote = IMP_COM_NOTE_RE.test(comRaw); const comUnknown = !comIsNote && IMP_COM_UNKNOWN_RE.test(comRaw); const com = (comIsNote || comUnknown) ? '' : comRaw;
     const P = fresh ? '' : impPlacePhrase(loc, 0);
@@ -13103,7 +13273,7 @@ function impLinkedSegment(work, keys) {
     let Lp = ini ? impPlacePhrase(ini, 0, locTail) : ''; let Ld = ini ? impPlacePhrase(ini, 1, locTail) : '';
     if (fresh && sameSpot && C) { Lp = ''; Ld = ''; }   // l'œuvre est encore là où elle a été commandée : inutile de répéter le lieu
     let { pron, e, le, dem } = info;
-    if (fresh) { pron = 'l’ensemble'; e = ''; }
+    if (ens) { pron = 'l’ensemble'; e = ''; }
     const comNote = comIsNote ? `${impComNoteText(comRaw, impUpperFirst(pron), e)}.` : '';   // v349
     // origine : le commanditaire PUIS le lieu initial
     let orig = '';
@@ -13130,7 +13300,7 @@ function impLinkedSegment(work, keys) {
     ][V];
     if (comUnknown) orig = Ld ? `${pron} avait été créé${e} par un commanditaire inconnu pour ${Ld}` : `à l’origine ${pron} avait été créé${e} par un commanditaire inconnu`;   // v351
     let s = '';
-    if (fresh) s = (sameSpot && !C) ? 'L’œuvre est conservée au même endroit depuis l’origine.' : (orig ? `${impUpperFirst(orig)}.` : '');   // v307
+    if (fresh) s = orig ? `${impUpperFirst(orig)}.` : '';   // v360 : plus de « conservée au même endroit » ici : le lieu actuel (lu ensuite) dit « depuis l’origine »
     else if (sameSpot && P) {   // v307 : le lieu actuel EST le lieu initial : on le dit, avec le nom le plus précis des deux
       // v313 (retour Stéphane : « il est conservé dans l'église Santa Trinita, à Florence, depuis l'origine » : on comprend que le lieu n'a pas changé)
       const Pp = iniMorePrecise ? impPlacePhrase(iniAll, 0, locTail) : P;
@@ -14942,11 +15112,12 @@ function impShowCurrent() {
     // où elle se trouve précisément, dans les deux sens (texte affiché, ordre des champs plus bas
     // pour la voix et pour le déroulé d'images) plutôt que l'inverse.
     // v299 (retour Stéphane : « le lieu de conservation avant Ensemble, sinon on confond le lieu d'un panneau avec les différents lieux des panneaux de l'ensemble ») : ordre = ..., Dimensions, Lieu de conservation, puis Ensemble (annule le v74).
-    { key: 'location', label: 'Lieu de conservation actuel', value: workFlag(work) ? `${escapeHtml(work.location)} <span title="${escapeHtml(workCountryName(work))}">${workFlag(work)}</span>` : escapeHtml(work.location), spoken: work.location, on: fieldOn('location') },
     // v300 : lieu de conservation initial puis commanditaire, juste après le lieu actuel (rubriques absentes quand la cellule est vide)
     { key: 'cycle', label: 'Ensemble', value: ensembleHtml(work.cycle), spoken: ensembleSpoken(work), on: !!work.cycle && (showFullCorrection || !anyFieldChecked) /* v294 (retour Stéphane : « après Dimensions, une rubrique Ensemble avec l'indication de la colonne M, et l'image de la colonne N qui apparaît à ce moment-là ») : rubrique rétablie (écrite ET lue) ; l'image du cycle se montre quand la voix lit cette rubrique (voir impSpeakSegment) */ },
     { key: 'commanditaire', label: 'Commanditaire', value: escapeHtml(work.commanditaire), spoken: work.commanditaire ? (IMP_COM_UNKNOWN_RE.test(work.commanditaire) ? 'Le commanditaire est inconnu.' : IMP_COM_NOTE_RE.test(work.commanditaire) ? `${impComNoteText(work.commanditaire, 'Cette œuvre', 'e')}.` : `Le commanditaire est ${impPersonPhrase(work.commanditaire)}.`) : '', on: !!work.commanditaire && (showFullCorrection || !anyFieldChecked) },
     { key: 'lieuInitial', label: 'Lieu de conservation initial', value: escapeHtml(work.lieuInitial), spoken: work.lieuInitial ? (impPlacePhrase(work.lieuInitial, 1) ? `Le lieu de conservation initial est ${impPlacePhrase(work.lieuInitial, 1)}.` : `Le lieu de conservation initial est le suivant : ${work.lieuInitial}.`) : '', on: !!work.lieuInitial && !impIsBareCity(work.lieuInitial) && !impSameSpotOf(work.location, work.lieuInitial, work.ville).same && (showFullCorrection || !anyFieldChecked) },
+    // v360 (retour Stéphane : « le lieu de conservation arrive en dernier, même après le commanditaire ; le lieu initial, s'il existe, arrive avant ») : ordre = …, Dimensions, Ensemble, Commanditaire, Lieu initial, Lieu actuel.
+    { key: 'location', label: 'Lieu de conservation actuel', value: workFlag(work) ? `${escapeHtml(work.location)} <span title="${escapeHtml(workCountryName(work))}">${workFlag(work)}</span>` : escapeHtml(work.location), spoken: work.location, on: fieldOn('location') },
   ].filter((f) => f.on);
 
   // v301 (retour Stéphane : « les petits haut-parleurs en dessous, avec "En savoir plus sur…" : on écoute d'abord la notice, on approfondit après ») :
@@ -14988,7 +15159,7 @@ function impShowCurrent() {
     // Ensemble n'existant plus, le Lieu démarre TOUJOURS son propre segment (2 s de silence avant lui,
     // et l'image du lieu n'apparaît qu'une fois ce segment commencé, donc jamais pendant qu'on lit
     // encore le titre ou les dimensions) — jusqu'ici il ne le faisait que juste après Matériau/Ensemble.
-    const startsNewSegment = f.key === 'cycle' || f.key === 'location' || (prev && prev.key === 'cycle') || (!impLinkedMode && ((f.key === 'materiaux' && prev && prev.key === 'date') || (f.key === 'date' && prev && prev.key === 'title')));   // v301 : en mode lié, artiste→dimensions = un seul bloc
+    const startsNewSegment = f.key === 'cycle' || f.key === 'location' || f.key === 'commanditaire' || (f.key === 'lieuInitial' && !(prev && prev.key === 'commanditaire')) || (prev && prev.key === 'cycle') || (!impLinkedMode && ((f.key === 'materiaux' && prev && prev.key === 'date') || (f.key === 'date' && prev && prev.key === 'title')));   // v301 : en mode lié, artiste→dimensions = un seul bloc
     if (startsNewSegment && currentSpeechSegment.length) { speechSegments.push(currentSpeechSegment); currentSpeechSegment = []; }
     currentSpeechSegment.push(f);
   });
@@ -15098,7 +15269,7 @@ function impShowCurrent() {
     // n'est donc plus que de 0,8 s — juste de quoi laisser finir la voix et séparer nettement le lieu,
     // sans attente perceptible. Les autres coupures (Ensemble, s'il revenait) gardent 2 s.
     const nextSegment = speechSegments[i + 1];
-    const gapMs = nextSegment && nextSegment.some((f) => f.key === 'location') && !nextSegment.some((f) => f.key === 'cycle') ? IMP_GAP_BEFORE_LOCATION_MS : (nextSegment && nextSegment[0].key === 'materiaux' ? IMP_GAP_BEFORE_MATERIAL_MS : (nextSegment && nextSegment[0].key === 'date' ? IMP_GAP_BEFORE_DATE_MS : (nextSegment && nextSegment[0].key === 'cycle' ? IMP_GAP_BEFORE_CYCLE_MS : (segment[0].key === 'cycle' ? IMP_GAP_AFTER_CYCLE_MS : 2000))));   // v306 : on enchaîne lieu → ensemble → origine
+    const gapMs = nextSegment && nextSegment.some((f) => f.key === 'location') && !nextSegment.some((f) => f.key === 'cycle') ? IMP_GAP_BEFORE_LOCATION_MS : (nextSegment && (nextSegment[0].key === 'commanditaire' || nextSegment[0].key === 'lieuInitial') && segment[0].key !== 'cycle' ? IMP_GAP_BEFORE_LOCATION_MS : (nextSegment && nextSegment[0].key === 'materiaux' ? IMP_GAP_BEFORE_MATERIAL_MS : (nextSegment && nextSegment[0].key === 'date' ? IMP_GAP_BEFORE_DATE_MS : (nextSegment && nextSegment[0].key === 'cycle' ? IMP_GAP_BEFORE_CYCLE_MS : (segment[0].key === 'cycle' ? IMP_GAP_AFTER_CYCLE_MS : 2000)))));   // v306 : on enchaîne lieu → ensemble → origine
     // v221 (retour Stéphane : « la 3e image doit arriver 2-3 secondes avant : quand on a fini de donner les dimensions, l'image est là, avant que la voix
     // commence le lieu ») : si le segment suivant est celui du lieu de conservation et que l'image du lieu existe, on la lance dès la fin de la voix
     // (fondu de 2 s) et on laisse ~2,5 s avant que la voix du lieu démarre.
@@ -15132,7 +15303,7 @@ function impShowCurrent() {
     impTimers.push(setTimeout(() => {
       const el = $(`imp-val-${f.key}`);
       if (el) {
-        if (f.key === 'dimensions' || f.key === 'title' || f.key === 'artist' || f.key === 'location' || f.key === 'materiaux') el.innerHTML = f.value; else el.textContent = f.value;
+        if (f.key === 'dimensions' || f.key === 'title' || f.key === 'artist' || f.key === 'location' || f.key === 'materiaux' || f.key === 'cycle') el.innerHTML = f.value   // v360 : « cycle » (Ensemble) contient déjà son HTML (italique + guillemets) : il ne doit plus s'afficher en toutes lettres; else el.textContent = f.value;
         el.classList.add('written');
         // v76 : le bouton nom-d'artiste cliquable (voir plus haut) est réinjecté à chaque œuvre avec
         // le reste du HTML de la rubrique — son écouteur de clic doit donc être rattaché à chaque

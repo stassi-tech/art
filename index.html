@@ -106,6 +106,8 @@
              d'emblée, dans un ordre logique : d'abord ce qu'on regarde (diaporamas, salle d'exposition, liste des artistes), puis l'apparence (ambiance), puis l'aide et le contact (ℹ️, ✉️),
              et pour finir le compte et la sortie de la session. Les 4 boutons ajoutés (.desktop-only-topbtn) ne font que déclencher les entrées du menu hamburger, qui gardent toute la logique ;
              sur smartphone et tablette (≤ 1024 px) ils restent cachés et le menu ☰ reprend du service. -->
+        <!-- v360 (retour Stéphane : « un moteur de recherche dans la base : on tape un mot, toutes les œuvres dont le titre le contient apparaissent par ordre chronologique ; icône dans le bandeau supérieur ») -->
+        <button type="button" id="global-search-button" class="global-topbar-button" aria-label="Rechercher une œuvre par son titre" title="Rechercher une œuvre par son titre">🔍</button>
         <button type="button" id="global-cinema-button" class="global-topbar-button" aria-label="Diaporamas : voir un diaporama" title="Diaporamas : voir un diaporama">🎬</button>
         <button type="button" id="global-exhibition-button" class="global-topbar-button" aria-label="Salle d'exposition" title="Salle d'exposition">🖼️<span id="exhibition-button-label"></span></button>
         <button type="button" id="global-artists-button" class="global-topbar-button desktop-only-topbtn" aria-label="Liste des artistes et des œuvres" title="Liste des artistes et des œuvres">📖</button>
@@ -131,6 +133,7 @@
         <button type="button" class="hamburger-item mobile-only-menu-item" id="menu-item-fullscreen">⛶ Plein écran</button>
         <button type="button" class="hamburger-item mobile-only-menu-item" id="menu-item-cinema">🎬 Diaporamas : voir un diaporama</button>
         <button type="button" class="hamburger-item mobile-only-menu-item" id="menu-item-ambiance">🎨 Changer l'ambiance</button>
+        <button type="button" class="hamburger-item mobile-only-menu-item" id="menu-item-search">🔍 Rechercher une œuvre par son titre</button>
         <button type="button" class="hamburger-item mobile-only-menu-item" id="menu-item-exhibition">🖼️ Salle d'exposition</button>
         <button type="button" class="hamburger-item mobile-only-menu-item" id="menu-item-account">👤 Mon compte</button>
         <!-- v94-v99 : entrée TEMPORAIRE vers le prototype technique de la nouvelle galerie configurable
@@ -1755,6 +1758,18 @@
           </div>
         </div>
 
+        <!-- v360 : recherche d'œuvres par mot du titre (ordre chronologique) -->
+        <div class="modal-overlay hidden" id="modal-title-search">
+          <div class="modal-box">
+            <h3>Rechercher une œuvre par son titre</h3>
+            <input type="search" id="title-search-input" class="artist-list-search-input" placeholder="Tapez un mot du titre : Vierge, Danse, Composition…" autocomplete="off" />
+            <p class="modal-hint" id="title-search-status">Tapez un mot : toutes les œuvres dont le titre le contient s’affichent, de la plus ancienne à la plus récente.</p>
+            <div class="artist-list-mode-row"><button type="button" class="secondary-button hidden" id="title-search-images">🖼️ Voir toutes ces œuvres en images</button></div>
+            <div id="title-search-results" class="artist-list-table"></div>
+            <button type="button" class="primary-button modal-close" data-modal="modal-title-search">Fermer</button>
+          </div>
+        </div>
+
         <div class="modal-overlay hidden" id="modal-century-20e-notice">
           <div class="modal-box">
             <h3>À savoir sur le 20e siècle</h3>
@@ -2454,6 +2469,6 @@
       </div>
       <div id="report-sheet" class="report-sheet"></div>
     </div>
-    <script defer src="app.js?v=579"></script>
+    <script defer src="app.js?v=580"></script>
   </body>
 </html>
