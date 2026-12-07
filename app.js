@@ -8,7 +8,7 @@ const $ = (id) => document.getElementById(id);
 // CHAQUE livraison : mettre à jour CETTE ligne (et elle seule pour le numéro affiché), plus les
 // paramètres ?v= de app.js/style.css dans le <head> de index.html (cache-busting, sujet séparé).
 // v352 : la Disposition (boutons à droite / à gauche) est aussi dans le menu 🎨, sous les ambiances.
-const APP_VERSION = 'v361';
+const APP_VERSION = 'v362';
 // v257 (profilage sur téléphone : chaque case cochée reconstruit la liste des ~500 artistes, triée avec localeCompare(…, 'fr')) :
 // sur mobile, « a.localeCompare(b, 'fr') » recrée en interne un comparateur de langue à CHAQUE comparaison — très lent (des milliers
 // de comparisons par tri). Ce correctif garde un comparateur Intl.Collator par couple (langue, options) et le réutilise : même
@@ -9990,6 +9990,7 @@ $('artist-list-search')?.addEventListener('input', (e) => {
 // Toutes les œuvres des fichiers (peinture et sculpture, 15e–20e) sont lues une fois (en mémoire jusqu'à « Actualiser » dans la liste des artistes), puis filtrées à chaque frappe :
 // un mot tapé trouve les titres où un mot COMMENCE ainsi (« mad » → « Madone »), sans tenir compte des accents ni des majuscules ; plusieurs mots tapés doivent tous s'y trouver.
 let titleSearchRows = null;
+let titleSearchIgnored = [];   // v362 : lignes lues mais non retenues (sans titre, doublon exact), pour les montrer à Stéphane
 let titleSearchLoading = null;
 let titleSearchResults = [];
 async function loadTitleSearchRows() {
@@ -9999,12 +10000,15 @@ async function loadTitleSearchRows() {
       const arts = ['peinture', 'sculpture']; const centuries = ['15e', '16e', '17e', '18e', '19e', '20e'];
       const batches = await Promise.all(arts.flatMap((art) => centuries.map((century) =>
         fetchQuizRows(art, century).then((rows) => rows.map((r) => ({ ...r, artCategory: art }))).catch(() => []))));
-      const seen = new Set(); const all = [];
+      const seen = new Set(); const all = []; titleSearchIgnored = [];
       batches.flat().forEach((w) => {
-        if (!w || !w.title) return;
-        const tk = keyName(w.title); if (!tk) return;
-        const id = `${tk}|${keyName(w.artist)}|${keyName(w.date)}`;
-        if (seen.has(id)) return; seen.add(id);
+        if (!w) return;
+        const tk = keyName(w.title || '');
+        if (!tk) { titleSearchIgnored.push({ w, why: 'sans titre' }); return; }
+        // v362 (retour Stéphane : « 2997 œuvres au lieu de 3000 ») : un doublon n'est retiré que s'il est identique en tout (titre, artiste, date ET lieu de conservation) : deux panneaux ou deux versions de même titre ne se confondent plus.
+        const id = `${tk}|${keyName(w.artist)}|${keyName(w.date)}|${keyName(w.location || w.ville || '')}|${keyName(w.image || '')}`;
+        if (seen.has(id)) { titleSearchIgnored.push({ w, why: 'doublon exact (même titre, artiste, date, lieu et image)' }); return; }
+        seen.add(id);
         w._titleKey = ` ${tk} `;   // espaces autour : « début de mot » = « espace + mot »
         all.push(w);
       });
@@ -10034,6 +10038,11 @@ function renderTitleSearch() {
   if (!input || !status || !box) return;
   const raw = input.value; const has = keyName(raw.replace(/\*/g, '')).length > 0;
   if (!titleSearchRows) { status.textContent = 'Chargement des œuvres…'; box.innerHTML = ''; imgBtn?.classList.add('hidden'); return; }
+  const ign = $('title-search-ignored');
+  if (ign) {
+    ign.classList.toggle('hidden', !titleSearchIgnored.length);
+    ign.innerHTML = titleSearchIgnored.length ? `<summary>${titleSearchIgnored.length} ligne${titleSearchIgnored.length > 1 ? 's' : ''} lue${titleSearchIgnored.length > 1 ? 's' : ''} dans les fichiers mais non retenue${titleSearchIgnored.length > 1 ? 's' : ''} (cliquez pour voir)</summary><ul>${titleSearchIgnored.map((x) => `<li>${escapeHtml(x.w.artist || '(sans artiste)')} — <em>${escapeHtml(x.w.title || '(sans titre)')}</em> — ${escapeHtml(x.w.date || '')} — ${escapeHtml(String(x.w.location || x.w.ville || ''))} : ${x.why}</li>`).join('')}</ul>` : '';
+  }
   if (!has) { titleSearchResults = []; box.innerHTML = ''; imgBtn?.classList.add('hidden'); status.textContent = `Tapez un mot entier : toutes les œuvres dont le titre le contient s’affichent, de la plus ancienne à la plus récente (${titleSearchRows.length} œuvres dans la base). Terminez par * pour trouver aussi les mots qui commencent ainsi ou leur pluriel (vierge* → Vierge, Vierges).`; return; }
   const res = runTitleSearch(raw); titleSearchResults = res;
   const MAX = 400;
