@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Atelier de prononciation — Mnemart</title>
+<title>Atelier de prononciation v13 — MNEMART et MNEMÉDUCATION</title>
 <style>
 :root{--bg:#f6f4ef;--card:#fff;--ink:#222;--muted:#6b6b6b;--line:#ddd7c8;--acc:#1c3a8a;--ok:#1f7a4d;--bad:#c0392b;--fix:#1c3a8a;--cur:#fff0b3}
 *{box-sizing:border-box}
@@ -19,6 +19,8 @@ aside .head label{font-size:.8rem;display:flex;gap:6px;align-items:center;margin
 #list{flex:1;overflow:auto;padding:4px 0}
 .w{display:flex;gap:8px;align-items:center;padding:5px 8px 5px 10px;cursor:pointer;border-left:4px solid transparent;border-bottom:1px solid #eee9db}
 .w:hover{background:#f0ede2}
+.edu{border:0;background:#eee;border-radius:8px;padding:0 5px;cursor:pointer;opacity:.45;font-size:.85em}.edu.on{opacity:1;background:#e3f0d8}
+.w .eo{font-size:.7rem;margin-left:4px}
 .w .dot{width:10px;height:10px;border-radius:50%;background:#cfc9b8;flex:none}
 .w .mid{flex:1;min-width:0}
 .w .k{font-weight:600;word-break:break-word}
@@ -179,6 +181,7 @@ details summary{cursor:pointer;font-weight:600}
       <b>Mots à écouter</b>
       <div class="cnt" id="cnt"></div>
       <label>Afficher : <select id="view" style="padding:4px 6px"><option value="all">tous les mots</option><option value="bad">à corriger</option><option value="ok">bons</option><option value="allv">testés avec toutes les voix</option><option value="notallv">pas encore testés avec toutes les voix</option><option value="diff">pas pareil selon les voix</option><option value="todo">pas encore écoutés</option><option value="check">à vérifier (mots remis)</option><option value="gone">éliminés</option></select></label>
+      <label>Application : <select id="orig" style="padding:4px 6px"><option value="">toutes</option><option value="e">Mneméducation (les 4 applis)</option><option value="a">Mnemart seulement</option></select></label>
     </div>
     <div class="goneBar" id="goneBar"></div>
     <div id="list"></div>
@@ -189,7 +192,7 @@ details summary{cursor:pointer;font-weight:600}
   </aside>
 
   <main>
-    <h1>Atelier de prononciation <small style="font-size:.6em;font-weight:600;color:var(--muted);margin-left:6px" title="Numéro de version de cet outil : il augmente à chaque modification">v12</small></h1>
+    <h1>Atelier de prononciation <span style="font-size:.7em">MNEMART · MNEMOGRAM · MNEMOMATHS · MNEMOSCIENCES · MNEMORTHO</span> <small style="font-size:.6em;font-weight:600;color:var(--muted);margin-left:6px" title="Numéro de version de cet outil : il augmente à chaque modification">v13</small></h1>
     <p class="sub">Choisissez une voix : elle lit toute la liste. Quand un mot est mal dit, appuyez sur <b>Stop</b> (ou sur la barre Espace). Ce mot s'ouvre alors ici pour être corrigé.</p>
     <div class="novoice" id="novoice">Aucune voix française n'est disponible dans ce navigateur pour le moment (réessayez dans quelques secondes, ou utilisez Chrome / Edge).</div>
 
@@ -214,14 +217,15 @@ details summary{cursor:pointer;font-weight:600}
       <b>Sauvegarde automatique</b>
       <span class="st" id="saveState"></span>
       <button id="pickDir">Choisir le dossier…</button>
-      <div class="help" style="margin-top:6px;color:var(--muted)">À faire une fois : choisissez le dossier « prononciations » (dans « outils »). Ensuite, chaque modification met à jour le fichier <code>prononciations-a-jour.txt</code> dans ce dossier, que Claude peut lire sans que vous ayez rien à copier.</div>
+      <div class="help" style="margin-top:6px;color:var(--muted)">À faire une fois : choisissez le dossier « prononciations » de MEMNART (dans « outils »). Ensuite, chaque modification met à jour le fichier <code>prononciations-a-jour.txt</code> dans ce dossier, que Claude peut lire sans que vous ayez rien à copier.</div>
     </div>
 
     <div class="autosave" id="syncBox">
       <b>Synchronisation téléphone ⇄ ordinateur</b>
       <span class="st" id="syncState"></span>
+      <div class="help" id="pubState" style="margin-top:4px"></div>
       <div id="syncIn" style="display:flex;gap:6px;flex-wrap:wrap">
-        <input type="text" id="syncEmail" name="mn-sync-id" inputmode="email" placeholder="e-mail du compte Mnemart" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-form-type="other" style="flex:1 1 150px;min-width:0">
+        <input type="text" id="syncEmail" name="mn-sync-id" inputmode="email" placeholder="e-mail du compte (Mnemart ou Mneméducation)" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-form-type="other" style="flex:1 1 150px;min-width:0">
         <span style="position:relative;flex:1 1 130px;min-width:0;display:flex">
           <input type="text" id="syncPass" name="mn-sync-cle" placeholder="mot de passe" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-form-type="other" style="flex:1 1 auto;min-width:0;padding-right:34px;-webkit-text-security:disc;text-security:disc">
           <button type="button" id="syncEye" aria-label="Afficher le mot de passe" title="Afficher / masquer le mot de passe" aria-pressed="false" style="position:absolute;right:2px;top:50%;transform:translateY(-50%);width:30px;height:30px;padding:0;border:0;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--muted,#667)">
@@ -240,13 +244,13 @@ details summary{cursor:pointer;font-weight:600}
         <label class="help">Vitesse de lecture : <span id="rateV">0,85</span> <input type="range" id="rate" min="0.6" max="1.2" step="0.05" value="0.85"></label>
         <label class="help">Pause entre deux mots : <span id="gapV">1,2</span> s <input type="range" id="gap" min="0.6" max="3" step="0.2" value="1.2"></label>
       </div>
-      <div style="margin-top:8px"><label class="help">Ouvrir une sauvegarde (atelier-etat.json) : <input type="file" id="openState" accept=".json,application/json"></label></div>
+      <div style="margin-top:8px"><label class="help">Ouvrir une sauvegarde (atelier-etat.json, ou atelier-mnemogram-etat.json) : <input type="file" id="openState" accept=".json,application/json"></label></div>
       <div style="margin-top:8px"><button id="reset">Tout effacer (tous les essais, toutes les voix)</button></div>
     </details>
     <details>
       <summary>Essai en phrase</summary>
       <div style="display:flex;gap:8px;margin-top:8px">
-        <input type="text" id="phrase" style="flex:1;min-width:0" value="Cette œuvre de Luca della ROBBIA est conservée à Venise.">
+        <input type="text" id="phrase" style="flex:1;min-width:0" value="Ma sœur joue avec le chat de mon voisin.">
         <button class="big" id="phraseGo">▶</button>
       </div>
       <div class="help" id="phraseOut" style="margin-top:6px;color:var(--muted)"></div>
@@ -282,8 +286,14 @@ details summary{cursor:pointer;font-weight:600}
 
 <script>
 // Mots de l'application (mis à jour sur la v276, 2 nov) : [mot, écriture commune actuelle de l'application]. Réglées avec la voix « Hortense », voix de référence.
-const BASE = [["bakst", "bakstte"], ["guidi", "gwidi"], ["ilya", "riya"], ["fountain", "fonntaine"], ["osmer", "osmère"], ["ariette", "ariette"], ["xxiii", "vingt-trois"], ["xvi", "seize"], ["brueghel", "breuguel"], ["bruegel", "breuguel"], ["guglielmo", "goulyélmo"], ["tino di camaino", "tino di kama-i-no"], ["carle van loo", "carle vaN lô"], ["watteau", "vatteau"], ["simon vouet", "symon vouet"], ["reichler", "raïchlère"], ["jacopo", "djiacopo"], ["serpotta", "serpotta"], ["giusto di menabuoi", "djousto di ména-boïe"], ["egon", "égone"], ["paris bordone", "pariss bordoné"], ["vittore", "vittoré"], ["michelozzo", "mikélotso"], ["wassily", "vassili"], ["melendez", "méléndèze"], ["permoser", "permozère"], ["rusconi", "rousconi"], ["gossaert", "rossart"], ["bocklin", "beuklinne"], ["arcimboldo", "archimmeboldo"], ["gellee", "gelé"], ["gellée", "gelé"], ["barocci", "barottchi"], ["filippo della valle", "filippo della vallé"], ["flaxman", "flaksmane"], ["fabritius", "fabritsiousse"], ["bartolomeo", "bartoloméo"], ["gibson", "gibssone"], ["pollaiolo", "pollaïeuolo"], ["juan gris", "jouane griss"], ["ruan gris", "jouane griss"], ["bandini", "bândini"], ["masaccio", "mazatchio"], ["michel-ange", "mikélange"], ["michel ange", "mikélange"], ["sabin", "sabine"], ["antéa", "antéa"], ["antea", "antéa"], ["kirchner", "kircheneur"], ["kisling", "kissling"], ["bernadino", "bérnadino"], ["vermeer", "vermère"], ["kalf", "kalfe"], ["edvard", "édvard"], ["campione", "campionné"], ["ercole", "ércolé"], ["gaudens", "gaudenss"], ["leone", "léonné"], ["allan ramsay", "allanne ramsay"], ["champaigne", "champagne"], ["boccioni", "botchyoni"], ["dordrecht", "dordrekt"], ["horaces", "oraces"], ["mochi", "môki"], ["pacher", "pareur"], ["guardi", "gouardi"], ["straub", "chtraob"], ["agnolo", "aniolo"], ["faydherbe", "féderbe"], ["emmaüs", "émmaüs"], ["emmaus", "émaûs"], ["thomas ball", "thomass boll"], ["sœur", "seur"], ["werefkin", "véréfkine"], ["coysevox", "cozevo"], ["manneken pis", "mannekenne piss"], ["copley", "kopli"], ["vuillard", "vuiyar"], ["damian forment", "damianne formente"], ["damián forment", "damianne formente"], ["forment", "forme"], ["ambrogio lorenzetti", "ambrogio loréndzéti"], ["delle grazie", "déllé gratzié"], ["borghese", "borguêzze"], ["borghèse", "borguêzze"], ["bernini", "bêrnini"], ["teniers", "ténié"], ["cumes", "cûmes"], ["velasquez", "vélaskèze"], ["velázquez", "vélaskèze"], ["gentileschi", "djentilésski"], ["sœurs", "seurs"], ["chassériau", "Chassériau"], ["malevitch", "Malévitch"], ["poyer", "Pôyé"], ["chœur", "keur"], ["adam", "Adan"], ["kunst*", "kounst"], ["chaïm", "raïme"], ["chaim", "raïme"], ["berruguete", "bèrrouguété"], ["san bernardo alle terme", "san bernardo allé termé"], ["baccio", "batchio"], ["milon de crotone", "milon de crotonne"], ["loggetta", "lodjêta"], ["andrea bolgi", "andréa boldji"], ["bolgi", "boldji"], ["juan de juni", "rouane dé rouni"], ["élément", "élément"], ["tempera", "tanpéra"], ["escorial", "Esskôrial"], ["vespucci", "Vespoutchi"], ["transfiguration", "transfigurassion"], ["sacrements", "sakremans"], ["cosmè", "Kossmè"], ["fiore", "Fioré"], ["schifanoia", "Skifanno-ya"], ["bouts", "Bout"], ["alte", "Alté"], ["gemäldegalerie", "Guémeldegalery"], ["linaioli", "Linayoli"], ["botticelli", "Bottitchelli"], ["groeninge", "Grouningue"], ["francesca", "Frantchésska"], ["gentile", "djentilé"], ["vecchietta", "Vékietta"], ["patmos", "Patmoss"], ["verrocchio", "Verrokio"], ["ecce", "Étché"], ["condottiere", "condotière"], ["condottière", "condotière"], ["rogier", "Roger"], ["angelico", "Anddgéliko"], ["ursins", "ûrsin"], ["ciarda", "Tcharda"], ["dürer", "dureur"], ["durer", "dureur"], ["alvise", "Alvisé"], ["benozzo", "Bénotso"], ["gozzoli", "Gotsoli"], ["simone", "Simoné"], ["cione", "tchiôné"], ["lorenzetti", "loréndzéti"], ["orsanmichele", "Orsanmikélé"], ["santa croce", "Santa Crotché"], ["cimabue", "Tchimaboué"], ["menabuoi", "Ménabwo-y"], ["duccio", "Doutchio"], ["buoninsegna", "Bwonine-ségna"], ["firenze", "Firennzé"], ["trastevere", "Trastévéré"], ["modena", "Modéna"], ["aretino", "Arétino"], ["altichiero", "Altikiero"], ["giobbe", "djiobbé"], ["brera", "Bréra"], ["procris", "Pro criss"], ["bacchante", "Bakante"], ["canova", "Kanova"], ["méphistophélès", "méfistofélesse"], ["jason", "Jazont"], ["thorvaldsen", "Thordvalsenne"], ["tate britain", "Téte Britenn"], ["mcneill", "Macknil"], ["jongkind", "jonkinnd"], ["fine", "Faillne"], ["oxbow", "oxbo"], ["jaleo", "raléo"], ["repin", "Riépine"], ["waterhouse", "WaterHaouse"], ["hayez", "Aiez"], ["hodler", "Hodleur"], ["epsom", "éppsomm"], ["haussmann", "Hossmann"], ["rügen", "Ruguéne"], ["böcklin", "beuklinne"], ["edwin", "Edwine"], ["iceberg", "Iceberg"], ["tahitiennes", "Tahissiennes"], ["phryné", "Friné"], ["vallotton", "Valloton"], ["gismonda", "DjismonDa"], ["léonidas", "Léonidasse"], ["caliban", "Calibant"], ["hylas", "Ilasse"], ["thétis", "Thétisse"], ["carlyle", "CarlâÏlle"], ["alyscamps", "Aliscant"], ["poisson", "Pouasson"], ["vœu", "veut"], ["bernin", "Bèrnin"], ["xiv", "quatorze"], ["domenichino", "doménikino"], ["canon", "kanonne"], ["zurbarán", "zurbaranne"], ["zurbaran", "zurbaranne"], ["samson", "sansont"], ["annibale", "annibalé"], ["rijn", "riinne"], ["atkins", "atkiinnse"], ["strozzi", "strozzi"], ["metropolitan", "métropolitanne"], ["piet", "pitte"], ["clésinger", "clésinjé"], ["clesinger", "clésinjé"], ["alma mater", "alma matère"], ["laye", "lè"], ["mount", "maount"], ["juan de pareja", "rouanne de paréra"], ["pajarito", "pararrito"], ["baie", "bè"], ["sangallo", "Sangalo"], ["schwerin", "Schwérinne"], ["algardi", "algardi"], ["sebastiano", "Sébastiano"], ["cáceres", "Cassérèsse"], ["caceres", "Cassérèsse"], ["houston", "Youstonne"], ["pollux", "Pollux"], ["giacomo", "Djacomo"], ["piazza", "Piadza"], ["della robbia", "della Robbiya"], ["bellechose", "belle chose"], ["pollaiuolo", "Pollayolo"], ["venise", "Venis"], ["veneziano", "vénétziano"], ["ginevra", "Djinèvra"], ["benci", "Béntchi"], ["weyden", "védène"], ["simon", "Si-mon"], ["marmion", "Marmion"], ["puccio", "Poutchio"], ["repérez", "repéré"], ["aertsen", "ertsenne"], ["arezzo", "arétzo"], ["barcaccia", "bârkâtchia"], ["bellano", "béllano"], ["bonafede", "bonafédé"], ["brancacci", "brancatchi"], ["brunelleschi", "brounélleski"], ["ca'd'oro", "ka'dôro"], ["ca'rezzonico", "ka'rrétzzonico"], ["cacus", "cacusse"], ["canaletto", "kanâlétto"], ["caracciolo", "caratchiolo"], ["carducci", "cardoutchi"], ["carmine", "carminé"], ["chellini", "kéllini"], ["chigi", "kidji"], ["correr", "corère"], ["courtauld", "courto"], ["dalle bande nere", "dallé bandé néré"], ["edward burne-jones", "Edward BeURNE-Jones"], ["fembohaus", "fémbohaouse"], ["fiesole", "fiésole"], ["fonte gaia", "fonté gaya"], ["frediano", "frédiano"], ["fucci", "foutchi"], ["gallery of art", "gallery of artt"], ["galluzzo", "galoutzo"], ["gattamelata", "gattamélata"], ["gaudier-brzeska", "gaudier-bjéska"], ["gian", "djiane"], ["grief", "griif"], ["héraclès", "héraclèsse"], ["hilma af klint", "hilma have-klint"], ["huesca", "ouéska"], ["institute of arts", "Institute of Artz"], ["island", "aïe-land"], ["jets", "jet"], ["jungle", "junngle"], ["kunsthalle", "kounst-halleu"], ["kunsthaus", "kounsthaosse"], ["la barcaccia", "barkâ-tchia"], ["lancashire", "leng-kkasheur"], ["lembachhaus", "lemmbak-haousse"], ["lescot", "laissecot"], ["maigny", "magni"], ["medardo", "médardo"], ["melchiorre", "melkioré"], ["moyen âge", "moyen-âge"], ["moyen-âge", "moyen-âge"], ["munch", "münk"], ["neue", "neuyeu"], ["noli me tangere", "noli mé tangéré"], ["odilon", "odilon"], ["of art", "artte"], ["ordonez", "ordognèze"], ["orlov", "orlof"], ["pistoia", "pisto-ya"], ["poblet", "poblète"], ["poniatowski", "poniatovsski"], ["porcellino", "porchelliino"], ["poznan", "poznane"], ["quercia", "kouértchia"], ["raggi", "râdji"], ["rauch", "raure"], ["rijksmuseum", "riksmûseom"], ["rochester", "rochesstère"], ["salute", "salouté"], ["sansepolcro", "sansépolcro"], ["signoria", "signorilla"], ["singer sargent", "sinngger sargente"], ["slevogt", "sléfokt"], ["tavera", "tâvérâ"], ["titien", "TISSIEN"], ["trenta", "trénta"], ["tretiakov", "tré-tiakof"], ["troubetzkoi", "troubetz-koye"], ["troubetzkoï", "troubetz-koye"], ["troubetzkoy", "troubetz-koye"]];
-const STORE_KEY = 'atelierPron_v3';
+// MNEMOGRAM (v1, 18 nov) : tous les mots que la voix de MNEMOGRAM peut dire (phrases du jeu, explications, paroles des sorciers, liens de famille), avec l'écriture actuelle de l'application.
+// v13 : la liste de Mnemart et celle de Mneméducation réunies (ORIG dit d'où vient chaque mot : a = Mnemart, e = Mneméducation)
+const BASE = [["a", "a"], ["à", "à"], ["aboie", "aboie"], ["action", "action"], ["adjectif", "adjectif"], ["adverbe", "adverbe"], ["aïe", "aïe"], ["air", "air"], ["allez", "allez"], ["allons", "allons"], ["allume", "allume"], ["ami", "ami"], ["amie", "amie"], ["amis", "amis"], ["amitié", "amitié"], ["animal", "animal"], ["annoncer", "annoncer"], ["arrive", "arrive"], ["arriver", "arriver"], ["arrivons", "arrivons"], ["as", "as"], ["assez", "assez"], ["atchoum", "atchoum"], ["attendons", "attendons"], ["au", "au"], ["aujourd'hui", "aujourd'hui"], ["avec", "avec"], ["avoir", "avoir"], ["baguette", "baguette"], ["ballon", "ballon"], ["bébé", "bébé"], ["belle", "belle"], ["biberon", "biberon"], ["bien", "bien"], ["bientôt", "bientôt"], ["blanche", "blanche"], ["bleu", "bleu"], ["bois", "bois"], ["bon", "bon"], ["bonaccord", "bonaccord"], ["bonbon", "bonbon"], ["bonne", "bonne"], ["bottes", "bottes"], ["boulanger", "boulanger"], ["boum", "boum"], ["branche", "branche"], ["bravo", "bravo"], ["brille", "brille"], ["brillent", "brillent"], ["bruit", "bruit"], ["ça", "ça"], ["cache", "cache"], ["cage", "cage"], ["calme", "calme"], ["camion", "camion"], ["canapé", "canapé"], ["car", "car"], ["carotte", "carotte"], ["cartable", "cartable"], ["casse", "casse"], ["ce", "ce"], ["celui", "celui"], ["cette", "cette"], ["chacun", "chacun"], ["chaise", "chaise"], ["chanson", "chanson"], ["chante", "chante"], ["chantent", "chantent"], ["chanter", "chanter"], ["chaque", "chaque"], ["chat", "chat"], ["chaude", "chaude"], ["cherche", "cherche"], ["cheval", "cheval"], ["chien", "chien"], ["choisis", "choisis"], ["chose", "chose"], ["chut", "chut"], ["ciel", "ciel"], ["clignote", "clignote"], ["cloche", "cloche"], ["cœur", "cœur"], ["combien", "combien"], ["comme", "comme"], ["commence", "commence"], ["commencent", "commencent"], ["comment", "comment"], ["commun", "commun"], ["compris", "compris"], ["compte", "compte"], ["conjonction", "conjonction"], ["connaîtras", "connaîtras"], ["content", "content"], ["continue", "continue"], ["coordination", "coordination"], ["couleur", "couleur"], ["coup", "coup"], ["cour", "cour"], ["courage", "courage"], ["courent", "courent"], ["courir", "courir"], ["course", "course"], ["court", "court"], ["cousin", "cousin"], ["cousine", "cousine"], ["crac", "crac"], ["cri", "cri"], ["dame", "dame"], ["dans", "dans"], ["danse", "danse"], ["de", "de"], ["décourage", "décourage"], ["décrit", "décrit"], ["demain", "demain"], ["derrière", "derrière"], ["des", "des"], ["désigne", "désigne"], ["dessines", "dessines"], ["déterminant", "déterminant"], ["deux", "deux"], ["deuxième", "deuxième"], ["devant", "devant"], ["devenir", "devenir"], ["deviens", "deviens"], ["devient", "devient"], ["ding-dong", "ding-dong"], ["dit", "dit"], ["donc", "donc"], ["dort", "dort"], ["doucement", "doucement"], ["du", "du"], ["eau", "eau"], ["écharpe", "écharpe"], ["éclaire", "éclaire"], ["école", "école"], ["effort", "effort"], ["éléphant", "éléphant"], ["élèves", "élèves"], ["elle", "elle"], ["en", "en"], ["encore", "encore"], ["enfants", "enfants"], ["enfin", "enfin"], ["énorme", "énorme"], ["ensemble", "ensemble"], ["entend", "entend"], ["es", "es"], ["essaie", "essaie"], ["est", "est"], ["et", "et"], ["état", "état"], ["étincelles", "étincelles"], ["étoiles", "étoiles"], ["être", "être"], ["exactement", "exactement"], ["excellent", "excellent"], ["exprime", "exprime"], ["fabrique", "fabrique"], ["fait", "fait"], ["fatigué", "fatigué"], ["faudra", "faudra"], ["fenêtre", "fenêtre"], ["feras", "feras"], ["fier", "fier"], ["fille", "fille"], ["fleurs", "fleurs"], ["forêt", "forêt"], ["formidable", "formidable"], ["fort", "fort"], ["fraîches", "fraîches"], ["fraises", "fraises"], ["frère", "frère"], ["froide", "froide"], ["gagnes", "gagnes"], ["galope", "galope"], ["garçon", "garçon"], ["gare", "gare"], ["gâteau", "gâteau"], ["génie", "génie"], ["gentil", "gentil"], ["grammaire", "grammaire"], ["grammaticale", "grammaticale"], ["grand", "grand"], ["grand-mère", "grand-mère"], ["grand-père", "grand-père"], ["grande", "grande"], ["gribouille", "gribouille"], ["gris", "gris"], ["gros", "gros"], ["grrr", "grrr"], ["habite", "habite"], ["hé", "hé"], ["heureux", "heureux"], ["histoire", "histoire"], ["hmm", "hmm"], ["horloge", "horloge"], ["hourra", "hourra"], ["hugo", "hugo"], ["hum", "hum"], ["idée", "idée"], ["il", "il"], ["ils", "ils"], ["imite", "imite"], ["interjection", "interjection"], ["jardin", "jardin"], ["jaune", "jaune"], ["je", "je"], ["jolie", "jolie"], ["joseph", "joseph"], ["joué", "joué"], ["jouent", "jouent"], ["jouerons", "jouerons"], ["jouons", "jouons"], ["joyeusement", "joyeusement"], ["la", "la"], ["là", "là"], ["lait", "lait"], ["lampe", "lampe"], ["lapin", "lapin"], ["le", "le"], ["léa", "léa"], ["lentement", "lentement"], ["les", "les"], ["lien", "lien"], ["lieu", "lieu"], ["lion", "lion"], ["lis", "lis"], ["lit", "lit"], ["livre", "livre"], ["loin", "loin"], ["loire", "loire"], ["lorsque", "lorsque"], ["lourde", "lourde"], ["lucie", "lucie"], ["lui", "lui"], ["lune", "lune"], ["lunettes", "lunettes"], ["ma", "ma"], ["magnifique", "magnifique"], ["maigre", "maigre"], ["maintenant", "maintenant"], ["mais", "mais"], ["maison", "maison"], ["maître", "maître"], ["maîtresse", "maîtresse"], ["majuscule", "majuscule"], ["malade", "malade"], ["maman", "maman"], ["mamie", "mamie"], ["mange", "mange"], ["mangeons", "mangeons"], ["manger", "manger"], ["marc", "marc"], ["marie", "marie"], ["marraine", "marraine"], ["matin", "matin"], ["mémoire", "mémoire"], ["mes", "mes"], ["mets", "mets"], ["miaou", "miaou"], ["midi", "midi"], ["mien", "mien"], ["mieux", "mieux"], ["moi", "moi"], ["mon", "mon"], ["morceaux", "morceaux"], ["mot", "mot"], ["mots", "mots"], ["nage", "nage"], ["ne", "ne"], ["ni", "ni"], ["noir", "noir"], ["nom", "nom"], ["nos", "nos"], ["nous", "nous"], ["nuit", "nuit"], ["odeur", "odeur"], ["oh", "oh"], ["oiseaux", "oiseaux"], ["on", "on"], ["oncle", "oncle"], ["onomatopée", "onomatopée"], ["or", "or"], ["ou", "ou"], ["ouaf", "ouaf"], ["oublies", "oublies"], ["ouf", "ouf"], ["oui", "oui"], ["ouvre", "ouvre"], ["pain", "pain"], ["papa", "papa"], ["papi", "papi"], ["par", "par"], ["parais", "parais"], ["paraît", "paraît"], ["paraître", "paraître"], ["parapluie", "parapluie"], ["parce", "parce"], ["parfait", "parfait"], ["paris", "paris"], ["parrain", "parrain"], ["particulier", "particulier"], ["partie", "partie"], ["partons", "partons"], ["pas", "pas"], ["paul", "pol"], ["paysage", "paysage"], ["perdu", "perdu"], ["personne", "personne"], ["petit", "petit"], ["petite", "petite"], ["peu", "peu"], ["peux", "peux"], ["phrase", "phrase"], ["placard", "placard"], ["place", "place"], ["pleure", "pleure"], ["pleut", "pleut"], ["poisson", "Pouasson"], ["pomme", "pomme"], ["porte", "porte"], ["pour", "pour"], ["pourquoi", "pourquoi"], ["prairie", "prairie"], ["précise", "précise"], ["premier", "premier"], ["prends", "prends"], ["prépare", "prépare"], ["préposition", "préposition"], ["principal", "principal"], ["pronom", "pronom"], ["propre", "propre"], ["puisque", "puisque"], ["qualificatif", "qualificatif"], ["quand", "quand"], ["que", "que"], ["quel", "quel"], ["quelle", "quelle"], ["quelqu", "quelqu"], ["quelque", "quelque"], ["qui", "qui"], ["raconte", "raconte"], ["raconter", "raconter"], ["raté", "raté"], ["rature", "rature"], ["réclame", "réclame"], ["recommence", "recommence"], ["réessaie", "réessaie"], ["réfléchis", "réfléchis"], ["regarde", "regarde"], ["rejoues", "rejoues"], ["relie", "relie"], ["reliée", "reliée"], ["relis", "relis"], ["remplace", "remplace"], ["répéter", "répéter"], ["réponse", "réponse"], ["restent", "restent"], ["rester", "rester"], ["réussi", "réussi"], ["robe", "robe"], ["rouge", "rouge"], ["roule", "roule"], ["sa", "sa"], ["sage", "sage"], ["sait", "sait"], ["salade", "salade"], ["sans-faute", "sans-faute"], ["se", "se"], ["semble", "semble"], ["sembler", "sembler"], ["sentiment", "sentiment"], ["sera", "sera"], ["sert", "sert"], ["si", "si"], ["sœur", "seur"], ["soir", "soir"], ["soleil", "soleil"], ["son", "son"], ["sonne", "sonne"], ["sorcier", "sorcier"], ["sortent", "sortent"], ["sortilège", "sortilège"], ["souffle", "souffle"], ["soupe", "soupe"], ["souris", "souris"], ["sourit", "sourit"], ["sous", "sous"], ["souvent", "souvent"], ["subordination", "subordination"], ["sucrées", "sucrées"], ["suis", "suis"], ["superbe", "superbe"], ["sur", "sur"], ["sûr", "sûr"], ["ta", "ta"], ["tante", "tante"], ["tata", "tata"], ["te", "te"], ["terrasse", "terrasse"], ["terre", "terre"], ["tic-tac", "tic-tac"], ["toi", "toi"], ["tombe", "tombe"], ["tomber", "tomber"], ["ton", "ton"], ["tonton", "tonton"], ["tôt", "tôt"], ["toujours", "toujours"], ["tours", "tours"], ["tout", "tout"], ["toutes", "toutes"], ["train", "train"], ["tranquillement", "tranquillement"], ["traverse", "traverse"], ["très", "très"], ["tricote", "tricote"], ["trop", "trop"], ["trouve", "trouve"], ["trouvé", "trouvé"], ["trouver", "trouver"], ["tss", "tss"], ["tu", "tu"], ["un", "un"], ["une", "une"], ["vacances", "vacances"], ["vas", "vas"], ["vase", "vase"], ["vent", "vent"], ["verbe", "verbe"], ["verre", "verre"], ["vers", "vers"], ["verte", "verte"], ["veut", "veut"], ["veux", "veux"], ["ville", "ville"], ["virgule", "virgule"], ["vite", "vite"], ["voisin", "voisin"], ["voit", "voit"], ["vous", "vous"], ["vrai", "vrai"], ["y", "y"], ["bakst", "bakstte"], ["guidi", "gwidi"], ["ilya", "riya"], ["fountain", "fonntaine"], ["osmer", "osmère"], ["ariette", "ariette"], ["xxiii", "vingt-trois"], ["xvi", "seize"], ["brueghel", "breuguel"], ["bruegel", "breuguel"], ["guglielmo", "goulyélmo"], ["tino di camaino", "tino di kama-i-no"], ["carle van loo", "carle vaN lô"], ["watteau", "vatteau"], ["simon vouet", "symon vouet"], ["reichler", "raïchlère"], ["jacopo", "djiacopo"], ["serpotta", "serpotta"], ["giusto di menabuoi", "djousto di ména-boïe"], ["egon", "égone"], ["paris bordone", "pariss bordoné"], ["vittore", "vittoré"], ["michelozzo", "mikélotso"], ["wassily", "vassili"], ["melendez", "méléndèze"], ["permoser", "permozère"], ["rusconi", "rousconi"], ["gossaert", "rossart"], ["bocklin", "beuklinne"], ["arcimboldo", "archimmeboldo"], ["gellee", "gelé"], ["gellée", "gelé"], ["barocci", "barottchi"], ["filippo della valle", "filippo della vallé"], ["flaxman", "flaksmane"], ["fabritius", "fabritsiousse"], ["bartolomeo", "bartoloméo"], ["gibson", "gibssone"], ["pollaiolo", "pollaïeuolo"], ["juan gris", "jouane griss"], ["ruan gris", "jouane griss"], ["bandini", "bândini"], ["masaccio", "mazatchio"], ["michel-ange", "mikélange"], ["michel ange", "mikélange"], ["sabin", "sabine"], ["antéa", "antéa"], ["antea", "antéa"], ["kirchner", "kircheneur"], ["kisling", "kissling"], ["bernadino", "bérnadino"], ["vermeer", "vermère"], ["kalf", "kalfe"], ["edvard", "édvard"], ["campione", "campionné"], ["ercole", "ércolé"], ["gaudens", "gaudenss"], ["leone", "léonné"], ["allan ramsay", "allanne ramsay"], ["champaigne", "champagne"], ["boccioni", "botchyoni"], ["dordrecht", "dordrekt"], ["horaces", "oraces"], ["mochi", "môki"], ["pacher", "pareur"], ["guardi", "gouardi"], ["straub", "chtraob"], ["agnolo", "aniolo"], ["faydherbe", "féderbe"], ["emmaüs", "émmaüs"], ["emmaus", "émaûs"], ["thomas ball", "thomass boll"], ["werefkin", "véréfkine"], ["coysevox", "cozevo"], ["manneken pis", "mannekenne piss"], ["copley", "kopli"], ["vuillard", "vuiyar"], ["damian forment", "damianne formente"], ["damián forment", "damianne formente"], ["forment", "forme"], ["ambrogio lorenzetti", "ambrogio loréndzéti"], ["delle grazie", "déllé gratzié"], ["borghese", "borguêzze"], ["borghèse", "borguêzze"], ["bernini", "bêrnini"], ["teniers", "ténié"], ["cumes", "cûmes"], ["velasquez", "vélaskèze"], ["velázquez", "vélaskèze"], ["gentileschi", "djentilésski"], ["sœurs", "seurs"], ["chassériau", "Chassériau"], ["malevitch", "Malévitch"], ["poyer", "Pôyé"], ["chœur", "keur"], ["adam", "Adan"], ["kunst*", "kounst"], ["chaïm", "raïme"], ["chaim", "raïme"], ["berruguete", "bèrrouguété"], ["san bernardo alle terme", "san bernardo allé termé"], ["baccio", "batchio"], ["milon de crotone", "milon de crotonne"], ["loggetta", "lodjêta"], ["andrea bolgi", "andréa boldji"], ["bolgi", "boldji"], ["juan de juni", "rouane dé rouni"], ["élément", "élément"], ["tempera", "tanpéra"], ["escorial", "Esskôrial"], ["vespucci", "Vespoutchi"], ["transfiguration", "transfigurassion"], ["sacrements", "sakremans"], ["cosmè", "Kossmè"], ["fiore", "Fioré"], ["schifanoia", "Skifanno-ya"], ["bouts", "Bout"], ["alte", "Alté"], ["gemäldegalerie", "Guémeldegalery"], ["linaioli", "Linayoli"], ["botticelli", "Bottitchelli"], ["groeninge", "Grouningue"], ["francesca", "Frantchésska"], ["gentile", "djentilé"], ["vecchietta", "Vékietta"], ["patmos", "Patmoss"], ["verrocchio", "Verrokio"], ["ecce", "Étché"], ["condottiere", "condotière"], ["condottière", "condotière"], ["rogier", "Roger"], ["angelico", "Anddgéliko"], ["ursins", "ûrsin"], ["ciarda", "Tcharda"], ["dürer", "dureur"], ["durer", "dureur"], ["alvise", "Alvisé"], ["benozzo", "Bénotso"], ["gozzoli", "Gotsoli"], ["simone", "Simoné"], ["cione", "tchiôné"], ["lorenzetti", "loréndzéti"], ["orsanmichele", "Orsanmikélé"], ["santa croce", "Santa Crotché"], ["cimabue", "Tchimaboué"], ["menabuoi", "Ménabwo-y"], ["duccio", "Doutchio"], ["buoninsegna", "Bwonine-ségna"], ["firenze", "Firennzé"], ["trastevere", "Trastévéré"], ["modena", "Modéna"], ["aretino", "Arétino"], ["altichiero", "Altikiero"], ["giobbe", "djiobbé"], ["brera", "Bréra"], ["procris", "Pro criss"], ["bacchante", "Bakante"], ["canova", "Kanova"], ["méphistophélès", "méfistofélesse"], ["jason", "Jazont"], ["thorvaldsen", "Thordvalsenne"], ["tate britain", "Téte Britenn"], ["mcneill", "Macknil"], ["jongkind", "jonkinnd"], ["fine", "Faillne"], ["oxbow", "oxbo"], ["jaleo", "raléo"], ["repin", "Riépine"], ["waterhouse", "WaterHaouse"], ["hayez", "Aiez"], ["hodler", "Hodleur"], ["epsom", "éppsomm"], ["haussmann", "Hossmann"], ["rügen", "Ruguéne"], ["böcklin", "beuklinne"], ["edwin", "Edwine"], ["iceberg", "Iceberg"], ["tahitiennes", "Tahissiennes"], ["phryné", "Friné"], ["vallotton", "Valloton"], ["gismonda", "DjismonDa"], ["léonidas", "Léonidasse"], ["caliban", "Calibant"], ["hylas", "Ilasse"], ["thétis", "Thétisse"], ["carlyle", "CarlâÏlle"], ["alyscamps", "Aliscant"], ["vœu", "veut"], ["bernin", "Bèrnin"], ["xiv", "quatorze"], ["domenichino", "doménikino"], ["canon", "kanonne"], ["zurbarán", "zurbaranne"], ["zurbaran", "zurbaranne"], ["samson", "sansont"], ["annibale", "annibalé"], ["rijn", "riinne"], ["atkins", "atkiinnse"], ["strozzi", "strozzi"], ["metropolitan", "métropolitanne"], ["piet", "pitte"], ["clésinger", "clésinjé"], ["clesinger", "clésinjé"], ["alma mater", "alma matère"], ["laye", "lè"], ["mount", "maount"], ["juan de pareja", "rouanne de paréra"], ["pajarito", "pararrito"], ["baie", "bè"], ["sangallo", "Sangalo"], ["schwerin", "Schwérinne"], ["algardi", "algardi"], ["sebastiano", "Sébastiano"], ["cáceres", "Cassérèsse"], ["caceres", "Cassérèsse"], ["houston", "Youstonne"], ["pollux", "Pollux"], ["giacomo", "Djacomo"], ["piazza", "Piadza"], ["della robbia", "della Robbiya"], ["bellechose", "belle chose"], ["pollaiuolo", "Pollayolo"], ["venise", "Venis"], ["veneziano", "vénétziano"], ["ginevra", "Djinèvra"], ["benci", "Béntchi"], ["weyden", "védène"], ["simon", "Si-mon"], ["marmion", "Marmion"], ["puccio", "Poutchio"], ["repérez", "repéré"], ["aertsen", "ertsenne"], ["arezzo", "arétzo"], ["barcaccia", "bârkâtchia"], ["bellano", "béllano"], ["bonafede", "bonafédé"], ["brancacci", "brancatchi"], ["brunelleschi", "brounélleski"], ["ca'd'oro", "ka'dôro"], ["ca'rezzonico", "ka'rrétzzonico"], ["cacus", "cacusse"], ["canaletto", "kanâlétto"], ["caracciolo", "caratchiolo"], ["carducci", "cardoutchi"], ["carmine", "carminé"], ["chellini", "kéllini"], ["chigi", "kidji"], ["correr", "corère"], ["courtauld", "courto"], ["dalle bande nere", "dallé bandé néré"], ["edward burne-jones", "Edward BeURNE-Jones"], ["fembohaus", "fémbohaouse"], ["fiesole", "fiésole"], ["fonte gaia", "fonté gaya"], ["frediano", "frédiano"], ["fucci", "foutchi"], ["gallery of art", "gallery of artt"], ["galluzzo", "galoutzo"], ["gattamelata", "gattamélata"], ["gaudier-brzeska", "gaudier-bjéska"], ["gian", "djiane"], ["grief", "griif"], ["héraclès", "héraclèsse"], ["hilma af klint", "hilma have-klint"], ["huesca", "ouéska"], ["institute of arts", "Institute of Artz"], ["island", "aïe-land"], ["jets", "jet"], ["jungle", "junngle"], ["kunsthalle", "kounst-halleu"], ["kunsthaus", "kounsthaosse"], ["la barcaccia", "barkâ-tchia"], ["lancashire", "leng-kkasheur"], ["lembachhaus", "lemmbak-haousse"], ["lescot", "laissecot"], ["maigny", "magni"], ["medardo", "médardo"], ["melchiorre", "melkioré"], ["moyen âge", "moyen-âge"], ["moyen-âge", "moyen-âge"], ["munch", "münk"], ["neue", "neuyeu"], ["noli me tangere", "noli mé tangéré"], ["odilon", "odilon"], ["of art", "artte"], ["ordonez", "ordognèze"], ["orlov", "orlof"], ["pistoia", "pisto-ya"], ["poblet", "poblète"], ["poniatowski", "poniatovsski"], ["porcellino", "porchelliino"], ["poznan", "poznane"], ["quercia", "kouértchia"], ["raggi", "râdji"], ["rauch", "raure"], ["rijksmuseum", "riksmûseom"], ["rochester", "rochesstère"], ["salute", "salouté"], ["sansepolcro", "sansépolcro"], ["signoria", "signorilla"], ["singer sargent", "sinngger sargente"], ["slevogt", "sléfokt"], ["tavera", "tâvérâ"], ["titien", "TISSIEN"], ["trenta", "trénta"], ["tretiakov", "tré-tiakof"], ["troubetzkoi", "troubetz-koye"], ["troubetzkoï", "troubetz-koye"], ["troubetzkoy", "troubetz-koye"]];
+const ORIG = {"a": "e", "à": "e", "aboie": "e", "action": "e", "adjectif": "e", "adverbe": "e", "aïe": "e", "air": "e", "allez": "e", "allons": "e", "allume": "e", "ami": "e", "amie": "e", "amis": "e", "amitié": "e", "animal": "e", "annoncer": "e", "arrive": "e", "arriver": "e", "arrivons": "e", "as": "e", "assez": "e", "atchoum": "e", "attendons": "e", "au": "e", "aujourd'hui": "e", "avec": "e", "avoir": "e", "baguette": "e", "ballon": "e", "bébé": "e", "belle": "e", "biberon": "e", "bien": "e", "bientôt": "e", "blanche": "e", "bleu": "e", "bois": "e", "bon": "e", "bonaccord": "e", "bonbon": "e", "bonne": "e", "bottes": "e", "boulanger": "e", "boum": "e", "branche": "e", "bravo": "e", "brille": "e", "brillent": "e", "bruit": "e", "ça": "e", "cache": "e", "cage": "e", "calme": "e", "camion": "e", "canapé": "e", "car": "e", "carotte": "e", "cartable": "e", "casse": "e", "ce": "e", "celui": "e", "cette": "e", "chacun": "e", "chaise": "e", "chanson": "e", "chante": "e", "chantent": "e", "chanter": "e", "chaque": "e", "chat": "e", "chaude": "e", "cherche": "e", "cheval": "e", "chien": "e", "choisis": "e", "chose": "e", "chut": "e", "ciel": "e", "clignote": "e", "cloche": "e", "cœur": "e", "combien": "e", "comme": "e", "commence": "e", "commencent": "e", "comment": "e", "commun": "e", "compris": "e", "compte": "e", "conjonction": "e", "connaîtras": "e", "content": "e", "continue": "e", "coordination": "e", "couleur": "e", "coup": "e", "cour": "e", "courage": "e", "courent": "e", "courir": "e", "course": "e", "court": "e", "cousin": "e", "cousine": "e", "crac": "e", "cri": "e", "dame": "e", "dans": "e", "danse": "e", "de": "e", "décourage": "e", "décrit": "e", "demain": "e", "derrière": "e", "des": "e", "désigne": "e", "dessines": "e", "déterminant": "e", "deux": "e", "deuxième": "e", "devant": "e", "devenir": "e", "deviens": "e", "devient": "e", "ding-dong": "e", "dit": "e", "donc": "e", "dort": "e", "doucement": "e", "du": "e", "eau": "e", "écharpe": "e", "éclaire": "e", "école": "e", "effort": "e", "éléphant": "e", "élèves": "e", "elle": "e", "en": "e", "encore": "e", "enfants": "e", "enfin": "e", "énorme": "e", "ensemble": "e", "entend": "e", "es": "e", "essaie": "e", "est": "e", "et": "e", "état": "e", "étincelles": "e", "étoiles": "e", "être": "e", "exactement": "e", "excellent": "e", "exprime": "e", "fabrique": "e", "fait": "e", "fatigué": "e", "faudra": "e", "fenêtre": "e", "feras": "e", "fier": "e", "fille": "e", "fleurs": "e", "forêt": "e", "formidable": "e", "fort": "e", "fraîches": "e", "fraises": "e", "frère": "e", "froide": "e", "gagnes": "e", "galope": "e", "garçon": "e", "gare": "e", "gâteau": "e", "génie": "e", "gentil": "e", "grammaire": "e", "grammaticale": "e", "grand": "e", "grand-mère": "e", "grand-père": "e", "grande": "e", "gribouille": "e", "gris": "e", "gros": "e", "grrr": "e", "habite": "e", "hé": "e", "heureux": "e", "histoire": "e", "hmm": "e", "horloge": "e", "hourra": "e", "hugo": "e", "hum": "e", "idée": "e", "il": "e", "ils": "e", "imite": "e", "interjection": "e", "jardin": "e", "jaune": "e", "je": "e", "jolie": "e", "joseph": "e", "joué": "e", "jouent": "e", "jouerons": "e", "jouons": "e", "joyeusement": "e", "la": "e", "là": "e", "lait": "e", "lampe": "e", "lapin": "e", "le": "e", "léa": "e", "lentement": "e", "les": "e", "lien": "e", "lieu": "e", "lion": "e", "lis": "e", "lit": "e", "livre": "e", "loin": "e", "loire": "e", "lorsque": "e", "lourde": "e", "lucie": "e", "lui": "e", "lune": "e", "lunettes": "e", "ma": "e", "magnifique": "e", "maigre": "e", "maintenant": "e", "mais": "e", "maison": "e", "maître": "e", "maîtresse": "e", "majuscule": "e", "malade": "e", "maman": "e", "mamie": "e", "mange": "e", "mangeons": "e", "manger": "e", "marc": "e", "marie": "e", "marraine": "e", "matin": "e", "mémoire": "e", "mes": "e", "mets": "e", "miaou": "e", "midi": "e", "mien": "e", "mieux": "e", "moi": "e", "mon": "e", "morceaux": "e", "mot": "e", "mots": "e", "nage": "e", "ne": "e", "ni": "e", "noir": "e", "nom": "e", "nos": "e", "nous": "e", "nuit": "e", "odeur": "e", "oh": "e", "oiseaux": "e", "on": "e", "oncle": "e", "onomatopée": "e", "or": "e", "ou": "e", "ouaf": "e", "oublies": "e", "ouf": "e", "oui": "e", "ouvre": "e", "pain": "e", "papa": "e", "papi": "e", "par": "e", "parais": "e", "paraît": "e", "paraître": "e", "parapluie": "e", "parce": "e", "parfait": "e", "paris": "e", "parrain": "e", "particulier": "e", "partie": "e", "partons": "e", "pas": "e", "paul": "e", "paysage": "e", "perdu": "e", "personne": "e", "petit": "e", "petite": "e", "peu": "e", "peux": "e", "phrase": "e", "placard": "e", "place": "e", "pleure": "e", "pleut": "e", "poisson": "ea", "pomme": "e", "porte": "e", "pour": "e", "pourquoi": "e", "prairie": "e", "précise": "e", "premier": "e", "prends": "e", "prépare": "e", "préposition": "e", "principal": "e", "pronom": "e", "propre": "e", "puisque": "e", "qualificatif": "e", "quand": "e", "que": "e", "quel": "e", "quelle": "e", "quelqu": "e", "quelque": "e", "qui": "e", "raconte": "e", "raconter": "e", "raté": "e", "rature": "e", "réclame": "e", "recommence": "e", "réessaie": "e", "réfléchis": "e", "regarde": "e", "rejoues": "e", "relie": "e", "reliée": "e", "relis": "e", "remplace": "e", "répéter": "e", "réponse": "e", "restent": "e", "rester": "e", "réussi": "e", "robe": "e", "rouge": "e", "roule": "e", "sa": "e", "sage": "e", "sait": "e", "salade": "e", "sans-faute": "e", "se": "e", "semble": "e", "sembler": "e", "sentiment": "e", "sera": "e", "sert": "e", "si": "e", "sœur": "ea", "soir": "e", "soleil": "e", "son": "e", "sonne": "e", "sorcier": "e", "sortent": "e", "sortilège": "e", "souffle": "e", "soupe": "e", "souris": "e", "sourit": "e", "sous": "e", "souvent": "e", "subordination": "e", "sucrées": "e", "suis": "e", "superbe": "e", "sur": "e", "sûr": "e", "ta": "e", "tante": "e", "tata": "e", "te": "e", "terrasse": "e", "terre": "e", "tic-tac": "e", "toi": "e", "tombe": "e", "tomber": "e", "ton": "e", "tonton": "e", "tôt": "e", "toujours": "e", "tours": "e", "tout": "e", "toutes": "e", "train": "e", "tranquillement": "e", "traverse": "e", "très": "e", "tricote": "e", "trop": "e", "trouve": "e", "trouvé": "e", "trouver": "e", "tss": "e", "tu": "e", "un": "e", "une": "e", "vacances": "e", "vas": "e", "vase": "e", "vent": "e", "verbe": "e", "verre": "e", "vers": "e", "verte": "e", "veut": "e", "veux": "e", "ville": "e", "virgule": "e", "vite": "e", "voisin": "e", "voit": "e", "vous": "e", "vrai": "e", "y": "e", "bakst": "a", "guidi": "a", "ilya": "a", "fountain": "a", "osmer": "a", "ariette": "a", "xxiii": "a", "xvi": "a", "brueghel": "a", "bruegel": "a", "guglielmo": "a", "tino di camaino": "a", "carle van loo": "a", "watteau": "a", "simon vouet": "a", "reichler": "a", "jacopo": "a", "serpotta": "a", "giusto di menabuoi": "a", "egon": "a", "paris bordone": "a", "vittore": "a", "michelozzo": "a", "wassily": "a", "melendez": "a", "permoser": "a", "rusconi": "a", "gossaert": "a", "bocklin": "a", "arcimboldo": "a", "gellee": "a", "gellée": "a", "barocci": "a", "filippo della valle": "a", "flaxman": "a", "fabritius": "a", "bartolomeo": "a", "gibson": "a", "pollaiolo": "a", "juan gris": "a", "ruan gris": "a", "bandini": "a", "masaccio": "a", "michel-ange": "a", "michel ange": "a", "sabin": "a", "antéa": "a", "antea": "a", "kirchner": "a", "kisling": "a", "bernadino": "a", "vermeer": "a", "kalf": "a", "edvard": "a", "campione": "a", "ercole": "a", "gaudens": "a", "leone": "a", "allan ramsay": "a", "champaigne": "a", "boccioni": "a", "dordrecht": "a", "horaces": "a", "mochi": "a", "pacher": "a", "guardi": "a", "straub": "a", "agnolo": "a", "faydherbe": "a", "emmaüs": "a", "emmaus": "a", "thomas ball": "a", "werefkin": "a", "coysevox": "a", "manneken pis": "a", "copley": "a", "vuillard": "a", "damian forment": "a", "damián forment": "a", "forment": "a", "ambrogio lorenzetti": "a", "delle grazie": "a", "borghese": "a", "borghèse": "a", "bernini": "a", "teniers": "a", "cumes": "a", "velasquez": "a", "velázquez": "a", "gentileschi": "a", "sœurs": "a", "chassériau": "a", "malevitch": "a", "poyer": "a", "chœur": "a", "adam": "a", "kunst*": "a", "chaïm": "a", "chaim": "a", "berruguete": "a", "san bernardo alle terme": "a", "baccio": "a", "milon de crotone": "a", "loggetta": "a", "andrea bolgi": "a", "bolgi": "a", "juan de juni": "a", "élément": "a", "tempera": "a", "escorial": "a", "vespucci": "a", "transfiguration": "a", "sacrements": "a", "cosmè": "a", "fiore": "a", "schifanoia": "a", "bouts": "a", "alte": "a", "gemäldegalerie": "a", "linaioli": "a", "botticelli": "a", "groeninge": "a", "francesca": "a", "gentile": "a", "vecchietta": "a", "patmos": "a", "verrocchio": "a", "ecce": "a", "condottiere": "a", "condottière": "a", "rogier": "a", "angelico": "a", "ursins": "a", "ciarda": "a", "dürer": "a", "durer": "a", "alvise": "a", "benozzo": "a", "gozzoli": "a", "simone": "a", "cione": "a", "lorenzetti": "a", "orsanmichele": "a", "santa croce": "a", "cimabue": "a", "menabuoi": "a", "duccio": "a", "buoninsegna": "a", "firenze": "a", "trastevere": "a", "modena": "a", "aretino": "a", "altichiero": "a", "giobbe": "a", "brera": "a", "procris": "a", "bacchante": "a", "canova": "a", "méphistophélès": "a", "jason": "a", "thorvaldsen": "a", "tate britain": "a", "mcneill": "a", "jongkind": "a", "fine": "a", "oxbow": "a", "jaleo": "a", "repin": "a", "waterhouse": "a", "hayez": "a", "hodler": "a", "epsom": "a", "haussmann": "a", "rügen": "a", "böcklin": "a", "edwin": "a", "iceberg": "a", "tahitiennes": "a", "phryné": "a", "vallotton": "a", "gismonda": "a", "léonidas": "a", "caliban": "a", "hylas": "a", "thétis": "a", "carlyle": "a", "alyscamps": "a", "vœu": "a", "bernin": "a", "xiv": "a", "domenichino": "a", "canon": "a", "zurbarán": "a", "zurbaran": "a", "samson": "a", "annibale": "a", "rijn": "a", "atkins": "a", "strozzi": "a", "metropolitan": "a", "piet": "a", "clésinger": "a", "clesinger": "a", "alma mater": "a", "laye": "a", "mount": "a", "juan de pareja": "a", "pajarito": "a", "baie": "a", "sangallo": "a", "schwerin": "a", "algardi": "a", "sebastiano": "a", "cáceres": "a", "caceres": "a", "houston": "a", "pollux": "a", "giacomo": "a", "piazza": "a", "della robbia": "a", "bellechose": "a", "pollaiuolo": "a", "venise": "a", "veneziano": "a", "ginevra": "a", "benci": "a", "weyden": "a", "simon": "a", "marmion": "a", "puccio": "a", "repérez": "a", "aertsen": "a", "arezzo": "a", "barcaccia": "a", "bellano": "a", "bonafede": "a", "brancacci": "a", "brunelleschi": "a", "ca'd'oro": "a", "ca'rezzonico": "a", "cacus": "a", "canaletto": "a", "caracciolo": "a", "carducci": "a", "carmine": "a", "chellini": "a", "chigi": "a", "correr": "a", "courtauld": "a", "dalle bande nere": "a", "edward burne-jones": "a", "fembohaus": "a", "fiesole": "a", "fonte gaia": "a", "frediano": "a", "fucci": "a", "gallery of art": "a", "galluzzo": "a", "gattamelata": "a", "gaudier-brzeska": "a", "gian": "a", "grief": "a", "héraclès": "a", "hilma af klint": "a", "huesca": "a", "institute of arts": "a", "island": "a", "jets": "a", "jungle": "a", "kunsthalle": "a", "kunsthaus": "a", "la barcaccia": "a", "lancashire": "a", "lembachhaus": "a", "lescot": "a", "maigny": "a", "medardo": "a", "melchiorre": "a", "moyen âge": "a", "moyen-âge": "a", "munch": "a", "neue": "a", "noli me tangere": "a", "odilon": "a", "of art": "a", "ordonez": "a", "orlov": "a", "pistoia": "a", "poblet": "a", "poniatowski": "a", "porcellino": "a", "poznan": "a", "quercia": "a", "raggi": "a", "rauch": "a", "rijksmuseum": "a", "rochester": "a", "salute": "a", "sansepolcro": "a", "signoria": "a", "singer sargent": "a", "slevogt": "a", "tavera": "a", "titien": "a", "trenta": "a", "tretiakov": "a", "troubetzkoi": "a", "troubetzkoï": "a", "troubetzkoy": "a"};
+/* v4 : la v3 avait ajouté d'un coup les 4 900 mots de MNEMORTHO : retirés à la demande de Stéphane, qui ajoutera
+   lui-même les mots au fur et à mesure (bouton ＋). Les réglages déjà faits sont gardés dans le navigateur et le compte,
+   pas dans ce fichier : changer de version ne les efface pas. MNEMORTHO lit les mêmes publications que les autres applis. */
+const STORE_KEY = 'atelierPron_v3';   // v13 : l'espace de sauvegarde de l'atelier de Mnemart, devenu commun (sur mnemart.fr, rien n'est perdu)
 const $ = (id)=>document.getElementById(id);
 const esc = (s)=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const BASEMAP = {}; BASE.forEach(([k,v])=>{ BASEMAP[k]=v; });
@@ -294,7 +304,7 @@ function save(){ try { syncAliases(); } catch(e) {} try { const r = restoreLocke
 // reprise de la version précédente de l'atelier
 try {
   if (!localStorage.getItem(STORE_KEY)) {
-    const o = JSON.parse(localStorage.getItem('atelierPron_v2') || 'null');
+    const o = null;   // v13 : plus de reprise de la toute première version
     if (o) {
       S.words = (o.words||[]).slice(); S.rate = o.rate||S.rate; S.voice = o.voice||'';
       Object.keys(o.v||{}).forEach(n=>{ const P = prof(n), src = o.v[n];
@@ -318,7 +328,12 @@ function RS(){ const p = S.pin; if (p && p.word && p.forSel === S.sel && listKey
 function prof(name){ name = name || S.voice || '_'; if (!S.v[name]) S.v[name] = { val:{}, st:{}, note:{} }; return S.v[name]; }
 const everyKey = ()=> BASE.map(r=>r[0]).filter(k=>k!=='large colour prints'&&k!=='kunsthistorisches').concat(S.words.filter(w=>!(w in BASEMAP)));
 const alpha = (a,b)=> a.localeCompare(b,'fr',{sensitivity:'base'}) || (a<b?-1:a>b?1:0);
-const listKeys = ()=> everyKey().filter(k=>!S.removed[k]).sort(alpha);
+const allKeys = ()=> everyKey().filter(k=>!S.removed[k]).sort(alpha);
+/* v13 : un mot est « de Mneméducation » s'il vient de sa liste, ou si on l'a coché 🎓 ; il est alors publié pour les quatre applications.
+   Les mots de Mnemart seuls ne sont pas publiés : beaucoup de leurs écritures (« as », « x », « v ») gêneraient des textes ordinaires. */
+const estEdu = (k)=> { const m = S.edu && S.edu[k]; return m === 'non' ? false : m === true || (ORIG[k]||'').includes('e'); };
+const filtreOrig = (k)=> !S.orig || (S.orig==='e' ? estEdu(k) : !estEdu(k));
+const listKeys = ()=> allKeys().filter(filtreOrig);
 const baseVal = (k)=> BASEMAP[k] || '';
 // écriture commune à toutes les voix (la dernière validée), sinon celle de l'application
 const inherited = (k)=> (S.shared && S.shared[k]) || baseVal(k);
@@ -597,7 +612,7 @@ function restoreLocked(){
 function autoLock(){
   const names = testedVoices(); if (names.length < LOCK_MIN_VOICES) return;
   S.locked = S.locked || {};
-  listKeys().forEach(k=>{
+  allKeys().forEach(k=>{
     const V = voiceStatus(k);
     if (V.full) { if (!(k in S.locked)) S.locked[k] = lockSnap(k); }
     else if (S.locked[k] === '0') delete S.locked[k];   // le mot a été modifié après déverrouillage : il pourra se reverrouiller
@@ -657,10 +672,23 @@ $('vpWord').addEventListener('click', e=>{
   if (b.dataset.lock === 'open') { S.locked[k] = '0'; save(); renderAll(); toast('🔓 « '+k+' » déverrouillé : vous pouvez le modifier'); }
   else { delete S.locked[k]; save(); renderAll(); toast('🔒 « '+k+' » verrouillé'); }
 });
+/* v13 : 🎓 = ce mot est aussi publié pour MNEMOGRAM, MNEMOMATHS, MNEMOSCIENCES et MNEMORTHO */
+function eduHtml(k){
+  const on = estEdu(k);
+  return `<button type="button" class="edu ${on?'on':''}" data-edu="${esc(k)}" title="${on?'Publié aussi pour MNEMOGRAM, MNEMOMATHS, MNEMOSCIENCES et MNEMORTHO. Cliquer pour retirer.':'Mot de Mnemart seulement. Cliquer pour le publier aussi pour MNEMOGRAM, MNEMOMATHS, MNEMOSCIENCES et MNEMORTHO.'}">🎓</button> `;
+}
+$('vpWord').addEventListener('click', e=>{
+  const b = e.target.closest && e.target.closest('[data-edu]'); if (!b) return;
+  const k = b.dataset.edu; S.edu = S.edu || {};
+  const deBase = (ORIG[k]||'').includes('e');
+  if (estEdu(k)) { if (deBase) S.edu[k] = 'non'; else delete S.edu[k]; toast('« '+k+' » : Mnemart seulement, plus publié pour Mneméducation'); }
+  else { if (deBase) delete S.edu[k]; else S.edu[k] = true; toast('🎓 « '+k+' » : publié aussi pour les quatre applications de Mneméducation'); }
+  save(); renderAll();
+});
 function renderPanel(){
   const k = RS(), box = $('vpRows'); $('vpAll').checked = !!S.vpAll;
   if (!k || !listKeys().includes(k)) { $('vpWord').textContent = ''; $('vpTries').innerHTML = ''; box.innerHTML = '<div class="hint">Cliquez sur un mot dans la liste de gauche : toutes les voix et leurs écritures s\'afficheront ici.</div>'; return; }
-  $('vpWord').innerHTML = esc(k) + (k!==S.sel ? ' <small style="font-weight:400;color:var(--muted)">· mot qu\'on vient de régler : à essayer avec toutes les voix</small>' : '') + lockButtonHtml(k); renderTries(); cpFill();
+  $('vpWord').innerHTML = eduHtml(k) + esc(k) + (k!==S.sel ? ' <small style="font-weight:400;color:var(--muted)">· mot qu\'on vient de régler : à essayer avec toutes les voix</small>' : '') + lockButtonHtml(k); renderTries(); cpFill();
   const list = shownVoices();
   if (!list.length) { box.innerHTML = '<div class="help">Aucune voix testée pour le moment : lancez une lecture avec ▶ à gauche, ou cochez « Afficher aussi les voix jamais testées ».</div>'; return; }
   box.innerHTML = list.map(n=>{
@@ -762,7 +790,7 @@ let cpKeys = [];
 function cpFill(){
   const k = RS(); if (!$('cpSrc')) return;
   const worked = (x)=> !!(S.shared[x] || Object.keys(S.v).some(n=>S.v[n] && S.v[n].val && S.v[n].val[x]));
-  cpKeys = listKeys().filter(x=>x!==k && hasWriting(x)).sort((a,b)=>(worked(b)-worked(a)));
+  cpKeys = allKeys().filter(x=>x!==k && hasWriting(x)).sort((a,b)=>(worked(b)-worked(a)));
   $('cpList').innerHTML = cpKeys.map(x=>`<option value="${esc(x)}">${esc(inherited(x)||'')}</option>`).join('');
   $('cpTarget').innerHTML = `Pour le mot : <b>${esc(k)}</b> (celui choisi dans la liste de gauche)`;
   cpPreview();
@@ -874,12 +902,15 @@ function renderAll(){
   const r = !!reading; $('stop').disabled = !r; $('stop2').style.display = r ? '' : 'none';
 }
 $('view').onchange = e=>{ S.view = e.target.value; save(); renderList(); };
+$('orig').value = S.orig || '';
+$('orig').onchange = e=>{ S.orig = e.target.value; save(); renderAll(); };
 
 // ---- nouveau mot (en bas de la liste) ----
 function addWord(){
   const k = $('newWord').value.trim().toLowerCase().replace(/\s+/g, ' '); if (!k) return;   // v5 : une expression (plusieurs mots) est acceptée
   if (reading) stopReading(false);
   if (!(k in BASEMAP) && !S.words.includes(k)) S.words.push(k);
+  if (S.orig === 'e') { S.edu = S.edu || {}; if ((ORIG[k]||'').includes('e')) delete S.edu[k]; else S.edu[k] = true; }
   delete S.removed[k];
   const P = prof(); delete P.st[k]; S.sel = k; S.pin = null; $('newWord').value=''; save(); renderAll();
   scrollTo(k); const inp = $('fixIn'); if (inp) { inp.focus(); inp.select(); inp.scrollIntoView({block:'center'}); }
@@ -895,7 +926,7 @@ function applyTable(text){
   out = out.replace(new RegExp(`${NB}[A-ZÀ-Ý]{3,}${NA}`,'gu'), w=>w.charAt(0)+w.slice(1).toLowerCase());
   out = out.replace(new RegExp(`${NB}([Dd]e)[’']\\s*`,'gu'), '$1 ');
   // v5 : les expressions (plusieurs mots) passent AVANT les mots seuls, sinon « fonte » changerait déjà « fonte gaia » avant qu'on l'atteigne
-  listKeys().slice().sort((a,b)=>b.length-a.length).forEach(k=>{
+  allKeys().slice().sort((a,b)=>b.length-a.length).forEach(k=>{
     const right = curVal(k,P); if (!right) return;
     const isPrefix = k.endsWith('*'); const stem = isPrefix ? k.slice(0,-1) : k;
     let re; try { re = new RegExp(`${NB}${stem.replace(/[.+?^${}()|[\]\\]/g,'\\$&')}${isPrefix?'':NA}`,'giu'); } catch(e){ return; }
@@ -910,8 +941,8 @@ $('phraseGo').onclick = ()=>speakOnce(phraseUpdate());
 // ---- export ----
 function exportText(){
   const q = (s)=>"'"+String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'")+"'";
-  const now = new Date(); let t = `ATELIER DE PRONONCIATION — ${now.toLocaleDateString('sv-SE')} ${now.toTimeString().slice(0,5)} (vitesse ${String(S.rate).replace('.',',')})\n`;
-  const keys = listKeys();
+  const now = new Date(); let t = `ATELIER DE PRONONCIATION (MNEMART ET MNEMÉDUCATION) — ${now.toLocaleDateString('sv-SE')} ${now.toTimeString().slice(0,5)} (vitesse ${String(S.rate).replace('.',',')})\n`;
+  const keys = allKeys();
   const own = (P,k)=> Object.prototype.hasOwnProperty.call(P.val,k);
   const anyNote = (k)=>{ for (const n of Object.keys(S.v)) if (S.v[n].note[k]) return S.v[n].note[k]; return ''; };
   const noteTxt = (x)=> x ? `   // note : ${String(x).replace(/\n/g,' ')}` : '';
@@ -968,10 +999,25 @@ function setSaveLabel(kind, extra){
   else if (kind==='auth') { el.classList.add('warn'); el.textContent = `Dossier « ${dirHandle.name} » : le navigateur demande de réautoriser l'accès (un clic sur le bouton ci-dessous).`; $('pickDir').textContent = 'Réautoriser le dossier'; }
   else { el.classList.add('warn'); el.textContent = 'Échec de l\'enregistrement dans le dossier. Cliquez sur le bouton pour le choisir à nouveau.'; $('pickDir').textContent = 'Choisir le dossier…'; }
 }
+let dossierRelu = false;
+async function relitDossier(){
+  if (dossierRelu || !dirHandle) return; dossierRelu = true;
+  try {
+    const fh = await dirHandle.getFileHandle('atelier-etat.json');
+    const txt = await (await fh.getFile()).text(); const o = JSON.parse(txt);
+    if (o && typeof o === 'object' && o.v) {
+      const d = new Date(), j = d.toISOString().slice(0,10);
+      try { await writeFile('atelier-etat-copie-' + j + '.json', txt); } catch(e) {}   // copie de secours du jour, avant toute écriture
+      const n = ajouteSauvegarde(o);
+      if (n) { save(); renderAll(); toast('Réglages retrouvés dans le dossier : ' + n + ' élément(s) repris'); }
+    }
+  } catch(e) {}   // pas encore de sauvegarde dans ce dossier : rien à reprendre
+}
 async function autosave(ask){
   if (!dirHandle) return;
   try {
     if (await dirPerm(ask) !== 'granted') { setSaveLabel('auth'); return; }
+    await relitDossier();
     await writeFile('prononciations-a-jour.txt', exportText());
     await writeFile('atelier-etat.json', JSON.stringify(S));
     setSaveLabel('ok', 'dernière mise à jour à ' + new Date().toTimeString().slice(0,5));
@@ -986,6 +1032,48 @@ $('pickDir').onclick = async ()=>{
 };
 // après une réouverture de la page, Chrome redemande l'autorisation : on la redemande au premier clic (un geste est nécessaire)
 document.addEventListener('click', ()=>{ if (dirHandle && !askedAuth) { askedAuth = true; autosave(true); } }, true);
+/* v5 : reprendre une sauvegarde sans rien remplacer (seulement ce qui manque ici). Sert au bouton « Ouvrir une sauvegarde »
+   ET au choix du dossier : avant d'écrire dans le dossier, l'atelier relit d'abord atelier-mnemogram-etat.json et y reprend
+   ce qui manque. Pourquoi : la mémoire du navigateur dépend de l'adresse de la page ; à une nouvelle adresse
+   (mnemeducation.fr au lieu de stassi-tech.github.io, ou le fichier ouvert directement), l'atelier repartait de zéro,
+   et en choisissant le dossier il risquait même d'écraser la bonne sauvegarde avec un état vide. */
+/* v13 : RÉUNIR L'ANCIEN ATELIER DE MNEMÉDUCATION (une seule fois)
+   Les mots qu'il avait réglés deviennent des mots de Mneméducation (🎓). Pour un mot présent dans les deux ateliers,
+   c'est le réglage de Mneméducation qui l'emporte (œuf, Dürer : la correction n'existait que là). */
+function fusionneEdu(o){
+  if (!o || typeof o !== 'object') return 0;
+  let n = 0; S.edu = S.edu || {}; S.locked = S.locked || {}; S.alias = S.alias || {};
+  (o.words||[]).forEach(w=>{ if (!(w in BASEMAP) && !S.words.includes(w)) { S.words.push(w); n++; } if (!S.edu[w]) { S.edu[w] = true; n++; } });
+  Object.keys(o.shared||{}).forEach(k=>{ const v = o.shared[k]; if (v && S.shared[k] !== v) { S.shared[k] = v; n++; } });
+  Object.keys(o.removed||{}).forEach(k=>{ if (!o.removed[k] || (k in S.removed)) return;
+    if (!(ORIG[k]||'').includes('a') && !S.words.includes(k)) { S.removed[k] = true; n++; }
+    else if (S.edu[k] !== 'non') { S.edu[k] = 'non'; n++; }   // ex. « as » : Mnemart l'écrit « asse », mais dans Mneméducation c'est le verbe avoir
+  });
+  Object.keys(o.alias||{}).forEach(k=>{ if (o.alias[k] && !S.alias[k]) { S.alias[k] = o.alias[k]; n++; } });
+  Object.keys(o.locked||{}).forEach(k=>{ const v = o.locked[k], cur = S.locked[k]; if (!v || v === '0') return;
+    let prend = !cur || cur === '0'; if (!prend) { try { prend = !JSON.parse(cur).sh && !!JSON.parse(v).sh; } catch(e){} }
+    if (prend) { S.locked[k] = v; n++; } });
+  Object.keys(o.v||{}).forEach(name=>{ if (name === '_') return; const P = prof(name), src = o.v[name]||{};
+    Object.keys(src.st||{}).forEach(k=>{
+      if (P.st[k] !== src.st[k]) { P.st[k] = src.st[k]; n++; }
+      const a = Object.prototype.hasOwnProperty.call(src.val||{}, k);
+      if (a && P.val[k] !== src.val[k]) { P.val[k] = src.val[k]; n++; }
+      else if (!a && Object.prototype.hasOwnProperty.call(P.val, k)) { delete P.val[k]; n++; }
+    });
+    Object.keys(src.note||{}).forEach(k=>{ if (src.note[k] && !P.note[k]) { P.note[k] = src.note[k]; n++; } });
+  });
+  return n;
+}
+function ajouteSauvegarde(o){
+  let n = 0;
+    (o.words||[]).forEach(w=>{ if (!S.words.includes(w)) { S.words.push(w); n++; } });
+    Object.keys(o.shared||{}).forEach(k=>{ if (o.shared[k] && !S.shared[k]) { S.shared[k] = o.shared[k]; n++; } });
+    Object.keys(o.removed||{}).forEach(k=>{ if (o.removed[k] && !(k in S.removed)) { S.removed[k] = true; n++; } });
+    Object.keys(o.edu||{}).forEach(k=>{ if (o.edu[k] && !(S.edu && S.edu[k])) { (S.edu = S.edu || {})[k] = o.edu[k]; n++; } });
+    Object.keys(o.v||{}).forEach(name=>{ const P = prof(name), src = o.v[name]||{};
+      ['val','st','note'].forEach(t=>Object.keys(src[t]||{}).forEach(k=>{ if (!Object.prototype.hasOwnProperty.call(P[t],k) && src[t][k]!==undefined) { P[t][k] = src[t][k]; n++; } })); });
+  return n;
+}
 $('openState').onchange = async (e)=>{
   const f = e.target.files[0]; if (!f) return;
   try {
@@ -993,12 +1081,7 @@ $('openState').onchange = async (e)=>{
     // v3 : une ancienne sauvegarde ne REMPLACE plus l'état actuel (ce qui pouvait faire « revenir en arrière » tous les appareils
     // synchronisés) : on n'y prend que ce qui manque ici ; rien de ce qui est déjà validé ou écrit n'est touché.
     if (!confirm('Ouvrir cette sauvegarde ? Elle sera AJOUTÉE à l\'état actuel : seuls les mots, écritures et validations qui manquent ici sont repris, rien n\'est remplacé.')) { e.target.value=''; return; }
-    stopReading(false); let n = 0;
-    (o.words||[]).forEach(w=>{ if (!S.words.includes(w)) { S.words.push(w); n++; } });
-    Object.keys(o.shared||{}).forEach(k=>{ if (o.shared[k] && !S.shared[k]) { S.shared[k] = o.shared[k]; n++; } });
-    Object.keys(o.removed||{}).forEach(k=>{ if (o.removed[k] && !(k in S.removed)) { S.removed[k] = true; n++; } });
-    Object.keys(o.v||{}).forEach(name=>{ const P = prof(name), src = o.v[name]||{};
-      ['val','st','note'].forEach(t=>Object.keys(src[t]||{}).forEach(k=>{ if (!Object.prototype.hasOwnProperty.call(P[t],k) && src[t][k]!==undefined) { P[t][k] = src[t][k]; n++; } })); });
+    stopReading(false); const n = (f && /mnemogram/i.test(f.name||'')) ? fusionneEdu(o) : ajouteSauvegarde(o);
     save(); renderAll(); toast('Sauvegarde ajoutée : '+n+' élément(s) repris');
   } catch(err){ toast('Ce fichier n\'est pas une sauvegarde de l\'atelier'); }
   e.target.value = '';
@@ -1027,11 +1110,12 @@ function flatS(o){
   Object.keys(o.alias||{}).forEach(k=>{ if (o.alias[k]) f['a'+SEP+k] = o.alias[k]; });
   Object.keys(o.shared||{}).forEach(k=>{ if (o.shared[k]) f['s'+SEP+k] = o.shared[k]; });
   Object.keys(o.locked||{}).forEach(k=>{ if (o.locked[k]) f['l'+SEP+k] = o.locked[k]; });
+  Object.keys(o.edu||{}).forEach(k=>{ if (o.edu[k]) f['e'+SEP+k] = o.edu[k] === 'non' ? 'non' : 1; });
   Object.keys(o.v||{}).forEach(n=>{ const P = o.v[n] || {}; ['val','st','note'].forEach(t=>Object.keys(P[t]||{}).forEach(k=>{ if (P[t][k] !== undefined) f[t+SEP+n+SEP+k] = P[t][k]; })); });
   return f;
 }
 function buildS(f, mt){
-  const o = { words:[], removed:{}, alias:{}, shared:{}, locked:{}, v:{}, mt };
+  const o = { words:[], removed:{}, alias:{}, shared:{}, locked:{}, edu:{}, v:{}, mt };
   Object.keys(f).forEach(key=>{
     const p = key.split(SEP), t = p[0];
     if (t==='w') o.words.push(p[1]);
@@ -1039,6 +1123,7 @@ function buildS(f, mt){
     else if (t==='a') o.alias[p[1]] = f[key];
     else if (t==='s') o.shared[p[1]] = f[key];
     else if (t==='l') o.locked[p[1]] = f[key];
+    else if (t==='e') o.edu[p[1]] = f[key] === 'non' ? 'non' : true;
     else { const n = p[1], k = p.slice(2).join(SEP); const P = o.v[n] || (o.v[n] = { val:{}, st:{}, note:{} }); P[t][k] = f[key]; }
   });
   return o;
@@ -1061,12 +1146,12 @@ function mergeInto(remote){
     if (tl || tr) mtOut[k] = Math.max(tl, tr);
   });
   const before = JSON.stringify(fl), m = buildS(out, mtOut);
-  S.words = m.words; S.removed = m.removed; S.alias = m.alias; S.shared = m.shared; S.locked = m.locked; S.v = m.v; S.mt = m.mt; S.sharedDone = true;
+  S.words = m.words; S.removed = m.removed; S.alias = m.alias; S.shared = m.shared; S.locked = m.locked; S.edu = m.edu; S.v = m.v; S.mt = m.mt; S.sharedDone = true;
   const fixed = restoreLocked().length;   // v3 : un mot verrouillé ne peut pas être défait par une fusion venue d'un autre appareil
   prevFlat = flatS(S);
   return fixed > 0 || JSON.stringify(prevFlat) !== before;
 }
-const payload = ()=> JSON.stringify({ words:S.words, removed:S.removed, alias:S.alias||{}, shared:S.shared, locked:S.locked||{}, v:S.v, mt:S.mt||{} });
+const payload = ()=> JSON.stringify({ words:S.words, removed:S.removed, alias:S.alias||{}, shared:S.shared, locked:S.locked||{}, edu:S.edu||{}, v:S.v, mt:S.mt||{} });
 let fbAuth = null, fbDb = null, syncRef = null, syncUnsub = null, lastPushed = '', pushT = null, syncUser = null;
 function setSyncLabel(kind, extra){
   const el = $('syncState'); if (!el) return; el.className = 'st';
@@ -1093,7 +1178,7 @@ async function pushNow(){
   if (!syncRef || !syncUser) return;
   const j = payload(); if (j === lastPushed) return;
   try {
-    const meta = { updated:firebase.firestore.FieldValue.serverTimestamp(), from:(navigator.userAgent.match(/Android|iPhone|iPad|Windows|Macintosh|Linux/)||['?'])[0] };
+    const meta = { fusionEdu:true, updated:firebase.firestore.FieldValue.serverTimestamp(), from:(navigator.userAgent.match(/Android|iPhone|iPad|Windows|Macintosh|Linux/)||['?'])[0] };
     let sent = j.length;
     if (canGz()) { const g = await gzEnc(j); sent = g.length; await syncRef.set(Object.assign({ gz:g }, meta)); }
     else {
@@ -1103,8 +1188,44 @@ async function pushNow(){
         await syncRef.set(Object.assign({ b64:b64enc(j) }, meta));
       }
     }
-    lastPushed = j; setSyncLabel('ok', 'mise à jour à ' + new Date().toTimeString().slice(0,5) + ', ' + Math.max(1, Math.round(sent/1024)) + ' Ko envoyés');
+    lastPushed = j; publishNow(); setSyncLabel('ok', 'mise à jour à ' + new Date().toTimeString().slice(0,5) + ', ' + Math.max(1, Math.round(sent/1024)) + ' Ko envoyés');
   } catch(e){ setSyncLabel(e && e.code==='permission-denied' ? 'noaccess' : 'err', errTxt('envoi des essais (' + j.length + ' caractères)', e)); }
+}
+/* v2 : PUBLICATION POUR LES TROIS APPLICATIONS (MNEMOGRAM, MNEMOMATHS, MNEMOSCIENCES)
+   Pourquoi : jusqu'ici, les réglages restaient dans l'atelier, et Claude devait les recopier à la main dans
+   chaque application (« Copier pour Claude »). Désormais, dès que l'atelier est connecté au compte, il publie
+   les écritures dans un document PUBLIC de Firebase (prononciations/commun) : tout le monde peut le lire,
+   seul le compte de Stéphane peut l'écrire. Les trois applications le lisent au démarrage et l'ajoutent à
+   leurs propres tables : un mot réglé ici est donc bien dit partout, sans nouvelle version des applications.
+   On publie : l'écriture commune de chaque mot (quand elle diffère du mot écrit), et pour chaque voix les
+   écritures qui lui sont propres ('' = lire le mot tel quel pour cette voix). */
+let lastPub = '';
+function pubTable(){
+  const keys = allKeys().filter(estEdu), c = {}, v = {};
+  const own = (P,k)=> Object.prototype.hasOwnProperty.call(P.val,k);
+  keys.forEach(k=>{ if (k.endsWith('*')) return; const w = inherited(k); if (w && w !== k) c[k] = w; });
+  Object.keys(S.v||{}).forEach(n=>{
+    if (n === '_') return;
+    const P = S.v[n], t = {};
+    keys.forEach(k=>{ if (k.endsWith('*')) return; if (P.st[k] !== 'bad' && own(P,k) && P.val[k] !== inherited(k)) t[k] = P.val[k]; });
+    if (Object.keys(t).length) v[n] = t;
+  });
+  return { c, v };
+}
+function setPubLabel(txt, warn){ const el = $('pubState'); if (!el) return; el.textContent = txt; el.style.color = warn ? '#b03a2e' : 'var(--muted)'; }
+async function publishNow(){
+  if (!fbDb || !syncUser) { setPubLabel('📢 Connectez-vous ci-dessous : les mots réglés seront alors publiés pour les quatre applications.'); return; }
+  const t = pubTable(), j = JSON.stringify(t); if (j === lastPub) return;
+  try {
+    await fbDb.collection('prononciations').doc('commun').set({ c:t.c, v:t.v, maj:firebase.firestore.FieldValue.serverTimestamp() });
+    lastPub = j;
+    const nv = Object.values(t.v).reduce((a,o)=>a+Object.keys(o).length, 0);
+    setPubLabel('📢 Publié pour MNEMOGRAM, MNEMOMATHS, MNEMOSCIENCES et MNEMORTHO à ' + new Date().toTimeString().slice(0,5) + ' : ' + Object.keys(t.c).length + ' écritures communes' + (nv ? ', ' + nv + ' propres à une voix' : '') + '.');
+  } catch(e){
+    setPubLabel(e && e.code==='permission-denied'
+      ? '📢 Publication refusée : il faut ajouter dans Firebase la règle « prononciations » (voir l\'explication de Claude).'
+      : '📢 ' + errTxt('publication pour les quatre applications', e), true);
+  }
 }
 function schedulePush(){ clearTimeout(pushT); pushT = setTimeout(pushNow, 900); }
 function applyRemote(json){
@@ -1116,13 +1237,20 @@ function applyRemote(json){
 }
 async function startSync(user){
   syncUser = user; setSyncLabel('work');
-  syncRef = fbDb.collection('users').doc(user.uid).collection('atelier').doc('etat');
+  syncRef = fbDb.collection('users').doc(user.uid).collection('atelier').doc('etat');   // v13 : le document de Mnemart, devenu commun
   let step = 'lecture du compte';
   try {
     const snap = await syncRef.get();
     if (snap.exists) { const rj = await remoteJson(snap.data()); if (rj) { lastPushed = rj; applyRemote(lastPushed); } }
+    if (!(snap.exists && snap.data().fusionEdu)) {   // v13 : une seule fois, on y verse l'ancien atelier de Mneméducation
+      step = 'reprise de l\'atelier de Mneméducation';
+      const se = await fbDb.collection('users').doc(user.uid).collection('atelier').doc('mnemogram').get();
+      if (se.exists) { const ej = await remoteJson(se.data()); if (ej) { const n = fusionneEdu(JSON.parse(ej)); if (n) { save(); renderAll(); toast('Atelier de Mneméducation réuni à celui de Mnemart : ' + n + ' élément(s) repris'); } } }
+      lastPushed = '';
+    }
     step = 'envoi des essais';
     await pushNow();
+    publishNow();
     syncUnsub = syncRef.onSnapshot(async s=>{
       if (s.metadata.hasPendingWrites || !s.exists) return;
       const j = await remoteJson(s.data()); if (!j || j === lastPushed) return;
@@ -1135,10 +1263,10 @@ function initSync(){
   if (typeof firebase === 'undefined') { setSyncLabel('err', 'bibliothèque Firebase non chargée (connexion internet ?)'); return; }
   try { firebase.initializeApp(SYNC_CFG); fbAuth = firebase.auth(); fbDb = firebase.firestore(); }
   catch(e){ setSyncLabel('err', e.message); return; }
-  setSyncLabel('off');
+  setSyncLabel('off'); publishNow();
   fbAuth.onAuthStateChanged(u=>{
     if (syncUnsub) { syncUnsub(); syncUnsub = null; }
-    if (u) startSync(u); else { syncUser = null; syncRef = null; setSyncLabel('off'); }
+    if (u) startSync(u); else { syncUser = null; syncRef = null; setSyncLabel('off'); publishNow(); }
   });
   $('syncLogin').onclick = async ()=>{
     const em = $('syncEmail').value.trim(), pw = $('syncPass').value;
@@ -1157,6 +1285,8 @@ function setPassVisible(v){
 }
 $('syncEye').onclick = ()=>{ setPassVisible($('syncPass').style.webkitTextSecurity === 'disc' || $('syncPass').style.textSecurity === 'disc'); $('syncPass').focus(); };
 try { restoreLocked(); autoLock(); } catch(e){}
+/* v13 : sur mnemeducation.fr, l'ancien atelier de Mneméducation gardait ses réglages dans ce navigateur : on les réunit une fois */
+try { const vieux = localStorage.getItem('atelierPronMnemogram_v1'); if (vieux && !S.fusionLocale) { const n = fusionneEdu(JSON.parse(vieux)); S.fusionLocale = true; save(); if (n) toast('Réglages de l\'ancien atelier de Mneméducation repris : ' + n + ' élément(s)'); } } catch(e){}
 initSync();
 loadVoices(); setTimeout(loadVoices, 600); phraseUpdate();
 </script>
