@@ -8,7 +8,7 @@ const $ = (id) => document.getElementById(id);
 // CHAQUE livraison : mettre à jour CETTE ligne (et elle seule pour le numéro affiché), plus les
 // paramètres ?v= de app.js/style.css dans le <head> de index.html (cache-busting, sujet séparé).
 // v352 : la Disposition (boutons à droite / à gauche) est aussi dans le menu 🎨, sous les ambiances.
-const APP_VERSION = 'v360';
+const APP_VERSION = 'v361';
 // v257 (profilage sur téléphone : chaque case cochée reconstruit la liste des ~500 artistes, triée avec localeCompare(…, 'fr')) :
 // sur mobile, « a.localeCompare(b, 'fr') » recrée en interne un comparateur de langue à CHAQUE comparaison — très lent (des milliers
 // de comparisons par tri). Ce correctif garde un comparateur Intl.Collator par couple (langue, options) et le réutilise : même
@@ -10016,9 +10016,12 @@ async function loadTitleSearchRows() {
 }
 function titleSearchYear(w) { const y = yearsOf(w.date); return y.length ? y[0] : null; }
 function runTitleSearch(raw) {
-  const tokens = keyName(String(raw || '')).split(' ').filter((t) => t.length >= 1);
+  // v361 (retour Stéphane : « quand on tape Adam, le moteur sélectionne aussi Adams : il va falloir affiner ») : un mot tapé = le MOT ENTIER (« Adam » ne trouve plus « Adams »).
+  // Pour chercher aussi les mots qui commencent ainsi, ou le pluriel, on termine par une étoile : « adam* » trouve Adam, Adams, Adamo… ; « vierge* » trouve Vierge et Vierges.
+  const tokens = String(raw || '').split(/\s+/).filter(Boolean).map((t) => { const star = /\*$/.test(t); const k = keyName(t.replace(/\*/g, '')); return k ? { k, star } : null; }).filter(Boolean)
+    .flatMap((t) => t.k.split(' ').map((k, i, a) => ({ k, star: t.star && i === a.length - 1 })));
   if (!tokens.length || !titleSearchRows) return [];
-  const rows = titleSearchRows.filter((w) => tokens.every((t) => w._titleKey.includes(` ${t}`)));
+  const rows = titleSearchRows.filter((w) => tokens.every((t) => w._titleKey.includes(t.star ? ` ${t.k}` : ` ${t.k} `)));
   return rows.sort((a, b) => {
     const ya = titleSearchYear(a); const yb = titleSearchYear(b);
     if (ya == null && yb == null) return keyName(a.artist).localeCompare(keyName(b.artist), 'fr');
@@ -10029,12 +10032,12 @@ function runTitleSearch(raw) {
 function renderTitleSearch() {
   const input = $('title-search-input'); const status = $('title-search-status'); const box = $('title-search-results'); const imgBtn = $('title-search-images');
   if (!input || !status || !box) return;
-  const raw = input.value; const has = keyName(raw).length > 0;
+  const raw = input.value; const has = keyName(raw.replace(/\*/g, '')).length > 0;
   if (!titleSearchRows) { status.textContent = 'Chargement des œuvres…'; box.innerHTML = ''; imgBtn?.classList.add('hidden'); return; }
-  if (!has) { titleSearchResults = []; box.innerHTML = ''; imgBtn?.classList.add('hidden'); status.textContent = `Tapez un mot : toutes les œuvres dont le titre le contient s’affichent, de la plus ancienne à la plus récente (${titleSearchRows.length} œuvres dans la base).`; return; }
+  if (!has) { titleSearchResults = []; box.innerHTML = ''; imgBtn?.classList.add('hidden'); status.textContent = `Tapez un mot entier : toutes les œuvres dont le titre le contient s’affichent, de la plus ancienne à la plus récente (${titleSearchRows.length} œuvres dans la base). Terminez par * pour trouver aussi les mots qui commencent ainsi ou leur pluriel (vierge* → Vierge, Vierges).`; return; }
   const res = runTitleSearch(raw); titleSearchResults = res;
   const MAX = 400;
-  status.textContent = res.length ? `${res.length} œuvre${res.length > 1 ? 's' : ''} dont le titre contient « ${raw.trim()} », par ordre chronologique${res.length > MAX ? ` (les ${MAX} premières sont affichées : précisez votre recherche)` : ''}. Cliquez sur un titre pour voir l’image.` : `Aucune œuvre dont le titre contient « ${raw.trim()} ».`;
+  status.textContent = res.length ? `${res.length} œuvre${res.length > 1 ? 's' : ''} dont le titre contient « ${raw.trim()} », par ordre chronologique${/\*/.test(raw) ? '' : ' (mot entier ; ajoutez * pour élargir)'}${res.length > MAX ? ` (les ${MAX} premières sont affichées : précisez votre recherche)` : ''}. Cliquez sur un titre pour voir l’image.` : `Aucune œuvre dont le titre contient « ${raw.trim()} ».`;
   imgBtn?.classList.toggle('hidden', !res.length);
   const html = ['<table class="artist-table"><thead><tr><th>Date</th><th>Artiste</th><th>Titre</th><th>Lieu</th></tr></thead><tbody>'];
   res.slice(0, MAX).forEach((w, i) => {
