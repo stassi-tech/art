@@ -8,7 +8,7 @@ const $ = (id) => document.getElementById(id);
 // CHAQUE livraison : mettre à jour CETTE ligne (et elle seule pour le numéro affiché), plus les
 // paramètres ?v= de app.js/style.css dans le <head> de index.html (cache-busting, sujet séparé).
 // v352 : la Disposition (boutons à droite / à gauche) est aussi dans le menu 🎨, sous les ambiances.
-const APP_VERSION = 'v362';
+const APP_VERSION = 'v363';
 // v257 (profilage sur téléphone : chaque case cochée reconstruit la liste des ~500 artistes, triée avec localeCompare(…, 'fr')) :
 // sur mobile, « a.localeCompare(b, 'fr') » recrée en interne un comparateur de langue à CHAQUE comparaison — très lent (des milliers
 // de comparisons par tri). Ce correctif garde un comparateur Intl.Collator par couple (langue, options) et le réutilise : même
@@ -9414,7 +9414,7 @@ function renderOtherWorksPanel() {
     return `<button type="button" class="other-work-card-big${hCm ? ' scaled' : ''}${isFixedGroup && twoGroups ? ' fixed' : ''}" data-index="${index}"${scaleStyle}>
       <img src="${escapeHtml(source)}" alt="" loading="lazy" data-original="${escapeHtml(source)}"
            onerror="if(!this.dataset.fallbackTried){this.dataset.fallbackTried='1';this.src='https://images.weserv.nl/?url='+encodeURIComponent(this.dataset.original)+'&w=300';}" />
-      <span class="other-work-caption"><strong>${titleValue}</strong><br>${(otherWorksSource === 'museum' || otherWorksSource === 'search') ? `${escapeHtml(otherQuestion.artist)}<br>${escapeHtml(otherQuestion.date)}` : `${escapeHtml(otherQuestion.date)} — ${escapeHtml(otherQuestion.location)}`}${sizeText ? `<br><span class="other-work-size">${escapeHtml(sizeText)}</span>` : ''}</span>
+      <span class="other-work-caption"><strong>${titleValue}</strong><br>${otherWorksSource === 'search' ? `${escapeHtml(otherQuestion.artist)}<br>${escapeHtml(otherQuestion.date)}${otherQuestion.location || otherQuestion.ville ? `<br>${escapeHtml(String(otherQuestion.location || otherQuestion.ville))}` : ''}` : otherWorksSource === 'museum' ? `${escapeHtml(otherQuestion.artist)}<br>${escapeHtml(otherQuestion.date)}` : `${escapeHtml(otherQuestion.date)} — ${escapeHtml(otherQuestion.location)}`}${sizeText ? `<br><span class="other-work-size">${escapeHtml(sizeText)}</span>` : ''}</span>
     </button>`;
   };
   let html = '';
