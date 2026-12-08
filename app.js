@@ -8,7 +8,7 @@ const $ = (id) => document.getElementById(id);
 // CHAQUE livraison : mettre à jour CETTE ligne (et elle seule pour le numéro affiché), plus les
 // paramètres ?v= de app.js/style.css dans le <head> de index.html (cache-busting, sujet séparé).
 // v352 : la Disposition (boutons à droite / à gauche) est aussi dans le menu 🎨, sous les ambiances.
-const APP_VERSION = 'v365';
+const APP_VERSION = 'v366';
 // v257 (profilage sur téléphone : chaque case cochée reconstruit la liste des ~500 artistes, triée avec localeCompare(…, 'fr')) :
 // sur mobile, « a.localeCompare(b, 'fr') » recrée en interne un comparateur de langue à CHAQUE comparaison — très lent (des milliers
 // de comparisons par tri). Ce correctif garde un comparateur Intl.Collator par couple (langue, options) et le réutilise : même
@@ -15421,7 +15421,7 @@ function impShowCurrent() {
     impTimers.push(setTimeout(() => {
       const el = $(`imp-val-${f.key}`);
       if (el) {
-        if (f.key === 'dimensions' || f.key === 'title' || f.key === 'artist' || f.key === 'location' || f.key === 'materiaux' || f.key === 'cycle') el.innerHTML = f.value   // v360 : « cycle » (Ensemble) contient déjà son HTML (italique + guillemets) : il ne doit plus s'afficher en toutes lettres; else el.textContent = f.value;
+        if (f.key === 'dimensions' || f.key === 'title' || f.key === 'artist' || f.key === 'location' || f.key === 'materiaux' || f.key === 'cycle') el.innerHTML = f.value; else el.textContent = f.value;   // v360 : « cycle » (Ensemble) contient déjà son HTML (italique + guillemets) : il ne doit plus s'afficher en toutes lettres ; v366 : le « else » avait été avalé par ce commentaire (date, commanditaire et lieu initial restaient vides)
         el.classList.add('written');
         // v76 : le bouton nom-d'artiste cliquable (voir plus haut) est réinjecté à chaque œuvre avec
         // le reste du HTML de la rubrique — son écouteur de clic doit donc être rattaché à chaque
