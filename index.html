@@ -67,7 +67,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png" />
     <meta name="theme-color" content="#1f3a5f" />
     <link rel="manifest" href="manifest.json" />
-    <link rel="stylesheet" href="style.css?v=332" />
+    <link rel="stylesheet" href="style.css?v=333" />
     <!-- Drapeaux rendus en vraies images (librairie flag-icons) plutôt qu'en emoji Unicode : sur
          certains systèmes (Windows notamment), l'emoji drapeau ne s'affiche pas comme une image et
          retombe sur les 2 lettres du code pays écrites telles quelles — bug réel repéré (« les
@@ -1765,7 +1765,7 @@
             <input type="search" id="title-search-input" class="artist-list-search-input" placeholder="Tapez un mot du titre : Vierge, Danse, Composition…" autocomplete="off" />
             <p class="modal-hint" id="title-search-status">Tapez un mot entier : toutes les œuvres dont le titre le contient s’affichent, de la plus ancienne à la plus récente.</p>
             <details class="modal-hint hidden" id="title-search-ignored"></details>
-            <div class="artist-list-mode-row"><button type="button" class="secondary-button hidden" id="title-search-images">🖼️ Voir toutes ces œuvres en images</button></div>
+            <div class="artist-list-mode-row"><button type="button" class="secondary-button hidden" id="title-search-slideshow">▶ Diaporama</button> <button type="button" class="secondary-button hidden" id="title-search-images">🖼️ Voir toutes ces œuvres en images</button></div>
             <div id="title-search-results" class="artist-list-table"></div>
             <button type="button" class="primary-button modal-close" data-modal="modal-title-search">Fermer</button>
           </div>
@@ -1877,6 +1877,11 @@
               <span id="other-works-artist-dates"></span>
             </div>
             <button type="button" id="other-works-next-button" class="nav-arrow-button" aria-label="Artiste suivant" title="Artiste suivant">→</button>
+          </div>
+          <div id="other-works-search-tools" class="other-works-search-tools hidden">
+            <button type="button" class="secondary-button" id="other-works-slideshow-button">▶ Diaporama</button>
+            <button type="button" class="secondary-button" id="other-works-compare-button" disabled>⚖ Comparer</button>
+            <span id="other-works-search-hint" class="modal-hint"></span>
           </div>
           <div id="other-works-panel-list" class="other-works-panel-list"></div>
         </section>
@@ -2470,6 +2475,6 @@
       </div>
       <div id="report-sheet" class="report-sheet"></div>
     </div>
-    <script defer src="app.js?v=583"></script>
+    <script defer src="app.js?v=584"></script>
   </body>
 </html>

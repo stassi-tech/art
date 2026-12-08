@@ -8,7 +8,7 @@ const $ = (id) => document.getElementById(id);
 // CHAQUE livraison : mettre à jour CETTE ligne (et elle seule pour le numéro affiché), plus les
 // paramètres ?v= de app.js/style.css dans le <head> de index.html (cache-busting, sujet séparé).
 // v352 : la Disposition (boutons à droite / à gauche) est aussi dans le menu 🎨, sous les ambiances.
-const APP_VERSION = 'v363';
+const APP_VERSION = 'v364';
 // v257 (profilage sur téléphone : chaque case cochée reconstruit la liste des ~500 artistes, triée avec localeCompare(…, 'fr')) :
 // sur mobile, « a.localeCompare(b, 'fr') » recrée en interne un comparateur de langue à CHAQUE comparaison — très lent (des milliers
 // de comparisons par tri). Ce correctif garde un comparateur Intl.Collator par couple (langue, options) et le réutilise : même
@@ -9368,6 +9368,13 @@ function otherWorkSizeLabel(work) {
 }
 function renderOtherWorksPanel() {
   const otherWorks = state.currentOtherWorks || [];
+  // v364 (retour Stéphane : « les flèches ne correspondent plus à rien dans le bandeau ») : pour une recherche par titre, plus de flèches d'artiste précédent / suivant ; à la place, Diaporama et Comparer.
+  const isSearch = otherWorksSource === 'search';
+  $('other-works-back-button')?.classList.toggle('hidden', isSearch);
+  $('other-works-next-button')?.classList.toggle('hidden', isSearch);
+  $('other-works-search-tools')?.classList.toggle('hidden', !isSearch);
+  if (!isSearch) compareSel.clear();
+  updateCompareButton();
   const list = $('other-works-panel-list');
   list.classList.remove('count-1', 'count-2', 'count-3-4', 'count-5-8', 'count-9plus');
   if (otherWorks.length === 1) list.classList.add('count-1');
@@ -9429,6 +9436,24 @@ function renderOtherWorksPanel() {
   list.querySelectorAll('.other-work-card-big').forEach((card) => {
     applyEmpriseCrop(card.querySelector('img'), otherWorks[Number(card.dataset.index)]);
   });
+  if (isSearch) {   // v364 : case « à comparer » sur chaque vignette (2 ou 3 œuvres)
+    list.querySelectorAll('.other-work-card-big').forEach((card) => {
+      const work = otherWorks[Number(card.dataset.index)];
+      const pick = document.createElement('span');
+      pick.className = 'compare-pick'; pick.setAttribute('role', 'checkbox'); pick.setAttribute('tabindex', '0');
+      pick.title = 'Choisir cette œuvre pour la comparer (2 ou 3)'; pick.setAttribute('aria-label', 'Comparer cette œuvre');
+      const sync = () => { const on = compareSel.has(work); pick.classList.toggle('on', on); pick.setAttribute('aria-checked', on ? 'true' : 'false'); pick.textContent = on ? '✓' : '⚖'; card.classList.toggle('compare-chosen', on); };
+      const toggle = (e) => {
+        e.stopPropagation(); e.preventDefault();
+        if (compareSel.has(work)) compareSel.delete(work);
+        else { if (compareSel.size >= COMPARE_MAX) { const hint = $('other-works-search-hint'); if (hint) hint.textContent = `Trois œuvres au maximum : décochez-en une d’abord.`; return; } compareSel.add(work); }
+        sync(); updateCompareButton();
+      };
+      pick.addEventListener('click', toggle);
+      pick.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') toggle(e); });
+      sync(); card.style.position = 'relative'; card.appendChild(pick);
+    });
+  }
   // Clic sur une vignette : ouvre l'image en grand dans la visionneuse, avec juste un bouton
   // de fermeture (les boutons du haut restent accessibles pour revenir en arrière).
   $('other-works-panel-list').querySelectorAll('.other-work-card-big').forEach((card) => {
@@ -9986,6 +10011,87 @@ $('artist-list-search')?.addEventListener('input', (e) => {
   artistListSearchDebounceTimer = setTimeout(() => { artistListSearchTerm = value; renderCurrentListMode(); }, 200);
 });
 // =====================================================================================================
+// v364 (retour Stéphane : « un diaporama : faire défiler toutes les images qui portent le même mot ; et un dispositif de comparaison : prendre 2 ou 3 œuvres éloignées dans la liste et les aligner côte à côte, pour comparer l'évolution du style »).
+const COMPARE_MAX = 3;
+const compareSel = new Set();   // œuvres cochées dans la liste en images de la recherche
+function workCaptionHtml(w) {
+  return `<strong>${formatCorrectionValue('title', w.title)}</strong><br>${escapeHtml(w.artist || '')}<br>${escapeHtml(w.date || '')}${w.location || w.ville ? ` — ${escapeHtml(String(w.location || w.ville))}` : ''}`;
+}
+function fallbackImg(img) { if (!img.dataset.fallbackTried) { img.dataset.fallbackTried = '1'; img.src = 'https://images.weserv.nl/?url=' + encodeURIComponent(img.dataset.original || img.src) + '&w=1000'; } }
+function updateCompareButton() {
+  const btn = $('other-works-compare-button'); const hint = $('other-works-search-hint'); if (!btn) return;
+  const n = compareSel.size;
+  btn.textContent = `⚖ Comparer${n ? ` (${n})` : ''}`;
+  btn.disabled = n < 2;
+  if (hint) hint.textContent = n === 0 ? 'Pour comparer : cochez ⚖ sur 2 ou 3 vignettes.' : (n === 1 ? 'Cochez encore une ou deux œuvres.' : 'Prêt : cliquez sur Comparer.');
+}
+// --- Diaporama : plein écran, une œuvre à la fois, défilement automatique (pause / reprise), flèches du clavier, balayage au doigt, Échap pour fermer.
+let slideshow = { works: [], i: 0, timer: null, playing: true };
+function slideshowEl() {
+  let el = $('slideshow-overlay'); if (el) return el;
+  el = document.createElement('div'); el.id = 'slideshow-overlay'; el.className = 'slideshow-overlay hidden';
+  el.innerHTML = `<div class="slideshow-top"><span id="slideshow-count"></span><span class="slideshow-spacer"></span><button type="button" id="slideshow-play" class="slideshow-btn" aria-label="Pause" title="Pause / reprise">⏸</button><button type="button" id="slideshow-close" class="slideshow-btn" aria-label="Fermer le diaporama" title="Fermer">✕</button></div>
+    <button type="button" id="slideshow-prev" class="slideshow-nav slideshow-nav-prev" aria-label="Œuvre précédente">‹</button>
+    <figure class="slideshow-fig"><img id="slideshow-img" alt="" /><figcaption id="slideshow-caption"></figcaption></figure>
+    <button type="button" id="slideshow-next" class="slideshow-nav slideshow-nav-next" aria-label="Œuvre suivante">›</button>`;
+  document.body.appendChild(el);
+  $('slideshow-close').addEventListener('click', closeSlideshow);
+  $('slideshow-prev').addEventListener('click', () => slideshowStep(-1, true));
+  $('slideshow-next').addEventListener('click', () => slideshowStep(1, true));
+  $('slideshow-play').addEventListener('click', () => { slideshow.playing = !slideshow.playing; slideshowSchedule(); });
+  let x0 = null; el.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+  el.addEventListener('touchend', (e) => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 50) slideshowStep(dx < 0 ? 1 : -1, true); });
+  document.addEventListener('keydown', (e) => {
+    if ($('slideshow-overlay')?.classList.contains('hidden')) return;
+    if (e.key === 'Escape') closeSlideshow(); else if (e.key === 'ArrowRight') slideshowStep(1, true); else if (e.key === 'ArrowLeft') slideshowStep(-1, true); else if (e.key === ' ') { e.preventDefault(); slideshow.playing = !slideshow.playing; slideshowSchedule(); }
+  });
+  return el;
+}
+function slideshowSchedule() {
+  clearTimeout(slideshow.timer);
+  const pb = $('slideshow-play'); if (pb) { pb.textContent = slideshow.playing ? '⏸' : '▶'; pb.setAttribute('aria-label', slideshow.playing ? 'Pause' : 'Reprise'); }
+  if (slideshow.playing && slideshow.works.length > 1) slideshow.timer = setTimeout(() => slideshowStep(1, false), 6000);
+}
+function slideshowShow() {
+  const w = slideshow.works[slideshow.i]; if (!w) return;
+  const img = $('slideshow-img'); img.dataset.fallbackTried = ''; img.dataset.original = imageSourceSized(w.image, 1400); img.onerror = () => fallbackImg(img);
+  img.src = imageSourceSized(w.image, 1400);
+  $('slideshow-caption').innerHTML = workCaptionHtml(w);
+  $('slideshow-count').textContent = `${slideshow.i + 1} / ${slideshow.works.length}`;
+  const nx = slideshow.works[(slideshow.i + 1) % slideshow.works.length]; if (nx && nx !== w) { try { const pre = new Image(); pre.src = imageSourceSized(nx.image, 1400); } catch (e) { /* ignoré */ } }
+  slideshowSchedule();
+}
+function slideshowStep(dir, manual) {
+  const n = slideshow.works.length; if (!n) return;
+  slideshow.i = (slideshow.i + dir + n) % n;
+  slideshowShow();
+}
+function openSlideshow(works, label) {
+  const list = (works || []).filter((w) => w && w.image); if (!list.length) return;
+  slideshowEl(); slideshow = { works: list, i: 0, timer: null, playing: true };
+  $('slideshow-overlay').classList.remove('hidden');
+  document.body.classList.add('slideshow-open');
+  slideshowShow();
+}
+function closeSlideshow() { clearTimeout(slideshow.timer); $('slideshow-overlay')?.classList.add('hidden'); document.body.classList.remove('slideshow-open'); }
+// --- Comparaison : 2 ou 3 œuvres côte à côte (de gauche à droite : de la plus ancienne à la plus récente), avec l'écart en années.
+function openCompare(works) {
+  const list = works.slice().sort((a, b) => (titleSearchYear(a) ?? 9999) - (titleSearchYear(b) ?? 9999));
+  let el = $('compare-overlay');
+  if (!el) { el = document.createElement('div'); el.id = 'compare-overlay'; el.className = 'compare-overlay hidden'; document.body.appendChild(el); }
+  const ys = list.map(titleSearchYear).filter((y) => y != null); const gap = ys.length >= 2 ? ys[ys.length - 1] - ys[0] : null;
+  el.innerHTML = `<div class="slideshow-top"><span>${gap != null && gap > 0 ? `Écart : ${gap} an${gap > 1 ? 's' : ''} entre la plus ancienne et la plus récente` : 'Comparaison'}</span><span class="slideshow-spacer"></span><button type="button" id="compare-close" class="slideshow-btn" aria-label="Fermer la comparaison" title="Fermer">✕</button></div>
+    <div class="compare-row">${list.map((w, k) => `<figure class="compare-col"><img src="${escapeHtml(imageSourceSized(w.image, 1000))}" data-original="${escapeHtml(imageSourceSized(w.image, 1000))}" alt="" /><figcaption>${workCaptionHtml(w)}</figcaption></figure>`).join('')}</div>`;
+  el.querySelectorAll('img').forEach((im) => { im.onerror = () => fallbackImg(im); });
+  el.classList.remove('hidden'); document.body.classList.add('slideshow-open');
+  $('compare-close').addEventListener('click', closeCompare);
+}
+function closeCompare() { $('compare-overlay')?.classList.add('hidden'); document.body.classList.remove('slideshow-open'); }
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('compare-overlay')?.classList.contains('hidden')) closeCompare(); });
+$('other-works-slideshow-button')?.addEventListener('click', () => openSlideshow(titleSearchResults));
+$('other-works-compare-button')?.addEventListener('click', () => { if (compareSel.size >= 2) openCompare([...compareSel]); });
+$('title-search-slideshow')?.addEventListener('click', () => { closeModal('modal-title-search'); openSlideshow(titleSearchResults); });
+// =====================================================================================================
 // v360 (retour Stéphane : « un moteur de recherche dans la base du site : on tape un nom, toutes les œuvres dont le titre contient ce mot apparaissent par ordre chronologique ; icône dans le bandeau supérieur »).
 // Toutes les œuvres des fichiers (peinture et sculpture, 15e–20e) sont lues une fois (en mémoire jusqu'à « Actualiser » dans la liste des artistes), puis filtrées à chaque frappe :
 // un mot tapé trouve les titres où un mot COMMENCE ainsi (« mad » → « Madone »), sans tenir compte des accents ni des majuscules ; plusieurs mots tapés doivent tous s'y trouver.
@@ -10037,17 +10143,17 @@ function renderTitleSearch() {
   const input = $('title-search-input'); const status = $('title-search-status'); const box = $('title-search-results'); const imgBtn = $('title-search-images');
   if (!input || !status || !box) return;
   const raw = input.value; const has = keyName(raw.replace(/\*/g, '')).length > 0;
-  if (!titleSearchRows) { status.textContent = 'Chargement des œuvres…'; box.innerHTML = ''; imgBtn?.classList.add('hidden'); return; }
+  if (!titleSearchRows) { status.textContent = 'Chargement des œuvres…'; box.innerHTML = ''; imgBtn?.classList.add('hidden'); $('title-search-slideshow')?.classList.add('hidden'); return; }
   const ign = $('title-search-ignored');
   if (ign) {
     ign.classList.toggle('hidden', !titleSearchIgnored.length);
     ign.innerHTML = titleSearchIgnored.length ? `<summary>${titleSearchIgnored.length} ligne${titleSearchIgnored.length > 1 ? 's' : ''} lue${titleSearchIgnored.length > 1 ? 's' : ''} dans les fichiers mais non retenue${titleSearchIgnored.length > 1 ? 's' : ''} (cliquez pour voir)</summary><ul>${titleSearchIgnored.map((x) => `<li>${escapeHtml(x.w.artist || '(sans artiste)')} — <em>${escapeHtml(x.w.title || '(sans titre)')}</em> — ${escapeHtml(x.w.date || '')} — ${escapeHtml(String(x.w.location || x.w.ville || ''))} : ${x.why}</li>`).join('')}</ul>` : '';
   }
-  if (!has) { titleSearchResults = []; box.innerHTML = ''; imgBtn?.classList.add('hidden'); status.textContent = `Tapez un mot entier : toutes les œuvres dont le titre le contient s’affichent, de la plus ancienne à la plus récente (${titleSearchRows.length} œuvres dans la base). Terminez par * pour trouver aussi les mots qui commencent ainsi ou leur pluriel (vierge* → Vierge, Vierges).`; return; }
+  if (!has) { titleSearchResults = []; box.innerHTML = ''; imgBtn?.classList.add('hidden'); $('title-search-slideshow')?.classList.add('hidden'); status.textContent = `Tapez un mot entier : toutes les œuvres dont le titre le contient s’affichent, de la plus ancienne à la plus récente (${titleSearchRows.length} œuvres dans la base). Terminez par * pour trouver aussi les mots qui commencent ainsi ou leur pluriel (vierge* → Vierge, Vierges).`; return; }
   const res = runTitleSearch(raw); titleSearchResults = res;
   const MAX = 400;
   status.textContent = res.length ? `${res.length} œuvre${res.length > 1 ? 's' : ''} dont le titre contient « ${raw.trim()} », par ordre chronologique${/\*/.test(raw) ? '' : ' (mot entier ; ajoutez * pour élargir)'}${res.length > MAX ? ` (les ${MAX} premières sont affichées : précisez votre recherche)` : ''}. Cliquez sur un titre pour voir l’image.` : `Aucune œuvre dont le titre contient « ${raw.trim()} ».`;
-  imgBtn?.classList.toggle('hidden', !res.length);
+  imgBtn?.classList.toggle('hidden', !res.length); $('title-search-slideshow')?.classList.toggle('hidden', !res.length);
   const html = ['<table class="artist-table"><thead><tr><th>Date</th><th>Artiste</th><th>Titre</th><th>Lieu</th></tr></thead><tbody>'];
   res.slice(0, MAX).forEach((w, i) => {
     html.push(`<tr><td>${escapeHtml(w.date || '')}</td><td>${escapeHtml(w.artist || '')}</td><td><button type="button" class="artist-name-link" data-idx="${i}"><em>${escapeHtml(w.title)}</em></button></td><td>${escapeHtml(String(w.location || w.ville || ''))}</td></tr>`);
@@ -10078,7 +10184,7 @@ $('global-search-button')?.addEventListener('click', (event) => { event.stopProp
 $('menu-item-search')?.addEventListener('click', (event) => { event.stopPropagation(); openTitleSearch(); });
 $('title-search-images')?.addEventListener('click', () => {
   if (!titleSearchResults.length) return;
-  otherWorksSource = 'search';
+  otherWorksSource = 'search'; compareSel.clear();
   if (currentPanelName !== 'other-works') panelBeforeArtistList = currentPanelName;
   closeModal('modal-title-search');
   showPanel('other-works');

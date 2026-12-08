@@ -3090,3 +3090,32 @@ body[data-ambiance="gothique"].in-exercise .app-shell { background-color:transpa
 
 /* v351 : pendant le film de bio, la barre « Œuvre 1 / 340 » est masquée (elle revient avec la fiche) : le cadre monte et n'est plus coupé en bas */
 #impregnation-panel.imp-film-open > #imp-progress-row, #impregnation-panel.imp-film-open > .progress-track { display:none; }
+
+/* v364 : recherche par titre : outils (diaporama, comparer), case « à comparer », diaporama plein écran et comparaison côte à côte */
+.other-works-search-tools { display:flex; flex-wrap:wrap; align-items:center; gap:10px; max-width:1080px; margin:10px auto 0; padding:0 4px; }
+.other-works-search-tools .secondary-button { padding:9px 14px; }
+.other-works-search-tools .modal-hint { margin:0; }
+.compare-pick { position:absolute; top:10px; left:10px; width:30px; height:30px; display:flex; align-items:center; justify-content:center; border-radius:50%; background:rgba(255,255,255,.92); border:1.5px solid var(--accent); color:var(--accent); font-size:1rem; line-height:1; cursor:pointer; z-index:2; box-shadow:0 1px 4px rgba(0,0,0,.25); }
+.compare-pick.on { background:var(--accent); color:#fff; }
+.other-works-panel-list .other-work-card-big.compare-chosen { border-color:var(--accent); background:#f7f2ea; }
+body.slideshow-open { overflow:hidden; }
+.slideshow-overlay, .compare-overlay { position:fixed; inset:0; z-index:400; background:#0a0a0a; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:56px 56px 20px; box-sizing:border-box; }
+.slideshow-overlay.hidden, .compare-overlay.hidden { display:none; }
+.slideshow-top { position:absolute; top:0; left:0; right:0; display:flex; align-items:center; gap:10px; padding:10px 14px; color:#fff; font-family:Arial,sans-serif; font-size:1rem; }
+.slideshow-spacer { flex:1; }
+.slideshow-btn { background:rgba(255,255,255,.14); color:#fff; border:1px solid rgba(255,255,255,.4); border-radius:6px; width:42px; height:38px; font-size:1.2rem; cursor:pointer; }
+.slideshow-nav { position:absolute; top:50%; transform:translateY(-50%); background:rgba(255,255,255,.14); color:#fff; border:0; border-radius:50%; width:46px; height:46px; font-size:2rem; line-height:1; cursor:pointer; z-index:2; }
+.slideshow-nav-prev { left:8px; } .slideshow-nav-next { right:8px; }
+.slideshow-fig { margin:0; display:flex; flex-direction:column; align-items:center; justify-content:center; width:100%; height:100%; min-height:0; }
+.slideshow-fig img { max-width:100%; max-height:calc(100% - 96px); object-fit:contain; border-radius:4px; }
+.slideshow-fig figcaption, .compare-col figcaption { color:#fff; font-family:Arial,sans-serif; font-size:1rem; text-align:center; margin-top:14px; line-height:1.4; }
+.compare-row { display:flex; gap:18px; width:100%; height:100%; min-height:0; align-items:stretch; justify-content:center; }
+.compare-col { margin:0; flex:1 1 0; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+.compare-col img { max-width:100%; max-height:calc(100% - 110px); object-fit:contain; border-radius:4px; }
+@media (max-width:760px) {
+  .slideshow-overlay, .compare-overlay { padding:52px 6px 10px; }
+  .slideshow-nav { width:38px; height:38px; font-size:1.6rem; }
+  .compare-row { gap:6px; align-items:center; }
+  .compare-col img { max-height:calc(100% - 150px); }
+  .compare-col figcaption { font-size:.72rem; margin-top:8px; }
+}
