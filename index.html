@@ -107,7 +107,7 @@
              et pour finir le compte et la sortie de la session. Les 4 boutons ajoutés (.desktop-only-topbtn) ne font que déclencher les entrées du menu hamburger, qui gardent toute la logique ;
              sur smartphone et tablette (≤ 1024 px) ils restent cachés et le menu ☰ reprend du service. -->
         <!-- v360 (retour Stéphane : « un moteur de recherche dans la base : on tape un mot, toutes les œuvres dont le titre le contient apparaissent par ordre chronologique ; icône dans le bandeau supérieur ») -->
-        <button type="button" id="global-search-button" class="global-topbar-button" aria-label="Rechercher une œuvre par son titre" title="Rechercher une œuvre par son titre">🔍</button>
+        <button type="button" id="global-search-button" class="global-topbar-button desktop-only-topbtn" aria-label="Rechercher une œuvre par son titre" title="Rechercher une œuvre par son titre">🔍</button>
         <button type="button" id="global-cinema-button" class="global-topbar-button" aria-label="Diaporamas : voir un diaporama" title="Diaporamas : voir un diaporama">🎬</button>
         <button type="button" id="global-exhibition-button" class="global-topbar-button" aria-label="Salle d'exposition" title="Salle d'exposition">🖼️<span id="exhibition-button-label"></span></button>
         <button type="button" id="global-artists-button" class="global-topbar-button desktop-only-topbtn" aria-label="Liste des artistes et des œuvres" title="Liste des artistes et des œuvres">📖</button>
@@ -133,7 +133,7 @@
         <button type="button" class="hamburger-item mobile-only-menu-item" id="menu-item-fullscreen">⛶ Plein écran</button>
         <button type="button" class="hamburger-item mobile-only-menu-item" id="menu-item-cinema">🎬 Diaporamas : voir un diaporama</button>
         <button type="button" class="hamburger-item mobile-only-menu-item" id="menu-item-ambiance">🎨 Changer l'ambiance</button>
-        <button type="button" class="hamburger-item mobile-only-menu-item" id="menu-item-search">🔍 Rechercher une œuvre par son titre</button>
+        <button type="button" class="hamburger-item" id="menu-item-search">🔍 Rechercher une œuvre par son titre</button>
         <button type="button" class="hamburger-item mobile-only-menu-item" id="menu-item-exhibition">🖼️ Salle d'exposition</button>
         <button type="button" class="hamburger-item mobile-only-menu-item" id="menu-item-account">👤 Mon compte</button>
         <!-- v94-v99 : entrée TEMPORAIRE vers le prototype technique de la nouvelle galerie configurable
@@ -2475,6 +2475,6 @@
       </div>
       <div id="report-sheet" class="report-sheet"></div>
     </div>
-    <script defer src="app.js?v=584"></script>
+    <script defer src="app.js?v=588"></script>
   </body>
 </html>
