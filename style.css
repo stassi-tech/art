@@ -3149,3 +3149,15 @@ body.slideshow-open { overflow:hidden; }
 #imp-correction-details .rw.on { opacity:1; }
 .imp-place-card.pc-nophoto { grid-template-columns:1fr; grid-template-rows:1fr; }
 .imp-place-card.pc-nophoto .pc-map { grid-column:1; }
+
+/* v375 : montage des images liées à l'histoire + légendes plus longues sur les photos du lieu */
+.imp-place-card.pc-montage { grid-template-columns:1fr; grid-template-rows:1fr; }
+.imp-place-card .hm-grid { min-width:0; min-height:0; display:grid; gap:10px; }
+.imp-place-card .hm-n1 { grid-template-columns:1fr; }
+.imp-place-card .hm-n2 { grid-template-columns:1fr 1fr; }
+.imp-place-card .hm-n3 { grid-template-columns:1.5fr 1fr; grid-template-rows:1fr 1fr; }
+.imp-place-card .hm-n3 .pc-photo:first-child { grid-row:1 / 3; }
+.imp-place-card .hm-n4 { grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; }
+.imp-place-card .hm-n5, .imp-place-card .hm-n6 { grid-template-columns:repeat(3,1fr); grid-template-rows:1fr 1fr; }
+.imp-place-card .pc-photo figcaption { max-width:calc(100% - 16px); line-height:1.25; font-size:.78rem; }
+@media (max-aspect-ratio: 1/1) { .imp-place-card.pc-montage { grid-template-rows:1fr; } .imp-place-card .hm-n2 { grid-template-columns:1fr; grid-template-rows:1fr 1fr; } .imp-place-card .hm-n3 { grid-template-columns:1fr 1fr; grid-template-rows:1.4fr 1fr; } .imp-place-card .hm-n3 .pc-photo:first-child { grid-row:auto; grid-column:1 / 3; } }
