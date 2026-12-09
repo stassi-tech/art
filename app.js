@@ -8,7 +8,7 @@ const $ = (id) => document.getElementById(id);
 // CHAQUE livraison : mettre à jour CETTE ligne (et elle seule pour le numéro affiché), plus les
 // paramètres ?v= de app.js/style.css dans le <head> de index.html (cache-busting, sujet séparé).
 // v352 : la Disposition (boutons à droite / à gauche) est aussi dans le menu 🎨, sous les ambiances.
-const APP_VERSION = 'v373';
+const APP_VERSION = 'v374';
 // v257 (profilage sur téléphone : chaque case cochée reconstruit la liste des ~500 artistes, triée avec localeCompare(…, 'fr')) :
 // sur mobile, « a.localeCompare(b, 'fr') » recrée en interne un comparateur de langue à CHAQUE comparaison — très lent (des milliers
 // de comparisons par tri). Ce correctif garde un comparateur Intl.Collator par couple (langue, options) et le réutilise : même
@@ -4560,7 +4560,8 @@ function normaliseRows(rows) {
       image: String(row[imageKey] || '').trim(), artist, prenom, patronyme, surnomFr, surnomOrig,
       date: String(row[dateKey] || '').trim(), location, ville, pays: paysKey ? String(row[paysKey] || '').trim() : '', lieuPrecis: lieuPrecisValue, title, cycle, titleOriginal,
       associates, artistDates, materials, nature, natureAll: natureFull, materialsPhrase, hauteur, longueur, profondeur, nationality, niveau,
-      artistImage, artistImageCaption, artistVoice, locationImage: locationImage || placeImg.ext, locationImageInt: locationImageInt || placeImg.int, subLocationImage, cycleImage, cycleImage2, cycleCaption1, cycleCaption2, cycleSay1, cycleSay2, lieuInitial, commanditaire, histoire, histoire1, histoire2, histoireImage, bio, workText, mapCard, birthCity,
+      artistImage, artistImageCaption, artistVoice, locationImage: placeImg.ext || locationImage, locationImageInt: placeImg.int || locationImageInt,   // v374 : le fichier des lieux PASSE EN PREMIER (c'est le lieu ACTUEL qui compte ; les colonnes d'image de l'œuvre, souvent héritées de l'ancien modèle, servent de repli)
+      subLocationImage, cycleImage, cycleImage2, cycleCaption1, cycleCaption2, cycleSay1, cycleSay2, lieuInitial, commanditaire, histoire, histoire1, histoire2, histoireImage, bio, workText, mapCard, birthCity,
       row: rowIndex + 2,
       ...(masterRow && masterRow._light ? { _mr: masterRow } : {})   // v261 : fichier maître léger : les textes arrivent plus tard (voir ensureWorkTexts)
     };
@@ -10264,7 +10265,7 @@ async function ensureWorkTexts(rows) {
 }
 // v373 (retour Stéphane : « chaque fiche d'œuvre conservée dans une ville italienne doit avoir ses images de lieu ») : fichier quizzes/lieux-de-conservation.xlsx,
 // UNE ligne par lieu (colonnes Ville, Lieu précis de conservation, Image du lieu – extérieur, Image du lieu – intérieur, Statut). Les images sont appliquées
-// automatiquement à toutes les œuvres de ce lieu ; si l'œuvre a ses propres images dans son fichier, ce sont celles-là qui passent d'abord.
+// automatiquement à toutes les œuvres de ce lieu ; v374 : le fichier des lieux l'emporte ; les images de la ligne d'œuvre servent seulement quand le lieu n'a pas d'image dans ce fichier.
 let PLACE_IMAGES = null; let placeImagesPromise = null;
 function loadPlaceImagesIfNeeded() {
   if (placeImagesPromise) return placeImagesPromise;
