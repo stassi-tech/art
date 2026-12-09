@@ -67,7 +67,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png" />
     <meta name="theme-color" content="#1f3a5f" />
     <link rel="manifest" href="manifest.json" />
-    <link rel="stylesheet" href="style.css?v=334" />
+    <link rel="stylesheet" href="style.css?v=335" />
     <!-- Drapeaux rendus en vraies images (librairie flag-icons) plutôt qu'en emoji Unicode : sur
          certains systèmes (Windows notamment), l'emoji drapeau ne s'affiche pas comme une image et
          retombe sur les 2 lettres du code pays écrites telles quelles — bug réel repéré (« les
@@ -925,6 +925,8 @@
                      Ensemble), sans aucune action du joueur ; ce petit badge indique juste ce qui est
                      affiché à chaque changement. Voir imp-flow-label dans app.js (impShowCurrent). -->
                 <span id="imp-flow-label" class="imp-flow-label hidden"></span>
+                <!-- v370 : présentation du lieu de conservation actuel (carte du pays à gauche, photos extérieur / intérieur à droite) — voir impShowPlaceCard dans app.js -->
+                <div id="imp-place-card" class="imp-place-card hidden"></div>
                 <!-- v79 (retour Stéphane : « quand le joueur clique sur le nom de l'artiste, l'écran
                      se divise en deux, la photo de l'artiste à gauche, la bio à droite — il faut que
                      ce soit vraiment DANS l'écran, qu'on ait l'impression que ça fait partie du même
@@ -2475,6 +2477,6 @@
       </div>
       <div id="report-sheet" class="report-sheet"></div>
     </div>
-    <script defer src="app.js?v=589"></script>
+    <script defer src="app.js?v=590"></script>
   </body>
 </html>

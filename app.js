@@ -8,7 +8,7 @@ const $ = (id) => document.getElementById(id);
 // CHAQUE livraison : mettre à jour CETTE ligne (et elle seule pour le numéro affiché), plus les
 // paramètres ?v= de app.js/style.css dans le <head> de index.html (cache-busting, sujet séparé).
 // v352 : la Disposition (boutons à droite / à gauche) est aussi dans le menu 🎨, sous les ambiances.
-const APP_VERSION = 'v369';
+const APP_VERSION = 'v370';
 // v257 (profilage sur téléphone : chaque case cochée reconstruit la liste des ~500 artistes, triée avec localeCompare(…, 'fr')) :
 // sur mobile, « a.localeCompare(b, 'fr') » recrée en interne un comparateur de langue à CHAQUE comparaison — très lent (des milliers
 // de comparisons par tri). Ce correctif garde un comparateur Intl.Collator par couple (langue, options) et le réutilise : même
@@ -4243,6 +4243,11 @@ function deriveWorkText(masterRow, title, location, ville) {
   }
   return '';
 }
+// v370 (retour Stéphane : « une petite présentation des lieux de conservation actuels : photomontage intérieur + extérieur, et une carte du pays avec les villes principales, la ville du lieu d'une autre couleur ; la carte sur la moitié de l'écran, les 2 images sur l'autre ») :
+// cartes dessinées (Natural Earth, domaine public) et coordonnées [latitude, longitude] des villes. Pour l'instant : Italie seulement (clé « italienne », comme dans CITY_TO_COUNTRY).
+const COUNTRY_MAPS = { italienne: { W: 520, H: 640, k: 2193.398, tx: -226.182, ty: 2075.976, land: "M42.6,92.2L72,92.5L94.3,63.5L97.6,74.6L116.6,97.5L127.9,72.4L128.4,61.9L138.6,71.2L154.3,68.1L164.2,53.7L173.1,57.7L174,40.1L195.9,43.9L200,36.1L239.7,27.9L248.1,49.2L298.3,59.3L286,73.7L295.7,78.4L293.3,97.3L299.1,110.8L295.5,100.8L279.4,100.7L272.6,108.1L243.7,118.5L241.8,129.7L253.2,144.5L242.7,157.8L248.4,184.5L259.7,196.7L291,217L298,228.7L310.1,265.5L316.7,274.9L342.9,298.5L354.5,304.6L385,304.3L392.1,313.6L383,320.6L386.8,330.1L428.5,349.1L461.2,369.8L475.5,384L481.4,397.4L476.1,411.5L465.9,405.7L457.7,388.6L442.8,386.9L431.5,377.4L421.9,379.6L406.6,409.6L409.2,420.6L428.9,433.4L431.3,452.3L415.3,457.7L407.7,466.2L407.2,481.2L397.1,489L388.5,504L375.7,504.1L372.7,492.6L379.6,486.4L385.2,466.4L393.9,464.1L387.2,434.7L374.6,403.1L346.1,390.6L339.1,369.1L322.8,372.6L327.4,366L313.7,361L299.5,340.3L274.9,339.8L257.3,328.3L219.3,286.3L206.2,279.3L183.8,252.6L168.9,222.2L166.1,204.3L158.4,195.4L129.5,179.4L109.3,173.9L101.2,177.9L83.1,200.7L60.7,208.8L67.7,192L37.9,178.5L35.7,169.2L42.9,158.1L27.6,136.4L44.8,129.8L47.7,121L34.4,104.1ZM250,306.3L250,306.3L250,306.3ZM251.8,201.7L251.8,201.7L251.8,201.7ZM171.8,256.7L171.8,256.7L171.8,256.7ZM307.4,367.1L307.4,367.1L307.4,367.1ZM235.2,561L235.2,561L235.2,561ZM370.1,490.4L357,511.6L351.9,527.4L359.3,548.7L352.3,564.3L329,559L315.2,544.4L306.1,544.6L268.5,521.9L260,521.9L249.9,509.9L261.3,492.3L267.8,499.5L277.6,491.9L297.6,501.1L329.2,498.9L342.1,492.8ZM142.5,358.3L148.7,374.7L142,434.7L137,445.4L120.5,440.4L113.9,456.5L104.9,455.8L96.1,442L95.4,428.5L101.1,410.7L95.7,406.8L98.2,387.9L87.3,369.9L88.7,356.7L102,359.8L127.1,339.2L142.1,352ZM98.4,448.9L98.4,448.9L98.4,448.9ZM91,350.2L91,350.2L91,350.2Z", neighbors: "M86.2,660L89.5,656.4L95.1,634.5L89.5,603.2L93.5,579.6L88.1,573.5L102.2,552.4L123.8,540.1L144.8,533L164.2,539.5L172.5,562.3L197,545.9L199.7,555.5L187.2,573.6L176.7,581.7L179.2,602.4L195.1,614.3L199.5,632.8L180.7,660L86.2,660ZM205.5,655.5L205.5,655.5L205.5,655.5ZM138.4,3L138.6,17.3L140.6,29.4L163.5,40.3L174,40.1L173.1,57.7L164.2,53.7L154.3,68.1L138.6,71.2L128.4,61.9L127.9,72.4L116.6,97.5L97.6,74.6L94.3,63.5L72,92.5L42.6,92.2L33.1,79.1L32.6,65.1L19.9,64.4L6.8,80L5.8,64.5L41.8,14.4L43.9,5L57.9,6.8L65.4,-0.9L96,-0.7L103.7,-10.8L125.3,-5.4ZM406.1,60.5L372.4,77.1L372,97.3L358.6,102.9L361,117.4L342.2,117.4L330.3,107.6L323.9,116.6L305.2,119.5L293.6,114.7L299.1,110.8L293.3,97.3L295.7,78.4L286,73.7L298.3,59.3L329,65L348,53.4L384.7,50.5L389.9,40.2L397.2,40.5ZM540,248L522.2,238.1L508.6,221.2L519.9,212.2L510.5,198.3L523.5,194.2L506.9,180.4L506.9,168.3L514.5,149.2L501.4,149.8L506.4,132.2L513.8,128.2L501.4,121.1L497.6,91.9L521.5,79.6L540,81.3L540,248ZM540,273.5L531.3,276.6L526.2,268.6L511.9,292.2L514.2,307.9L497.1,288.3L482.7,278.7L479.6,272.1L479.9,250.9L486.8,247.8L498.9,223.1L508.6,221.2L508.6,221.2L522.2,238.1L540,248L540,273.5ZM331.5,604L331.5,604L331.5,604ZM321.7,595.7L321.7,595.7L321.7,595.7ZM540,81.3L521.5,79.6L497.6,91.9L479.6,101L455.5,99.6L440.2,90.9L415,65.1L406.1,60.5L397.2,40.5L389.9,40.2L403.7,32.2L403.3,10.1L410.2,7.3L407.4,-9.7L427.1,-7.5L429.5,-20L438.1,-20L438.1,-20L453.7,-11L490.7,-12L492.3,-20L540,-20ZM540,428.7L526,416.3L533.3,411.6L540,425.7L540,428.7ZM540,418L539.5,417.1L540,416.9L540,418ZM268.6,-20L273.6,-4.5L272.1,5.6L259.4,-5.3L241.2,-8L240.3,-2.4L222.3,-0.4L194.2,10.1L190.1,3.2L173.1,2L168.6,14.9L147.1,0L138.4,3L138.4,3L125.3,-5.4L103.7,-10.8L96,-0.7L65.4,-0.9L64.5,-20L268.6,-20ZM136.8,259.4L139.7,292.8L125.5,332.7L111,322.3L114,316.5L103.8,304.7L101.8,282.7L107.4,272.7L129.3,265.2L132.2,248.3ZM64.5,-20L65.4,-0.9L65.4,-0.9L57.9,6.8L43.9,5L41.8,14.4L5.8,64.5L6.8,80L19.9,64.4L32.6,65.1L33.1,79.1L42.6,92.2L34.4,104.1L47.7,121L44.8,129.8L27.6,136.4L42.9,158.1L35.7,169.2L37.9,178.5L67.7,192L60.7,208.8L58.6,209.7L56.3,210.7L30.9,229.6L22.4,240.3L7.9,245.4L-19.2,237.2L-20,236.6L-20,-20ZM293.6,114.7L305.2,119.5L323.9,116.6L330.3,107.6L342.2,117.4L361,117.4L358.6,102.9L372,97.3L372.4,77.1L406.1,60.5L415,65.1L440.2,90.9L455.5,99.6L479.6,101L497.6,91.9L501.4,121.1L513.8,128.2L506.4,132.2L501.4,149.8L488.3,138.6L462.7,135.1L455.7,138.6L429.5,133.5L421.5,127.7L406.6,131L397.5,142.3L387.4,132.5L378.2,133.1L376.3,155.5L391.3,171.1L394.5,185L413.6,208.2L435.1,225.8L448.5,247L447,252.4L420.9,228.6L401.4,220.7L385.8,221.9L384.1,214.7L367.2,201.3L352.7,182.8L366.1,181.9L344,158.6L342.5,138.4L321.7,124.4L308.5,151.6L295.5,136.9ZM411.3,249.4L411.3,249.4L411.3,249.4ZM432.1,242.6L412.4,242.8L400.7,238ZM416.4,235L416.4,235L416.4,235ZM356.9,193.1L356.9,193.1L356.9,193.1ZM340.7,144L326.5,137.4L331.6,130.6ZM341.6,155.8L341.6,155.8L341.6,155.8ZM355.2,178.5L355.2,178.5L355.2,178.5ZM355.3,200.6L355.3,200.6L355.3,200.6ZM362.2,197.9L362.2,197.9L362.2,197.9ZM328.5,161.2L321.3,146L323.5,133.7ZM447.9,261.3L447.9,261.3L447.9,261.3ZM479.6,272.1L482.7,278.7L450.2,254.6ZM508.6,221.2L498.9,223.1L486.8,247.8L479.9,250.9L479.6,272.1L450.2,254.6L447,252.4L448.5,247L435.1,225.8L413.6,208.2L394.5,185L391.3,171.1L376.3,155.5L378.2,133.1L387.4,132.5L397.5,142.3L406.6,131L421.5,127.7L429.5,133.5L455.7,138.6L462.7,135.1L488.3,138.6L501.4,149.8L514.5,149.2L506.9,168.3L506.9,180.4L523.5,194.2L510.5,198.3L519.9,212.2ZM429.5,-20L427.1,-7.5L407.4,-9.7L410.2,7.3L403.3,10.1L403.7,32.2L389.9,40.2L384.7,50.5L348,53.4L329,65L298.3,59.3L248.1,49.2L239.7,27.9L200,36.1L195.9,43.9L174,40.1L163.5,40.3L140.6,29.4L138.6,17.3L138.6,17.3L138.4,3L147.1,0L168.6,14.9L173.1,2L190.1,3.2L194.2,10.1L222.3,-0.4L240.3,-2.4L241.2,-8L259.4,-5.3L272.1,5.6L273.6,-4.5L268.6,-20L429.5,-20ZM540,416.9L539.5,417.1L533.8,400.4L519.8,392.1L514.1,369.3L518.8,355.6L518.1,330.6L523.3,312.1L514.2,307.9L514.2,307.9L511.9,292.2L526.2,268.6L531.3,276.6L540,273.5L540,416.9Z", mains: ['Rome', 'Florence', 'Venise', 'Milan', 'Gênes', 'Palerme', 'Naples', 'Turin'] } };
+const PLACE_COORDS = {"Rome": [41.9028, 12.4964], "Florence": [43.7696, 11.2558], "Venise": [45.4408, 12.3155], "Milan": [45.4642, 9.19], "Naples": [40.8518, 14.2681], "Vérone": [45.4384, 10.9916], "Parme": [44.8015, 10.3279], "Ascoli Piceno": [42.8535, 13.5749], "Pérouse": [43.1107, 12.3908], "Lorette": [43.4383, 13.6081], "Cefalù": [38.0388, 14.0227], "Syracuse": [37.0755, 15.2866], "Plaisance": [45.0526, 9.693], "Palerme": [38.1157, 13.3615], "Bologne": [44.4949, 11.3426], "Ferrare": [44.8381, 11.6198], "Pistoia": [43.9336, 10.9175], "Rimini": [44.0678, 12.5695], "Urbino": [43.7262, 12.6365], "Sansepolcro": [43.5707, 12.1411], "Arezzo": [43.4631, 11.8781], "San Severino Marche": [43.2293, 13.1773], "Pise": [43.7228, 10.4017], "Gênes": [44.4056, 8.9463], "Bergame": [45.6983, 9.6773], "Montefalco": [42.8917, 12.6508], "San Gimignano": [43.4677, 11.0432], "Prato": [43.8777, 11.1023], "Mantoue": [45.1564, 10.7914], "Fano": [43.8396, 13.0192], "Volterra": [43.4018, 10.8604], "Sienne": [43.3188, 11.3308], "Castelfranco Veneto": [45.6717, 11.9261], "Asciano": [43.2327, 11.5614], "Lucca": [43.8429, 10.5027], "Lucques": [43.8429, 10.5027], "Città di Castello": [43.4567, 12.2403], "Asolo": [45.8008, 11.9167], "Trescore Balneario": [45.7007, 9.8], "Cingoli": [43.3775, 13.2181], "Saronno": [45.6258, 9.0319], "Colorno": [44.9259, 10.3721], "Poggio a Caiano": [43.8133, 11.0623], "Carmignano": [43.7993, 11.0], "Cortone": [43.2757, 11.9864], "Orvieto": [42.7185, 12.1107], "Maser": [45.8083, 11.9469], "Messine": [38.1938, 15.554], "Trévise": [45.6669, 12.243], "Trevise": [45.6669, 12.243], "Tremezzo": [45.9877, 9.2327], "Faenza": [44.2857, 11.8833], "Modène": [44.6471, 10.9252], "La Verna": [43.7028, 11.9331], "Impruneta": [43.6844, 11.2492], "Padoue": [45.4064, 11.8768], "Ravenne": [44.4184, 12.2035], "Vaglia": [43.9, 11.3], "Turin": [45.0703, 7.6869], "Livourne": [43.5485, 10.3106], "Carrare": [44.0794, 10.0975], "Alcamo": [37.9783, 12.9647], "Rovereto": [45.89, 11.04], "Verbania": [45.9214, 8.5513]};
+const PLACE_COORDS_NORM = Object.fromEntries(Object.entries(PLACE_COORDS).map(([k, v]) => [keyName(k), v]));
 function normaliseRows(rows) {
   return rows.map((row, rowIndex) => {
     // "image de l oeuvre" : nom de colonne du nouveau modèle ŒUVRES (restructuration V11, fichier
@@ -4273,7 +4278,8 @@ function normaliseRows(rows) {
     // PREMIÈRE colonne reconnue parmi toutes ces variantes — « Image du lieu » (col. G) l'emportait donc toujours,
     // et « Image du sous lieu » (col. I) n'était jamais lue quand les deux existent (sauf si G était absente de
     // la feuille). Deux colonnes, deux champs : locationImage (le lieu) et subLocationImage (le sous-lieu).
-    const locationImageKey = findColumn(row, ['images du lieu', 'image du lieu', 'image 1 du lieu', 'images 1 du lieu', 'photo lieu', 'photo musee', 'photo musée', 'image du lieu actuel de conservation', 'image du lieu actel de conservation', 'image du lieu actuel', 'image du lieu de conservation']);   // v369 : nouveau modèle de fichier (colonne placée AVANT le lieu actuel ; l'intitulé « actel » est une faute de frappe de l'Excel, acceptée aussi)
+    const locationImageKey = findColumn(row, ['images du lieu', 'image du lieu', 'image 1 du lieu', 'images 1 du lieu', 'photo lieu', 'photo musee', 'photo musée', 'image du lieu actuel de conservation', 'image du lieu actel de conservation', 'image du lieu actuel', 'image du lieu de conservation', 'image du lieu exterieur', 'image du lieu actuel exterieur']);   // v370 : « Image du lieu – extérieur »   // v369 : nouveau modèle de fichier (colonne placée AVANT le lieu actuel ; l'intitulé « actel » est une faute de frappe de l'Excel, acceptée aussi)
+    const locationImageIntKey = findColumn(row, ['image du lieu interieur', 'image du lieu actuel interieur', 'image 2 du lieu', 'images 2 du lieu']);   // v370 : « Image du lieu – intérieur »
     const subLocationImageKey = findColumn(row, ['image du sous lieu', 'images du sous lieu', 'image 1 du sous lieu', 'images 1 du sous lieu', 'photo sous lieu', 'photo du sous lieu', 'image du sous lieu de conservation']);;
     const cycleImageKey = findColumn(row, ['images du cycle', 'image 1 du cycle', 'image du cycle', 'photo cycle', 'image 1 de l ensemble', 'images 1 de l ensemble', 'image de l ensemble', 'images de l ensemble']);   // v369 : « Image 1 de l'ensemble » (nouveau modèle)
     // v80 (retour Stéphane, docx 29 sept, IMPREGNATION item 4 : « l'image de la colonne M apparaît
@@ -4304,6 +4310,7 @@ function normaliseRows(rows) {
     const histoireImage = histoireImageKey ? String(row[histoireImageKey] || '').trim() : '';
     let artistImage = artistImageKey ? String(row[artistImageKey] || '').trim() : '';
     const locationImage = locationImageKey ? String(row[locationImageKey] || '').trim() : '';
+    const locationImageInt = locationImageIntKey ? String(row[locationImageIntKey] || '').trim() : '';
     const subLocationImage = subLocationImageKey ? String(row[subLocationImageKey] || '').trim() : '';
     const cycleImage = cycleImageKey ? String(row[cycleImageKey] || '').trim() : '';
     const cycleImage2 = cycleImage2Key ? String(row[cycleImage2Key] || '').trim() : '';
@@ -4550,7 +4557,7 @@ function normaliseRows(rows) {
       image: String(row[imageKey] || '').trim(), artist, prenom, patronyme, surnomFr, surnomOrig,
       date: String(row[dateKey] || '').trim(), location, ville, pays: paysKey ? String(row[paysKey] || '').trim() : '', lieuPrecis: lieuPrecisValue, title, cycle, titleOriginal,
       associates, artistDates, materials, nature, natureAll: natureFull, materialsPhrase, hauteur, longueur, profondeur, nationality, niveau,
-      artistImage, artistImageCaption, artistVoice, locationImage, subLocationImage, cycleImage, cycleImage2, cycleCaption1, cycleCaption2, cycleSay1, cycleSay2, lieuInitial, commanditaire, histoire, histoire1, histoire2, histoireImage, bio, workText, mapCard, birthCity,
+      artistImage, artistImageCaption, artistVoice, locationImage, locationImageInt, subLocationImage, cycleImage, cycleImage2, cycleCaption1, cycleCaption2, cycleSay1, cycleSay2, lieuInitial, commanditaire, histoire, histoire1, histoire2, histoireImage, bio, workText, mapCard, birthCity,
       row: rowIndex + 2,
       ...(masterRow && masterRow._light ? { _mr: masterRow } : {})   // v261 : fichier maître léger : les textes arrivent plus tard (voir ensureWorkTexts)
     };
@@ -9259,6 +9266,7 @@ function showBottomGallery(work) {
   const items = [];
   if (work.artistImage) items.push({ url: work.artistImage, label: work.artist, caption: work.artist });
   if (work.locationImage) items.push({ url: work.locationImage, label: work.ville || 'Lieu', caption: work.location });
+  if (work.locationImageInt) items.push({ url: work.locationImageInt, label: 'Intérieur', caption: work.location });   // v370
   if (work.subLocationImage) items.push({ url: work.subLocationImage, label: 'Sous-lieu', caption: work.location });
   // Nouvelle vignette : une photo supplémentaire du même cycle/ensemble (colonne « Images du
   // cycle » du fichier maître — ex. une autre fresque de la même chapelle, un autre folio du même
@@ -15183,6 +15191,7 @@ function impShowCurrent() {
   // puis la photo du lieu (rubrique Lieu) si le fichier Excel en fournit une, puis celle de
   // l'ensemble/cycle (rubrique Ensemble) si le fichier en fournit une — chacune avec un petit badge
   // (imp-flow-label) indiquant ce qui est affiché. On repart systématiquement sans badge affiché.
+  impHidePlaceCard();   // v370
   $('imp-flow-label')?.classList.remove('imp-flow-visible');
   $('imp-flow-label')?.classList.add('hidden');
   $('imp-stage-img-next')?.classList.remove('imp-flow-next-visible');
@@ -15314,17 +15323,21 @@ function impShowCurrent() {
   const hasHistSeg = histSegIdx.length > 0;
   const latePlan = [];
   let cycleEarlyDone = false;
-  [[work.subLocationImage, ['date', 'materiaux', 'dimensions', 'location', 'histoire', 'histoire2']], [hasHistSeg ? '' : work.locationImage, ['location', 'dimensions']], [work.histoireImage, ['histoire2']]].forEach(([url, keys]) => {
+  // v370 : présentation du lieu (carte + photos extérieur / intérieur) quand la carte du pays existe, que la ville est localisée et qu'au moins une photo est fournie
+  const placeOn = !!(placeMapSvg(work) && (work.locationImage || work.locationImageInt));
+  const placeUrl = work.locationImage || work.locationImageInt;
+  const showPlan = (pl) => { if (pl.place) impShowPlaceCard(work); else impShowFlowImage(pl.url, ''); };
+  [[work.subLocationImage, ['date', 'materiaux', 'dimensions', 'location', 'histoire', 'histoire2']], [hasHistSeg ? '' : placeUrl, ['location', 'dimensions'], placeOn], [work.histoireImage, ['histoire2']]].forEach(([url, keys, place]) => {
     if (!url) return;
     for (const key of keys) {
       const seg = speechSegments.findIndex((sg) => sg.some((f) => f.key === key));
-      if (seg >= 0) { stageImgPlan.push({ url, seg, key }); break; }
+      if (seg >= 0) { stageImgPlan.push({ url, seg, key, place: !!place }); break; }
     }
   });
   if (hasHistSeg) {
     const lastHist = histSegIdx[histSegIdx.length - 1];
     if (work.histoireImage && !stageImgPlan.some((p) => p.url === work.histoireImage)) latePlan.push({ url: work.histoireImage, seg: lastHist });
-    if (work.locationImage) latePlan.push({ url: work.locationImage, seg: lastHist });
+    if (placeUrl) latePlan.push({ url: placeUrl, seg: lastHist, place: placeOn });
   }
   // v369 : image d'ensemble SANS texte d'ensemble (vue large du site, fichier de Stéphane) : elle se montre avant la rubrique suivante (commanditaire, lieu d'origine, histoire ou lieu), comme dans l'ordre des colonnes
   if (work.cycleImage && !work.cycle) {
@@ -15333,6 +15346,7 @@ function impShowCurrent() {
       if (seg > 0) { stageImgPlan.push({ url: work.cycleImage, seg, key, ens: true }); break; }
     }
   }
+  if (placeOn && work.locationImageInt) { try { new Image().src = imageSourceSized(work.locationImageInt, 900); } catch (e) { /* ignoré */ } }
   latePlan.forEach((pl) => { try { const im = new Image(); im.src = imageSourceSized(pl.url, 900); } catch (e) { /* ignoré */ } });
   stageImgPlan.forEach((pl) => { try { const im = new Image(); im.src = imageSourceSized(pl.url, 900); } catch (e) { /* ignoré */ } });   // v221 : images de lieu préchargées, pour qu'elles soient prêtes à l'heure
   // v76 (retour Stéphane 29/09 : « le commentaire arrive après l'image, ça devrait être l'inverse —
@@ -15406,14 +15420,14 @@ function impShowCurrent() {
     const myRunStage = impRunId;
     const planHere = stageImgPlan.filter((pl) => pl.seg === i);
     const startImgs = planHere.filter((pl) => !pl.early && segment.findIndex((f) => f.key === pl.key) <= 0);
-    startImgs.forEach((pl, k) => impTimers.push(setTimeout(() => impShowFlowImage(pl.url, ''), flowDelayMs + k * 5000)));
+    startImgs.forEach((pl, k) => impTimers.push(setTimeout(() => showPlan(pl), flowDelayMs + k * 5000)));
     var midStageOpts = null;
     planHere.filter((pl) => !pl.early && !startImgs.includes(pl)).forEach((pl) => {
       const idx = segment.findIndex((f) => f.key === pl.key);
       const off = (linkedSeg && linkedSeg.offsets && linkedSeg.offsets[pl.key] !== undefined) ? linkedSeg.offsets[pl.key] : segment.slice(0, idx).reduce((n, f) => n + String(f.spoken || f.value || '').length + 3, 0);
       const frac = off / Math.max(1, text.length);
       let fired = false; let sawBoundary = false;
-      const fire = () => { if (fired || myRunStage !== impRunId) return; fired = true; impTimers.push(setTimeout(() => impShowFlowImage(pl.url, ''), 700)); };
+      const fire = () => { if (fired || myRunStage !== impRunId) return; fired = true; impTimers.push(setTimeout(() => showPlan(pl), 700)); };
       const prev = midStageOpts && midStageOpts.onBoundary;
       midStageOpts = { onBoundary: (ci, len) => { if (prev) prev(ci, len); sawBoundary = true; if (ci / Math.max(1, len) >= frac) fire(); } };
       // sans événements de position (certaines voix) : estimation à ~10 caractères par seconde
@@ -15438,9 +15452,9 @@ function impShowCurrent() {
     const segStartedAt = Date.now();
     const cycleHoldMs = (flowImages.length > 1 && !ensembleChain) ? flowDelayMs + (flowImages.length - 1) * 5000 + 4000 + (cycleEarlyDone ? -3500 : 0) : 0;
     const afterSegment = () => {
-      if (earlyPlan.length && myRunStage === impRunId) earlyPlan.forEach((pl, k) => { pl.early = true; if (k === 0) impShowFlowImage(pl.url, ''); else impTimers.push(setTimeout(() => { if (myRunStage === impRunId) impShowFlowImage(pl.url, ''); }, k * 3500)); });   // v369 : 2 images avant le même segment (vue d'ensemble puis lieu) : espacées de 3,5 s
+      if (earlyPlan.length && myRunStage === impRunId) earlyPlan.forEach((pl, k) => { pl.early = true; if (k === 0) showPlan(pl); else impTimers.push(setTimeout(() => { if (myRunStage === impRunId) showPlan(pl); }, k * 3500)); });   // v369 : 2 images avant le même segment (vue d'ensemble puis lieu) : espacées de 3,5 s
       if (cycleEarly && myRunStage === impRunId) { cycleEarlyDone = true; impShowFlowImage(work.cycleImage, work.cycleCaption1 || flowFieldLabelCycle); }
-      if (lateHere.length && myRunStage === impRunId) lateHere.forEach((pl, k) => impTimers.push(setTimeout(() => { if (myRunStage === impRunId) impShowFlowImage(pl.url, ''); }, k * 5000)));
+      if (lateHere.length && myRunStage === impRunId) lateHere.forEach((pl, k) => impTimers.push(setTimeout(() => { if (myRunStage === impRunId) showPlan(pl); }, k * 5000)));
       const holdMs = Math.max(0, cycleHoldMs - (Date.now() - segStartedAt));
       const lateMs = lateHere.length ? 2500 + (lateHere.length - 1) * 5000 : 0;
       impTimers.push(setTimeout(() => impSpeakSegment(i + 1), Math.max(holdMs, lateMs, (earlyPlan.length || cycleEarly) ? Math.max(gapMs, 2500 + Math.max(0, earlyPlan.length - 1) * 3500) : gapMs)));
@@ -15520,6 +15534,36 @@ function impShowCurrent() {
 // blanche/vide le temps du téléchargement, un « à-coup » que le fondu devait justement éviter).
 // v298 : enchaîne, pour un ensemble (triptyque ouvert puis fermé...), « image à l'écran + sa voix » : l'image 1 est déjà là (montrée pendant l'introduction),
 // la voix lit son commentaire ; puis l'image 2 apparaît en fondu et sa voix démarre ~1,5 s après ; etc. Puis done() (suite normale d'Imprégnation).
+// v370 : carte du pays (SVG) avec les villes principales en gris et la ville du lieu de conservation d'une autre couleur ; '' si le pays n'a pas de carte ou si la ville n'est pas localisée
+function placeMapSvg(work) {
+  try {
+    const cm = COUNTRY_MAPS[workCountryKey(work)]; if (!cm) return '';
+    const here = PLACE_COORDS_NORM[keyName(work.ville)]; if (!here) return '';
+    const pr = (c) => ({ x: cm.tx + cm.k * (c[1] * Math.PI / 180), y: cm.ty - cm.k * Math.log(Math.tan(Math.PI / 4 + (c[0] * Math.PI / 180) / 2)) });
+    const hp = pr(here); const hereKey = keyName(work.ville);
+    const lab = (x, y, t, cls, left) => `<text class="${cls}" x="${(x + (left ? -11 : 11)).toFixed(1)}" y="${(y + 5).toFixed(1)}" text-anchor="${left ? 'end' : 'start'}">${escapeHtml(t)}</text>`;
+    let dots = '';
+    cm.mains.forEach((n) => {
+      if (keyName(n) === hereKey) return;
+      const p = pr(PLACE_COORDS_NORM[keyName(n)]); if (Math.hypot(p.x - hp.x, p.y - hp.y) < 14) return;
+      dots += `<circle class="pm-main" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="5.5"/>`;
+      if (Math.hypot(p.x - hp.x, p.y - hp.y) > 46) dots += lab(p.x, p.y, n, 'pm-main-label', p.x > cm.W - 130);
+    });
+    const hl = hp.x > cm.W - 150;
+    dots += `<circle class="pm-here-ring" cx="${hp.x.toFixed(1)}" cy="${hp.y.toFixed(1)}" r="17"/><circle class="pm-here" cx="${hp.x.toFixed(1)}" cy="${hp.y.toFixed(1)}" r="9"/>` + lab(hp.x, hp.y - 2, String(work.ville).replace(/\s*[,(].*$/, ''), 'pm-here-label', hl);
+    return `<svg class="place-map" viewBox="0 0 ${cm.W} ${cm.H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Carte : ${escapeHtml(work.ville)}"><rect x="-30" y="-30" width="${cm.W + 60}" height="${cm.H + 60}" class="pm-sea"/><path class="pm-neigh" d="${cm.neighbors}"/><path class="pm-land" d="${cm.land}"/>${dots}</svg>`;
+  } catch (e) { return ''; }
+}
+function impHidePlaceCard() { const c = $('imp-place-card'); if (c) { c.classList.remove('visible'); c.classList.add('hidden'); c.innerHTML = ''; } }
+// v370 : présentation du lieu de conservation actuel : carte à gauche, photos (extérieur puis intérieur) à droite, par-dessus l'image de la case
+function impShowPlaceCard(work) {
+  const card = $('imp-place-card'); if (!card) return;
+  const imgs = [[work.locationImage, 'Extérieur'], [work.locationImageInt, 'Intérieur']].filter((x) => x[0]);
+  card.innerHTML = `<div class="pc-map">${placeMapSvg(work)}</div><div class="pc-photos">${imgs.map(([u, l]) => `<figure class="pc-photo"><img src="${escapeHtml(imageSourceSized(u, 900))}" alt="${l}" /><figcaption>${l}</figcaption></figure>`).join('')}</div>`;
+  card.classList.remove('hidden'); void card.offsetWidth; card.classList.add('visible');
+  const my = impRunId;
+  card.querySelectorAll('.pc-photo').forEach((f, k) => impTimers.push(setTimeout(() => { if (my === impRunId) f.classList.add('pc-in'); }, 1200 + k * 2200)));
+}
 // v369 : découpe un paragraphe en phrases (puis en morceaux de ~170 caractères au plus) pour l'écrire au rythme de la voix
 function impHistoryChunks(text) {
   const t = String(text || '').replace(/\s+/g, ' ').trim(); if (!t) return [];
@@ -15554,6 +15598,7 @@ function impEnsembleChain(items, runId, done) {
   next();
 }
 function impShowFlowImage(url, label) {
+  impHidePlaceCard();   // v370 : une autre image prend la place de la présentation du lieu
   const img = $('imp-stage-img');
   const nextImg = $('imp-stage-img-next');
   const labelEl = $('imp-flow-label');

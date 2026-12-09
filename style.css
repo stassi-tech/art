@@ -3122,3 +3122,24 @@ body.slideshow-open { overflow:hidden; }
 
 /* v369 : 2e partie du paragraphe « Histoire de l'œuvre » (pas de libellé répété) */
 #imp-correction-details .correction-label:empty { display:none; }
+
+/* v370 : présentation du lieu de conservation actuel, dans la figure d'Imprégnation (même principe que .imp-bio-split) : carte du pays sur une moitié, photos extérieur / intérieur sur l'autre */
+.imp-place-card { position:absolute; inset:0; z-index:5; display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:10px; background:#1b1c1e; border-radius:6px; opacity:0; transition:opacity 1.6s ease; }
+.imp-place-card.hidden { display:none; }
+.imp-place-card.visible { opacity:1; }
+.imp-place-card .pc-map { min-width:0; min-height:0; display:flex; align-items:center; justify-content:center; }
+.imp-place-card .place-map { width:100%; height:100%; max-height:100%; border-radius:6px; background:#cfe3ee; }
+.imp-place-card .pc-photos { min-width:0; min-height:0; display:flex; flex-direction:column; gap:10px; }
+.imp-place-card .pc-photo { position:relative; flex:1 1 0; min-height:0; margin:0; border-radius:6px; overflow:hidden; background:#000; opacity:0; transition:opacity 1.6s ease; }
+.imp-place-card .pc-photo.pc-in { opacity:1; }
+#imp-place-card .pc-photo img { position:absolute; inset:0; width:100%; height:100%; max-width:none; max-height:none; object-fit:cover; }
+.imp-place-card .pc-photo figcaption { position:absolute; left:8px; bottom:8px; padding:2px 9px; border-radius:10px; background:rgba(0,0,0,.55); color:#fff; font:600 .72rem Arial,sans-serif; letter-spacing:.03em; }
+.place-map .pm-sea { fill:#cfe3ee; }
+.place-map .pm-neigh { fill:#e6e1d4; stroke:#b9b09a; stroke-width:.8; }
+.place-map .pm-land { fill:#f4efe2; stroke:#7a6a4a; stroke-width:1.2; }
+.place-map .pm-main { fill:#5a6672; stroke:#fff; stroke-width:1.5; }
+.place-map .pm-main-label { font:600 15px Arial,sans-serif; fill:#3d4650; paint-order:stroke; stroke:#f4efe2; stroke-width:3px; stroke-linejoin:round; }
+.place-map .pm-here { fill:#c0392b; stroke:#fff; stroke-width:2.5; }
+.place-map .pm-here-ring { fill:none; stroke:#c0392b; stroke-width:2.5; opacity:.55; }
+.place-map .pm-here-label { font:700 21px Arial,sans-serif; fill:#8f2419; paint-order:stroke; stroke:#fff; stroke-width:4px; stroke-linejoin:round; }
+@media (max-aspect-ratio: 1/1) { .imp-place-card { grid-template-columns:1fr; grid-template-rows:1fr 1fr; } .imp-place-card .pc-photos { flex-direction:row; } }
