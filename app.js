@@ -8,7 +8,7 @@ const $ = (id) => document.getElementById(id);
 // CHAQUE livraison : mettre à jour CETTE ligne (et elle seule pour le numéro affiché), plus les
 // paramètres ?v= de app.js/style.css dans le <head> de index.html (cache-busting, sujet séparé).
 // v352 : la Disposition (boutons à droite / à gauche) est aussi dans le menu 🎨, sous les ambiances.
-const APP_VERSION = 'v376';
+const APP_VERSION = 'v377';
 // v257 (profilage sur téléphone : chaque case cochée reconstruit la liste des ~500 artistes, triée avec localeCompare(…, 'fr')) :
 // sur mobile, « a.localeCompare(b, 'fr') » recrée en interne un comparateur de langue à CHAQUE comparaison — très lent (des milliers
 // de comparisons par tri). Ce correctif garde un comparateur Intl.Collator par couple (langue, options) et le réutilise : même
@@ -13448,7 +13448,9 @@ function impLinkedSegment(work, keys) {
     return { text: fullText, offsets, textOffsets };
   }
   if ((has('histoire') || has('histoire2')) && work.histoire) {   // v367 : le paragraphe rédigé se lit tel quel ; v369 : une partie à la fois (1re / 2e)
-    const t = String(has('histoire2') ? work.histoire2 : work.histoire1).replace(/\s+/g, ' ').trim();
+    const clean = (x) => String(x || '').replace(/\s+/g, ' ').trim();
+    if (has('histoire') && has('histoire2')) { const a = clean(work.histoire1); const b = clean(work.histoire2); return { text: `${a} ${b}`.trim(), offsets: { histoire: 0, histoire2: a ? a.length + 1 : 0 } }; }   // v377 : lues d'une traite ; l'image liée à l'histoire se déclenche à la coupure
+    const t = has('histoire2') ? clean(work.histoire2) : clean(work.histoire1);
     return { text: t, offsets: { histoire: 0, histoire2: 0 } };
   }
   if (has('location') || has('commanditaire') || has('lieuInitial')) {
@@ -15369,7 +15371,7 @@ function impShowCurrent() {
     // Ensemble n'existant plus, le Lieu démarre TOUJOURS son propre segment (2 s de silence avant lui,
     // et l'image du lieu n'apparaît qu'une fois ce segment commencé, donc jamais pendant qu'on lit
     // encore le titre ou les dimensions) — jusqu'ici il ne le faisait que juste après Matériau/Ensemble.
-    const startsNewSegment = f.key === 'cycle' || f.key === 'location' || f.key === 'histoire' || f.key === 'histoire2' || f.key === 'commanditaire' || (f.key === 'lieuInitial' && !(prev && prev.key === 'commanditaire')) || (prev && prev.key === 'cycle') || (!impLinkedMode && ((f.key === 'materiaux' && prev && prev.key === 'date') || (f.key === 'date' && prev && prev.key === 'title')));   // v301 : en mode lié, artiste→dimensions = un seul bloc
+    const startsNewSegment = f.key === 'cycle' || f.key === 'location' || f.key === 'histoire' || (f.key === 'histoire2' && !(prev && prev.key === 'histoire')) || f.key === 'commanditaire' ||   /* v377 : les deux colonnes d'histoire = UN SEUL segment vocal, la voix ne s'arrête pas entre elles */  (f.key === 'lieuInitial' && !(prev && prev.key === 'commanditaire')) || (prev && prev.key === 'cycle') || (!impLinkedMode && ((f.key === 'materiaux' && prev && prev.key === 'date') || (f.key === 'date' && prev && prev.key === 'title')));   // v301 : en mode lié, artiste→dimensions = un seul bloc
     if (startsNewSegment && currentSpeechSegment.length) { speechSegments.push(currentSpeechSegment); currentSpeechSegment = []; }
     currentSpeechSegment.push(f);
   });
@@ -15493,7 +15495,7 @@ function impShowCurrent() {
       const off = (linkedSeg && linkedSeg.offsets && linkedSeg.offsets[pl.key] !== undefined) ? linkedSeg.offsets[pl.key] : segment.slice(0, idx).reduce((n, f) => n + String(f.spoken || f.value || '').length + 3, 0);
       const frac = off / Math.max(1, text.length);
       let fired = false; let sawBoundary = false;
-      const fire = () => { if (fired || myRunStage !== impRunId) return; fired = true; impTimers.push(setTimeout(() => showPlan(pl), 700)); };
+      const fire = () => { if (fired || myRunStage !== impRunId) return; fired = true; impTimers.push(setTimeout(() => showPlan(pl), pl.key === 'histoire2' ? 0 : 700)); };
       const prev = midStageOpts && midStageOpts.onBoundary;
       midStageOpts = { onBoundary: (ci, len) => { if (prev) prev(ci, len); sawBoundary = true; if (ci / Math.max(1, len) >= frac) fire(); } };
       // sans événements de position (certaines voix) : estimation à ~10 caractères par seconde
@@ -15554,17 +15556,19 @@ function impShowCurrent() {
       finishFields = () => starts.forEach((st, k) => startField(k));
     }
     let revealAll = () => {};
-    const histField = segment.find((f) => f.key === 'histoire' || f.key === 'histoire2');
+    const histFields = segment.filter((f) => f.key === 'histoire' || f.key === 'histoire2');
+    const histField = histFields[0];
     const voiceOn = !!(impAudioOn && window.speechSynthesis);
     let waitNoVoiceMs = 0;
     if (histField) {
-      const hEl = $(`imp-val-${histField.key}`);
-      const chunks = impHistoryChunks(histField.value);
-      if (hEl && chunks.length) {
+      const hEls = histFields.map((hf) => $(`imp-val-${hf.key}`));   // v377 : une ou deux parties (écrites dans le même bloc à l'écran)
+      const chunkObjs = []; histFields.forEach((hf, fi) => impHistoryChunks(hf.value).forEach((c) => chunkObjs.push({ c, fi })));
+      const chunks = chunkObjs.map((o) => o.c);
+      if (hEls.every(Boolean) && chunks.length) {
         const totalLen = Math.max(1, chunks.join(' ').length); const starts = []; let acc = 0;
         chunks.forEach((c) => { starts.push(acc / totalLen); acc += c.length + 1; });
         let shown = 0; let sawB = false;
-        const showUpTo = (n) => { if (myRunStage !== impRunId || n <= shown) return; shown = n; hEl.textContent = chunks.slice(0, shown).join(' '); hEl.classList.add('written'); };
+        const showUpTo = (n) => { if (myRunStage !== impRunId || n <= shown) return; shown = n; hEls.forEach((el, fi) => { el.textContent = chunkObjs.slice(0, shown).filter((o) => o.fi === fi).map((o) => o.c).join(' '); el.classList.add('written'); }); };
         showUpTo(1);
         const estMs = Math.round((totalLen / 8.5) * 1000);
         chunks.forEach((c, k) => { if (k > 0) impTimers.push(setTimeout(() => { if (!sawB) showUpTo(k + 1); }, Math.round(starts[k] * estMs) + 300)); });
