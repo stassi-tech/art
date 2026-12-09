@@ -8,7 +8,7 @@ const $ = (id) => document.getElementById(id);
 // CHAQUE livraison : mettre à jour CETTE ligne (et elle seule pour le numéro affiché), plus les
 // paramètres ?v= de app.js/style.css dans le <head> de index.html (cache-busting, sujet séparé).
 // v352 : la Disposition (boutons à droite / à gauche) est aussi dans le menu 🎨, sous les ambiances.
-const APP_VERSION = 'v375';
+const APP_VERSION = 'v376';
 // v257 (profilage sur téléphone : chaque case cochée reconstruit la liste des ~500 artistes, triée avec localeCompare(…, 'fr')) :
 // sur mobile, « a.localeCompare(b, 'fr') » recrée en interne un comparateur de langue à CHAQUE comparaison — très lent (des milliers
 // de comparisons par tri). Ce correctif garde un comparateur Intl.Collator par couple (langue, options) et le réutilise : même
@@ -4311,6 +4311,9 @@ function normaliseRows(rows) {
     const histoireImageKey = findColumn(row, ['image liee a l histoire', 'image de l histoire', 'image histoire']);
     // v375 (retour Stéphane : « plusieurs images dans la colonne image liée à l'histoire → un petit montage ») : la cellule peut contenir plusieurs adresses, séparées par un retour à la ligne, un point-virgule ou un espace
     const histoireImages = histoireImageKey ? (String(row[histoireImageKey] || '').match(/https?:\/\/[^\s;|]+/g) || []) : [];
+    // v376 : légendes des images d'histoire (colonne « Légende image liée à l'histoire »), une par image, dans le même ordre, séparées par un retour à la ligne ou un point-virgule
+    const histoireCaptionKey = findColumn(row, ['legende image liee a l histoire', 'legendes images liees a l histoire', 'legende images liees a l histoire', 'legende image histoire', 'legendes image histoire', 'legendes images histoire', 'legende histoire']);
+    const histoireCaptions = histoireCaptionKey ? String(row[histoireCaptionKey] || '').split(/\r?\n|;/).map((x) => x.trim()) : [];
     const histoireImage = histoireImages[0] || (histoireImageKey ? String(row[histoireImageKey] || '').trim() : '');
     let artistImage = artistImageKey ? String(row[artistImageKey] || '').trim() : '';
     const locationImage = locationImageKey ? String(row[locationImageKey] || '').trim() : '';
@@ -4563,7 +4566,7 @@ function normaliseRows(rows) {
       date: String(row[dateKey] || '').trim(), location, ville, pays: paysKey ? String(row[paysKey] || '').trim() : '', lieuPrecis: lieuPrecisValue, title, cycle, titleOriginal,
       associates, artistDates, materials, nature, natureAll: natureFull, materialsPhrase, hauteur, longueur, profondeur, nationality, niveau,
       artistImage, artistImageCaption, artistVoice, locationImage: placeImg.ext || locationImage, locationImageInt: placeImg.int || locationImageInt,   // v374 : le fichier des lieux PASSE EN PREMIER (c'est le lieu ACTUEL qui compte ; les colonnes d'image de l'œuvre, souvent héritées de l'ancien modèle, servent de repli)
-      subLocationImage, cycleImage, cycleImage2, cycleCaption1, cycleCaption2, cycleSay1, cycleSay2, lieuInitial, commanditaire, histoire, histoire1, histoire2, histoireImage, histoireImages, bio, workText, mapCard, birthCity,
+      subLocationImage, cycleImage, cycleImage2, cycleCaption1, cycleCaption2, cycleSay1, cycleSay2, lieuInitial, commanditaire, histoire, histoire1, histoire2, histoireImage, histoireImages, histoireCaptions, bio, workText, mapCard, birthCity,
       row: rowIndex + 2,
       ...(masterRow && masterRow._light ? { _mr: masterRow } : {})   // v261 : fichier maître léger : les textes arrivent plus tard (voir ensureWorkTexts)
     };
@@ -15318,9 +15321,13 @@ function impShowCurrent() {
   if (work.workText) moreItems.push({ kind: 'work', html: `En savoir plus sur <em>«\u00a0${escapeHtml(work.title)}\u00a0»</em>` });
   natureTopicIds(work).forEach((id) => { const lab = impMoreTopicLabel(id); if (lab) moreItems.push({ kind: 'topic', id, html: `En savoir plus sur ${/^[«]/.test(lab) ? escapeHtml(lab) : escapeHtml(lab)}` }); });
   const moreHtml = moreItems.length ? `<div class="imp-more" id="imp-more">${moreItems.map((m, k) => `<button type="button" class="imp-more-btn" data-more="${k}">${m.html}</button>`).join('')}</div>` : '';
-  $('imp-correction-details').innerHTML = fields.map((f) =>
-    `<span class="correction-label">${f.label}</span><span class="correction-value" id="imp-val-${f.key}"></span>`
-  ).join('') + moreHtml;
+  // v376 (retour Stéphane : « même si j'ai découpé l'histoire en 2 colonnes, un seul bloc de texte à l'écran ») : les deux parties s'écrivent dans le même bloc, l'une à la suite de l'autre
+  const histMerged = fields.some((f) => f.key === 'histoire') && fields.some((f) => f.key === 'histoire2');
+  $('imp-correction-details').innerHTML = fields.map((f) => {
+    if (histMerged && f.key === 'histoire2') return '';
+    if (histMerged && f.key === 'histoire') return `<span class="correction-label">${f.label}</span><span class="correction-value written"><span id="imp-val-histoire"></span> <span id="imp-val-histoire2"></span></span>`;
+    return `<span class="correction-label">${f.label}</span><span class="correction-value" id="imp-val-${f.key}"></span>`;
+  }).join('') + moreHtml;
   const voiceTextOn = !!(impAudioOn && window.speechSynthesis);   // v371 : voix active → le texte se fait au rythme de la voix ; sinon, ancien rythme par minuteur
   // v371 (retour Stéphane : « que le texte s'écrive plus lentement, au rythme de la voix, pour le titre, la date, etc. ») : écriture d'une rubrique, mot après mot sur revealMs millisecondes (0 = d'un coup)
   function impWriteField(f, revealMs) {
@@ -15384,7 +15391,7 @@ function impShowCurrent() {
   // v370 : présentation du lieu (carte + photos extérieur / intérieur) quand la carte du pays existe, que la ville est localisée et qu'au moins une photo est fournie
   const placeOn = !!placeMapSvg(work);   // v371 : la carte s'affiche même sans photo (le pays et la ville suffisent)
   const placeUrl = work.locationImage || work.locationImageInt || (placeOn ? 'carte' : '');
-  const showPlan = (pl) => { if (pl.place) impShowPlaceCard(work); else if (pl.url === work.histoireImage && (work.histoireImages || []).length > 1) impShowHistoryMontage(work.histoireImages); else impShowFlowImage(pl.url, ''); };   // v375 : plusieurs images d'histoire = montage
+  const showPlan = (pl) => { if (pl.place) impShowPlaceCard(work); else if (pl.url === work.histoireImage && (work.histoireImages || []).length > 1) impShowHistoryMontage(work.histoireImages, work.histoireCaptions); else impShowFlowImage(pl.url, pl.url === work.histoireImage ? ((work.histoireCaptions || [])[0] || '') : ''); };   // v375 : plusieurs images d'histoire = montage
   [[work.subLocationImage, ['date', 'materiaux', 'dimensions', 'location', 'histoire', 'histoire2']], [hasHistSeg ? '' : placeUrl, ['location', 'dimensions'], placeOn], [work.histoireImage, ['histoire2']]].forEach(([url, keys, place]) => {
     if (!url) return;
     for (const key of keys) {
@@ -15661,11 +15668,11 @@ function impShowPlaceCard(work) {
   card.querySelectorAll('.pc-photo').forEach((f, k) => impTimers.push(setTimeout(() => { if (my === impRunId) f.classList.add('pc-in'); }, 1200 + k * 2200)));
 }
 // v375 : montage des images liées à l'histoire (2 images ou plus dans la cellule) : même cadre que la présentation du lieu, images qui apparaissent l'une après l'autre ; remplacé quand la carte du lieu arrive
-function impShowHistoryMontage(urls) {
+function impShowHistoryMontage(urls, captions) {
   const card = $('imp-place-card'); if (!card || !urls || !urls.length) return;
   const list = urls.slice(0, 6);
   card.classList.remove('pc-nophoto'); card.classList.add('pc-montage');
-  card.innerHTML = `<div class="hm-grid hm-n${list.length}">${list.map((u, k) => `<figure class="pc-photo"><img src="${escapeHtml(imageSourceSized(u, 900))}" alt="" /></figure>`).join('')}</div>`;
+  card.innerHTML = `<div class="hm-grid hm-n${list.length}">${list.map((u, k) => { const cap = (captions && captions[k]) || ''; return `<figure class="pc-photo"><img src="${escapeHtml(imageSourceSized(u, 900))}" alt="${escapeHtml(cap)}" />${cap ? `<figcaption>${escapeHtml(cap)}</figcaption>` : ''}</figure>`; }).join('')}</div>`;
   card.classList.remove('hidden'); void card.offsetWidth; card.classList.add('visible');
   const my = impRunId;
   card.querySelectorAll('.pc-photo').forEach((f, k) => impTimers.push(setTimeout(() => { if (my === impRunId) f.classList.add('pc-in'); }, 400 + k * 2000)));

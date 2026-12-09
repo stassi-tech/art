@@ -3161,3 +3161,8 @@ body.slideshow-open { overflow:hidden; }
 .imp-place-card .hm-n5, .imp-place-card .hm-n6 { grid-template-columns:repeat(3,1fr); grid-template-rows:1fr 1fr; }
 .imp-place-card .pc-photo figcaption { max-width:calc(100% - 16px); line-height:1.25; font-size:.78rem; }
 @media (max-aspect-ratio: 1/1) { .imp-place-card.pc-montage { grid-template-rows:1fr; } .imp-place-card .hm-n2 { grid-template-columns:1fr; grid-template-rows:1fr 1fr; } .imp-place-card .hm-n3 { grid-template-columns:1fr 1fr; grid-template-rows:1.4fr 1fr; } .imp-place-card .hm-n3 .pc-photo:first-child { grid-row:auto; grid-column:1 / 3; } }
+
+/* v376 : montage d'histoire : chaque image ENTIÈRE (portrait ou paysage), légende SOUS l'image */
+.imp-place-card .hm-grid .pc-photo { display:flex; flex-direction:column; background:#000; }
+#imp-place-card .hm-grid .pc-photo img { position:static; flex:1 1 0; min-height:0; width:100%; height:auto; max-width:100%; max-height:none; object-fit:contain; }
+.imp-place-card .hm-grid .pc-photo figcaption { position:static; flex:none; max-width:none; margin:0; padding:6px 10px; border-radius:0; background:#111; color:#fff; text-align:center; font:600 .8rem/1.25 Arial,sans-serif; letter-spacing:0; }
