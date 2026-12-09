@@ -8,7 +8,7 @@ const $ = (id) => document.getElementById(id);
 // CHAQUE livraison : mettre à jour CETTE ligne (et elle seule pour le numéro affiché), plus les
 // paramètres ?v= de app.js/style.css dans le <head> de index.html (cache-busting, sujet séparé).
 // v352 : la Disposition (boutons à droite / à gauche) est aussi dans le menu 🎨, sous les ambiances.
-const APP_VERSION = 'v378';
+const APP_VERSION = 'v379';
 // v257 (profilage sur téléphone : chaque case cochée reconstruit la liste des ~500 artistes, triée avec localeCompare(…, 'fr')) :
 // sur mobile, « a.localeCompare(b, 'fr') » recrée en interne un comparateur de langue à CHAQUE comparaison — très lent (des milliers
 // de comparisons par tri). Ce correctif garde un comparateur Intl.Collator par couple (langue, options) et le réutilise : même
@@ -15062,7 +15062,7 @@ function bioVoiceFlat(t) {
     return i < 0 || /[.!?…:;,»"”)\]]/.test(str[i]) ? ' ' : ',';
   });
 }
-const IMP_PLACE_PAUSE_MS = 2500;   // v378 : pause avant la phrase qui nomme le lieu actuel (histoire de l'œuvre)
+const IMP_PLACE_PAUSE_MS = 1500;   // v378 : pause avant la phrase qui nomme le lieu actuel (histoire de l'œuvre)
 function impSpeak(text, onEnd, force, opts) {
   // v129 : un clic sur un haut-parleur est une demande explicite d'écoute : il passe outre l'interrupteur son général.
   if ((!impAudioOn && !force) || !window.speechSynthesis) { if (onEnd) onEnd(); return; }
