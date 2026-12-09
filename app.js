@@ -8,7 +8,7 @@ const $ = (id) => document.getElementById(id);
 // CHAQUE livraison : mettre à jour CETTE ligne (et elle seule pour le numéro affiché), plus les
 // paramètres ?v= de app.js/style.css dans le <head> de index.html (cache-busting, sujet séparé).
 // v352 : la Disposition (boutons à droite / à gauche) est aussi dans le menu 🎨, sous les ambiances.
-const APP_VERSION = 'v368';
+const APP_VERSION = 'v369';
 // v257 (profilage sur téléphone : chaque case cochée reconstruit la liste des ~500 artistes, triée avec localeCompare(…, 'fr')) :
 // sur mobile, « a.localeCompare(b, 'fr') » recrée en interne un comparateur de langue à CHAQUE comparaison — très lent (des milliers
 // de comparisons par tri). Ce correctif garde un comparateur Intl.Collator par couple (langue, options) et le réutilise : même
@@ -4273,16 +4273,16 @@ function normaliseRows(rows) {
     // PREMIÈRE colonne reconnue parmi toutes ces variantes — « Image du lieu » (col. G) l'emportait donc toujours,
     // et « Image du sous lieu » (col. I) n'était jamais lue quand les deux existent (sauf si G était absente de
     // la feuille). Deux colonnes, deux champs : locationImage (le lieu) et subLocationImage (le sous-lieu).
-    const locationImageKey = findColumn(row, ['images du lieu', 'image du lieu', 'image 1 du lieu', 'images 1 du lieu', 'photo lieu', 'photo musee', 'photo musée']);
+    const locationImageKey = findColumn(row, ['images du lieu', 'image du lieu', 'image 1 du lieu', 'images 1 du lieu', 'photo lieu', 'photo musee', 'photo musée', 'image du lieu actuel de conservation', 'image du lieu actel de conservation', 'image du lieu actuel', 'image du lieu de conservation']);   // v369 : nouveau modèle de fichier (colonne placée AVANT le lieu actuel ; l'intitulé « actel » est une faute de frappe de l'Excel, acceptée aussi)
     const subLocationImageKey = findColumn(row, ['image du sous lieu', 'images du sous lieu', 'image 1 du sous lieu', 'images 1 du sous lieu', 'photo sous lieu', 'photo du sous lieu', 'image du sous lieu de conservation']);;
-    const cycleImageKey = findColumn(row, ['images du cycle', 'image 1 du cycle', 'image du cycle', 'photo cycle']);
+    const cycleImageKey = findColumn(row, ['images du cycle', 'image 1 du cycle', 'image du cycle', 'photo cycle', 'image 1 de l ensemble', 'images 1 de l ensemble', 'image de l ensemble', 'images de l ensemble']);   // v369 : « Image 1 de l'ensemble » (nouveau modèle)
     // v80 (retour Stéphane, docx 29 sept, IMPREGNATION item 4 : « l'image de la colonne M apparaît
     // sur la tablette mais pas celle de la colonne O ») : « Image 2 du cycle » (+ sa légende propre,
     // « Légende image 2 ») n'était encore jamais récupérée (voir le commentaire plus haut sur cette
     // fonction, resté vrai jusqu'ici) — on l'ajoute, montrée automatiquement juste après la première
     // (voir impSpeakSegment plus bas), dans le droit fil du choix v73 de tout enchaîner sans aucune
     // action du joueur plutôt que de rouvrir une tablette à manipuler.
-    const cycleImage2Key = findColumn(row, ['images 2 du cycle', 'image 2 du cycle', 'photo cycle 2']);
+    const cycleImage2Key = findColumn(row, ['images 2 du cycle', 'image 2 du cycle', 'photo cycle 2', 'image 2 de l ensemble', 'images 2 de l ensemble']);   // v369 : « Image 2 de l'ensemble » (polyptyque fermé…)
     const cycleCaption1Key = findColumn(row, ['legende image 1', 'legende 1 du cycle', 'legende du cycle']);
     const cycleCaption2Key = findColumn(row, ['legende image 2', 'legende 2 du cycle']);
     // v298 : texte que la VOIX lit pendant que chaque image d'ensemble est à l'écran (colonnes « Commentaire image 1 » / « Commentaire image 2 »)
@@ -4294,8 +4294,14 @@ function normaliseRows(rows) {
     const lieuInitial = lieuInitialKey ? String(row[lieuInitialKey] || '').trim() : '';
     const commanditaire = commanditaireKey ? String(row[commanditaireKey] || '').trim() : '';
     // v367 (retour Stéphane : « pour certaines œuvres, un paragraphe rédigé « Histoire de l'œuvre » remplace lieu initial, commanditaire et lieu actuel ») : colonne facultative ; quand elle est remplie, elle remplace ces trois rubriques en Imprégnation.
-    const histoireKey = findColumn(row, ['histoire de l oeuvre', 'histoire de l œuvre', 'histoire']);
-    const histoire = histoireKey ? String(row[histoireKey] || '').replace(/\s+/g, ' ').trim() : '';
+    // v369 : le paragraphe peut être coupé en deux colonnes « Histoire de l'œuvre » (1re partie / 2e partie), avec entre elles une colonne « Image liée à l'histoire » : l'image apparaît à l'endroit de la coupure. Deux colonnes de même nom → la 2e s'appelle « …_1 » une fois lue (même cas si l'intitulé diffère d'un simple espace).
+    const histoireKeys = Object.keys(row).filter((k) => /^histoire(\s|$)/.test(keyName(k)));
+    const histClean = (k) => (k ? String(row[k] || '').replace(/\s+/g, ' ').trim() : '');
+    const histoire1 = histClean(histoireKeys[0]);
+    const histoire2 = histoireKeys.slice(1).map(histClean).filter(Boolean).join(' ');
+    const histoire = [histoire1, histoire2].filter(Boolean).join(' ');
+    const histoireImageKey = findColumn(row, ['image liee a l histoire', 'image de l histoire', 'image histoire']);
+    const histoireImage = histoireImageKey ? String(row[histoireImageKey] || '').trim() : '';
     let artistImage = artistImageKey ? String(row[artistImageKey] || '').trim() : '';
     const locationImage = locationImageKey ? String(row[locationImageKey] || '').trim() : '';
     const subLocationImage = subLocationImageKey ? String(row[subLocationImageKey] || '').trim() : '';
@@ -4375,7 +4381,7 @@ function normaliseRows(rows) {
     // (convention d'affichage du tableau) sont retirés ici : l'appli les rajoute elle-même.
     const stripQuotes = (s) => String(s || '').trim().replace(/^["«]\s*/, '').replace(/\s*["»]$/, '');
     const titreFrKey = findColumn(row, ['titre francais']);
-    const cycleKey = findColumn(row, ['cycle']);
+    const cycleKey = findColumn(row, ['cycle', 'ensemble']);   // v369 : la colonne « Cycle » s'appelle « Ensemble » dans le nouveau modèle
     const titreOrigKey = findColumn(row, ["titre langue d origine", 'titre original', 'titre origine']);
     let title, cycle = '', titleOriginal = '';
     if (titreFrKey) {
@@ -4544,7 +4550,7 @@ function normaliseRows(rows) {
       image: String(row[imageKey] || '').trim(), artist, prenom, patronyme, surnomFr, surnomOrig,
       date: String(row[dateKey] || '').trim(), location, ville, pays: paysKey ? String(row[paysKey] || '').trim() : '', lieuPrecis: lieuPrecisValue, title, cycle, titleOriginal,
       associates, artistDates, materials, nature, natureAll: natureFull, materialsPhrase, hauteur, longueur, profondeur, nationality, niveau,
-      artistImage, artistImageCaption, artistVoice, locationImage, subLocationImage, cycleImage, cycleImage2, cycleCaption1, cycleCaption2, cycleSay1, cycleSay2, lieuInitial, commanditaire, histoire, bio, workText, mapCard, birthCity,
+      artistImage, artistImageCaption, artistVoice, locationImage, subLocationImage, cycleImage, cycleImage2, cycleCaption1, cycleCaption2, cycleSay1, cycleSay2, lieuInitial, commanditaire, histoire, histoire1, histoire2, histoireImage, bio, workText, mapCard, birthCity,
       row: rowIndex + 2,
       ...(masterRow && masterRow._light ? { _mr: masterRow } : {})   // v261 : fichier maître léger : les textes arrivent plus tard (voir ensureWorkTexts)
     };
@@ -9260,6 +9266,7 @@ function showBottomGallery(work) {
   if (work.cycleImage) items.push({ url: work.cycleImage, label: 'Cycle', caption: work.cycleCaption1 || (work.cycle ? `Autre vue de l'ensemble « ${work.cycle} »` : "Autre vue de l'ensemble") });
   // v295 : 2e image d'ensemble (ex. polyptyque fermé), avec sa légende
   if (work.cycleImage2) items.push({ url: work.cycleImage2, label: 'Cycle 2', caption: work.cycleCaption2 || (work.cycle ? `Autre vue de l'ensemble « ${work.cycle} »` : "Autre vue de l'ensemble") });
+  if (work.histoireImage) items.push({ url: work.histoireImage, label: 'Histoire', caption: work.title });   // v369
   if (!items.length) { bar.classList.add('hidden'); bar.innerHTML = ''; return; }
   bar.innerHTML = items.map((item) => `<button type="button" class="bottom-gallery-item" data-url="${escapeHtml(item.url)}" data-caption="${escapeHtml(item.caption)}">
     <img src="${escapeHtml(imageSourceSized(item.url, 100))}" alt="" /><span>${escapeHtml(item.label)}</span>
@@ -13384,9 +13391,9 @@ function impLinkedSegment(work, keys) {
     offsets.title = 0; offsets.artist = 0; offsets.date = offsets.materiaux ?? offsets.dimensions ?? 0;
     return { text: parts.join(' '), offsets };
   }
-  if (has('histoire') && work.histoire) {   // v367 : le paragraphe rédigé se lit tel quel
-    const t = String(work.histoire).replace(/\s+/g, ' ').trim();
-    return { text: t, offsets: { histoire: 0 } };
+  if ((has('histoire') || has('histoire2')) && work.histoire) {   // v367 : le paragraphe rédigé se lit tel quel ; v369 : une partie à la fois (1re / 2e)
+    const t = String(has('histoire2') ? work.histoire2 : work.histoire1).replace(/\s+/g, ' ').trim();
+    return { text: t, offsets: { histoire: 0, histoire2: 0 } };
   }
   if (has('location') || has('commanditaire') || has('lieuInitial')) {
     const fresh = !has('location');   // segment d'origine seul (commanditaire, lieu initial) : v360 : il vient AVANT le lieu actuel, juste après l'ensemble s'il y en a un (« L’ensemble avait été commandé par… »)
@@ -15244,7 +15251,8 @@ function impShowCurrent() {
     { key: 'commanditaire', label: 'Commanditaire', value: escapeHtml(work.commanditaire), spoken: work.commanditaire ? (IMP_COM_UNKNOWN_RE.test(work.commanditaire) ? 'Le commanditaire est inconnu.' : IMP_COM_NOTE_RE.test(work.commanditaire) ? `${impComNoteText(work.commanditaire, 'Cette œuvre', 'e')}.` : `Le commanditaire est ${impPersonPhrase(work.commanditaire)}.`) : '', on: !!work.commanditaire && !work.histoire && (showFullCorrection || !anyFieldChecked) },
     { key: 'lieuInitial', label: 'Lieu de conservation initial', value: escapeHtml(work.lieuInitial), spoken: work.lieuInitial ? (impPlacePhrase(work.lieuInitial, 1) ? `Le lieu de conservation initial est ${impPlacePhrase(work.lieuInitial, 1)}.` : `Le lieu de conservation initial est le suivant : ${work.lieuInitial}.`) : '', on: !!work.lieuInitial && !work.histoire && !impIsBareCity(work.lieuInitial) && !impSameSpotOf(work.location, work.lieuInitial, work.ville).same && (showFullCorrection || !anyFieldChecked) },
     // v360 (retour Stéphane : « le lieu de conservation arrive en dernier, même après le commanditaire ; le lieu initial, s'il existe, arrive avant ») : ordre = …, Dimensions, Ensemble, Commanditaire, Lieu initial, Lieu actuel.
-    { key: 'histoire', label: 'Histoire de l’œuvre', value: work.histoire || '', spoken: work.histoire || '', on: !!work.histoire && (showFullCorrection || !anyFieldChecked || fieldOn('location')) },   // v367 : paragraphe rédigé, à la place de commanditaire / lieux
+    { key: 'histoire', label: 'Histoire de l’œuvre', value: work.histoire1 || '', spoken: work.histoire1 || '', on: !!work.histoire1 && (showFullCorrection || !anyFieldChecked || fieldOn('location')) },
+    { key: 'histoire2', label: work.histoire1 ? '' : 'Histoire de l’œuvre', value: work.histoire2 || '', spoken: work.histoire2 || '', on: !!work.histoire2 && (showFullCorrection || !anyFieldChecked || fieldOn('location')) },   // v369 : 2e partie du paragraphe (l'image « liée à l'histoire » s'intercale entre les deux)   // v367 : paragraphe rédigé, à la place de commanditaire / lieux
     { key: 'location', label: 'Lieu de conservation actuel', value: workFlag(work) ? `${escapeHtml(work.location)} <span title="${escapeHtml(workCountryName(work))}">${workFlag(work)}</span>` : escapeHtml(work.location), spoken: work.location, on: fieldOn('location') && !work.histoire },
   ].filter((f) => f.on);
 
@@ -15287,7 +15295,7 @@ function impShowCurrent() {
     // Ensemble n'existant plus, le Lieu démarre TOUJOURS son propre segment (2 s de silence avant lui,
     // et l'image du lieu n'apparaît qu'une fois ce segment commencé, donc jamais pendant qu'on lit
     // encore le titre ou les dimensions) — jusqu'ici il ne le faisait que juste après Matériau/Ensemble.
-    const startsNewSegment = f.key === 'cycle' || f.key === 'location' || f.key === 'histoire' || f.key === 'commanditaire' || (f.key === 'lieuInitial' && !(prev && prev.key === 'commanditaire')) || (prev && prev.key === 'cycle') || (!impLinkedMode && ((f.key === 'materiaux' && prev && prev.key === 'date') || (f.key === 'date' && prev && prev.key === 'title')));   // v301 : en mode lié, artiste→dimensions = un seul bloc
+    const startsNewSegment = f.key === 'cycle' || f.key === 'location' || f.key === 'histoire' || f.key === 'histoire2' || f.key === 'commanditaire' || (f.key === 'lieuInitial' && !(prev && prev.key === 'commanditaire')) || (prev && prev.key === 'cycle') || (!impLinkedMode && ((f.key === 'materiaux' && prev && prev.key === 'date') || (f.key === 'date' && prev && prev.key === 'title')));   // v301 : en mode lié, artiste→dimensions = un seul bloc
     if (startsNewSegment && currentSpeechSegment.length) { speechSegments.push(currentSpeechSegment); currentSpeechSegment = []; }
     currentSpeechSegment.push(f);
   });
@@ -15300,13 +15308,32 @@ function impShowCurrent() {
   // Si la rubrique voulue n'est pas affichée, l'image prend la suivante de sa liste ; sous-lieu toujours avant lieu.
   const impSegLinked = speechSegments.map((sg) => (impLinkedMode ? impLinkedSegment(work, sg.map((f) => f.key)) : null));   // v301
   const stageImgPlan = [];
-  [[work.subLocationImage, ['date', 'materiaux', 'dimensions', 'location', 'histoire']], [work.locationImage, ['location', 'histoire', 'dimensions']]].forEach(([url, keys]) => {
+  // v369 (retour Stéphane : « l'image du lieu actuel avant la dénomination du lieu ; l'image liée à l'histoire à l'endroit où le texte est coupé en deux ») :
+  // quand un paragraphe « Histoire de l'œuvre » remplace les rubriques d'origine et de lieu, l'image liée à l'histoire arrive entre ses deux parties, et l'image du lieu actuel à la fin (le lieu n'est plus nommé à part).
+  const histSegIdx = []; speechSegments.forEach((sg, s) => { if (sg.some((f) => f.key === 'histoire' || f.key === 'histoire2')) histSegIdx.push(s); });
+  const hasHistSeg = histSegIdx.length > 0;
+  const latePlan = [];
+  let cycleEarlyDone = false;
+  [[work.subLocationImage, ['date', 'materiaux', 'dimensions', 'location', 'histoire', 'histoire2']], [hasHistSeg ? '' : work.locationImage, ['location', 'dimensions']], [work.histoireImage, ['histoire2']]].forEach(([url, keys]) => {
     if (!url) return;
     for (const key of keys) {
       const seg = speechSegments.findIndex((sg) => sg.some((f) => f.key === key));
       if (seg >= 0) { stageImgPlan.push({ url, seg, key }); break; }
     }
   });
+  if (hasHistSeg) {
+    const lastHist = histSegIdx[histSegIdx.length - 1];
+    if (work.histoireImage && !stageImgPlan.some((p) => p.url === work.histoireImage)) latePlan.push({ url: work.histoireImage, seg: lastHist });
+    if (work.locationImage) latePlan.push({ url: work.locationImage, seg: lastHist });
+  }
+  // v369 : image d'ensemble SANS texte d'ensemble (vue large du site, fichier de Stéphane) : elle se montre avant la rubrique suivante (commanditaire, lieu d'origine, histoire ou lieu), comme dans l'ordre des colonnes
+  if (work.cycleImage && !work.cycle) {
+    for (const key of ['commanditaire', 'lieuInitial', 'histoire', 'histoire2', 'location']) {
+      const seg = speechSegments.findIndex((sg) => sg.some((f) => f.key === key));
+      if (seg > 0) { stageImgPlan.push({ url: work.cycleImage, seg, key, ens: true }); break; }
+    }
+  }
+  latePlan.forEach((pl) => { try { const im = new Image(); im.src = imageSourceSized(pl.url, 900); } catch (e) { /* ignoré */ } });
   stageImgPlan.forEach((pl) => { try { const im = new Image(); im.src = imageSourceSized(pl.url, 900); } catch (e) { /* ignoré */ } });   // v221 : images de lieu préchargées, pour qu'elles soient prêtes à l'heure
   // v76 (retour Stéphane 29/09 : « le commentaire arrive après l'image, ça devrait être l'inverse —
   // la voix doit d'abord lire le commentaire, l'image n'apparaît que 3-4 secondes après, doucement »)
@@ -15335,6 +15362,7 @@ function impShowCurrent() {
     const linkedSeg = impSegLinked[i];
     const text = (linkedSeg && linkedSeg.text) || segment.map((f) => f.spoken || f.value).join(' — ') || work.artist;
     const flowField = segment.find((f) => f.key === 'cycle' || f.key === 'location');
+    const flowFieldLabelCycle = 'Ensemble';
     // v149 : pour le Lieu, on enchaîne l'image du lieu puis celle du sous-lieu (si les deux existent ; une seule
     // suffit à s'afficher), et on n'affiche AUCUN badge « Lieu de conservation » par-dessus (« pour une place
     // publique, c'est bizarre : on ne met rien, le texte des références suffit »). Le badge reste pour le cycle.
@@ -15365,9 +15393,10 @@ function impShowCurrent() {
     if (flowImages.length) {
       const badge = flowField.label;
       flowImages.forEach((o, k) => {
+        if (k === 0 && cycleEarlyDone) return;   // v369 : la 1re image d'ensemble est déjà à l'écran (montrée avant le texte, voir afterSegment)
         if (ensembleChain && k > 0) return;   // v298 : les images suivantes sont montrées par impEnsembleChain, au fil de la voix
         // 2e image : après le fondu enchaîné de la 1re (2 s) + ~3 s d'affichage
-        impTimers.push(setTimeout(() => impShowFlowImage(o.url, o.label || badge), flowDelayMs + k * 5000));
+        impTimers.push(setTimeout(() => impShowFlowImage(o.url, o.label || badge), flowDelayMs + k * 5000 + (cycleEarlyDone ? -3500 : 0)));   // v369 : 1re image déjà là depuis ~2,5 s : la 2e suit plus tôt
       });
     }
     // v215 (retour Stéphane : « au départ, sur auteur, titre, date, l'image de l'œuvre ; sur nature et matériau, l'image du sous-lieu ; sur
@@ -15397,20 +15426,52 @@ function impShowCurrent() {
     // n'est donc plus que de 0,8 s — juste de quoi laisser finir la voix et séparer nettement le lieu,
     // sans attente perceptible. Les autres coupures (Ensemble, s'il revenait) gardent 2 s.
     const nextSegment = speechSegments[i + 1];
-    const gapMs = nextSegment && nextSegment.some((f) => f.key === 'location') && !nextSegment.some((f) => f.key === 'cycle') ? IMP_GAP_BEFORE_LOCATION_MS : (nextSegment && (nextSegment[0].key === 'commanditaire' || nextSegment[0].key === 'lieuInitial' || nextSegment[0].key === 'histoire') && segment[0].key !== 'cycle' ? IMP_GAP_BEFORE_LOCATION_MS : (nextSegment && nextSegment[0].key === 'materiaux' ? IMP_GAP_BEFORE_MATERIAL_MS : (nextSegment && nextSegment[0].key === 'date' ? IMP_GAP_BEFORE_DATE_MS : (nextSegment && nextSegment[0].key === 'cycle' ? IMP_GAP_BEFORE_CYCLE_MS : (segment[0].key === 'cycle' ? IMP_GAP_AFTER_CYCLE_MS : 2000)))));   // v306 : on enchaîne lieu → ensemble → origine
+    const gapMs = nextSegment && nextSegment.some((f) => f.key === 'location') && !nextSegment.some((f) => f.key === 'cycle') ? IMP_GAP_BEFORE_LOCATION_MS : (nextSegment && (nextSegment[0].key === 'commanditaire' || nextSegment[0].key === 'lieuInitial' || nextSegment[0].key === 'histoire' || nextSegment[0].key === 'histoire2') && segment[0].key !== 'cycle' ? IMP_GAP_BEFORE_LOCATION_MS : (nextSegment && nextSegment[0].key === 'materiaux' ? IMP_GAP_BEFORE_MATERIAL_MS : (nextSegment && nextSegment[0].key === 'date' ? IMP_GAP_BEFORE_DATE_MS : (nextSegment && nextSegment[0].key === 'cycle' ? IMP_GAP_BEFORE_CYCLE_MS : (segment[0].key === 'cycle' ? IMP_GAP_AFTER_CYCLE_MS : 2000)))));   // v306 : on enchaîne lieu → ensemble → origine
     // v221 (retour Stéphane : « la 3e image doit arriver 2-3 secondes avant : quand on a fini de donner les dimensions, l'image est là, avant que la voix
     // commence le lieu ») : si le segment suivant est celui du lieu de conservation et que l'image du lieu existe, on la lance dès la fin de la voix
     // (fondu de 2 s) et on laisse ~2,5 s avant que la voix du lieu démarre.
-    const earlyPlan = stageImgPlan.filter((pl) => pl.seg === i + 1 && pl.key === 'location' && speechSegments[i + 1].findIndex((f) => f.key === 'location') <= 0);
+    const earlyPlan = stageImgPlan.filter((pl) => pl.seg === i + 1 && (pl.ens || pl.key === 'location' || pl.key === 'histoire2') && speechSegments[i + 1].findIndex((f) => f.key === pl.key) <= 0);
+    // v369 : l'image de l'ensemble se montre AVANT le texte de la rubrique Ensemble (comme dans le fichier : colonne image, puis colonne texte)
+    const cycleEarly = !!(nextSegment && nextSegment.some((f) => f.key === 'cycle') && work.cycleImage && !cycleEarlyDone);
+    const lateHere = latePlan.filter((pl) => pl.seg === i);
     // v295 : avec 2 images d'ensemble (ouvert / fermé), la lecture s'arrête le temps de les voir toutes les deux (la dernière : 2 s de fondu + 2 s)
     const segStartedAt = Date.now();
-    const cycleHoldMs = (flowImages.length > 1 && !ensembleChain) ? flowDelayMs + (flowImages.length - 1) * 5000 + 4000 : 0;
+    const cycleHoldMs = (flowImages.length > 1 && !ensembleChain) ? flowDelayMs + (flowImages.length - 1) * 5000 + 4000 + (cycleEarlyDone ? -3500 : 0) : 0;
     const afterSegment = () => {
-      if (earlyPlan.length && myRunStage === impRunId) earlyPlan.forEach((pl) => { pl.early = true; impShowFlowImage(pl.url, ''); });
+      if (earlyPlan.length && myRunStage === impRunId) earlyPlan.forEach((pl, k) => { pl.early = true; if (k === 0) impShowFlowImage(pl.url, ''); else impTimers.push(setTimeout(() => { if (myRunStage === impRunId) impShowFlowImage(pl.url, ''); }, k * 3500)); });   // v369 : 2 images avant le même segment (vue d'ensemble puis lieu) : espacées de 3,5 s
+      if (cycleEarly && myRunStage === impRunId) { cycleEarlyDone = true; impShowFlowImage(work.cycleImage, work.cycleCaption1 || flowFieldLabelCycle); }
+      if (lateHere.length && myRunStage === impRunId) lateHere.forEach((pl, k) => impTimers.push(setTimeout(() => { if (myRunStage === impRunId) impShowFlowImage(pl.url, ''); }, k * 5000)));
       const holdMs = Math.max(0, cycleHoldMs - (Date.now() - segStartedAt));
-      impTimers.push(setTimeout(() => impSpeakSegment(i + 1), Math.max(holdMs, earlyPlan.length ? Math.max(gapMs, 2500) : gapMs)));
+      const lateMs = lateHere.length ? 2500 + (lateHere.length - 1) * 5000 : 0;
+      impTimers.push(setTimeout(() => impSpeakSegment(i + 1), Math.max(holdMs, lateMs, (earlyPlan.length || cycleEarly) ? Math.max(gapMs, 2500 + Math.max(0, earlyPlan.length - 1) * 3500) : gapMs)));
     };
-    impSpeak(text, () => { if (ensembleChain && myRunStage === impRunId) impEnsembleChain(flowImages, myRunStage, afterSegment); else afterSegment(); }, false, midStageOpts);
+    // v369 (retour Stéphane : « le texte de l'histoire arrivait d'un seul bloc ; il faut qu'il apparaisse au fur et à mesure, au rythme de la voix ») :
+    // le paragraphe est écrit phrase après phrase, chaque phrase au moment où la voix l'atteint (position de la voix si la synthèse la donne, sinon estimation à ~8,5 caractères par seconde).
+    let revealAll = () => {};
+    const histField = segment.find((f) => f.key === 'histoire' || f.key === 'histoire2');
+    const voiceOn = !!(impAudioOn && window.speechSynthesis);
+    let waitNoVoiceMs = 0;
+    if (histField) {
+      const hEl = $(`imp-val-${histField.key}`);
+      const chunks = impHistoryChunks(histField.value);
+      if (hEl && chunks.length) {
+        const totalLen = Math.max(1, chunks.join(' ').length); const starts = []; let acc = 0;
+        chunks.forEach((c) => { starts.push(acc / totalLen); acc += c.length + 1; });
+        let shown = 0; let sawB = false;
+        const showUpTo = (n) => { if (myRunStage !== impRunId || n <= shown) return; shown = n; hEl.textContent = chunks.slice(0, shown).join(' '); hEl.classList.add('written'); };
+        showUpTo(1);
+        const estMs = Math.round((totalLen / 8.5) * 1000);
+        chunks.forEach((c, k) => { if (k > 0) impTimers.push(setTimeout(() => { if (!sawB) showUpTo(k + 1); }, Math.round(starts[k] * estMs) + 300)); });
+        const prevOpts = midStageOpts;
+        midStageOpts = { onBoundary: (ci, len) => { if (prevOpts && prevOpts.onBoundary) prevOpts.onBoundary(ci, len); sawB = true; const fr = ci / Math.max(1, len); let n = 1; starts.forEach((st, k) => { if (st <= fr + 0.005) n = k + 1; }); showUpTo(n); } };
+        revealAll = () => showUpTo(chunks.length);
+        if (!voiceOn) waitNoVoiceMs = estMs;   // son coupé : on laisse le temps de lire avant la suite
+      }
+    }
+    impSpeak(text, () => {
+      const proceed = () => { revealAll(); if (ensembleChain && myRunStage === impRunId) impEnsembleChain(flowImages, myRunStage, afterSegment); else afterSegment(); };
+      if (waitNoVoiceMs) impTimers.push(setTimeout(proceed, waitNoVoiceMs)); else proceed();
+    }, false, midStageOpts);
   }
   // v128 (docx 9 oct, IMPREGNATION : « la voix doit donner la consigne sur la première page ; c'est bon pour
   // les autres jeux ») : comme dans Intrus & co., la consigne écrite (#imp-instruction) est lue UNE fois,
@@ -15428,6 +15489,7 @@ function impShowCurrent() {
   impTimers.push(setTimeout(() => { moreFlags.txt = true; tryShowMore(); }, 400 + fields.length * STAGGER + 300));   // v301 : boutons « En savoir plus » une fois la notice écrite
   fields.forEach((f, i) => {
     const textDelay = 400 + i * STAGGER;
+    if (f.key === 'histoire' || f.key === 'histoire2') return;   // v369 : écrit phrase par phrase au rythme de la voix (voir impSpeakSegment)
     impTimers.push(setTimeout(() => {
       const el = $(`imp-val-${f.key}`);
       if (el) {
@@ -15458,6 +15520,18 @@ function impShowCurrent() {
 // blanche/vide le temps du téléchargement, un « à-coup » que le fondu devait justement éviter).
 // v298 : enchaîne, pour un ensemble (triptyque ouvert puis fermé...), « image à l'écran + sa voix » : l'image 1 est déjà là (montrée pendant l'introduction),
 // la voix lit son commentaire ; puis l'image 2 apparaît en fondu et sa voix démarre ~1,5 s après ; etc. Puis done() (suite normale d'Imprégnation).
+// v369 : découpe un paragraphe en phrases (puis en morceaux de ~170 caractères au plus) pour l'écrire au rythme de la voix
+function impHistoryChunks(text) {
+  const t = String(text || '').replace(/\s+/g, ' ').trim(); if (!t) return [];
+  const out = [];
+  t.split(/(?<=[.!?…])\s+(?=[«"“'’A-ZÀ-ÖØ-Þ0-9])/).forEach((p) => {
+    if (p.length <= 170) { out.push(p); return; }
+    let cur = '';
+    p.split(/(?<=[,;:])\s+/).forEach((q) => { if (cur && (cur + ' ' + q).length > 170) { out.push(cur); cur = q; } else cur = cur ? `${cur} ${q}` : q; });
+    if (cur) out.push(cur);
+  });
+  return out;
+}
 function impEnsembleChain(items, runId, done) {
   let k = 0;
   const next = () => {

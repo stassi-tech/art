@@ -3119,3 +3119,6 @@ body.slideshow-open { overflow:hidden; }
   .compare-col img { max-height:calc(100% - 150px); }
   .compare-col figcaption { font-size:.72rem; margin-top:8px; }
 }
+
+/* v369 : 2e partie du paragraphe « Histoire de l'œuvre » (pas de libellé répété) */
+#imp-correction-details .correction-label:empty { display:none; }
