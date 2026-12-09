@@ -3143,3 +3143,9 @@ body.slideshow-open { overflow:hidden; }
 .place-map .pm-here-ring { fill:none; stroke:#c0392b; stroke-width:2.5; opacity:.55; }
 .place-map .pm-here-label { font:700 21px Arial,sans-serif; fill:#8f2419; paint-order:stroke; stroke:#fff; stroke-width:4px; stroke-linejoin:round; }
 @media (max-aspect-ratio: 1/1) { .imp-place-card { grid-template-columns:1fr; grid-template-rows:1fr 1fr; } .imp-place-card .pc-photos { flex-direction:row; } }
+
+/* v371 : texte des rubriques écrit mot après mot, au rythme de la voix */
+#imp-correction-details .rw { opacity:0; transition:opacity .35s ease; }
+#imp-correction-details .rw.on { opacity:1; }
+.imp-place-card.pc-nophoto { grid-template-columns:1fr; grid-template-rows:1fr; }
+.imp-place-card.pc-nophoto .pc-map { grid-column:1; }

@@ -8,7 +8,7 @@ const $ = (id) => document.getElementById(id);
 // CHAQUE livraison : mettre à jour CETTE ligne (et elle seule pour le numéro affiché), plus les
 // paramètres ?v= de app.js/style.css dans le <head> de index.html (cache-busting, sujet séparé).
 // v352 : la Disposition (boutons à droite / à gauche) est aussi dans le menu 🎨, sous les ambiances.
-const APP_VERSION = 'v370';
+const APP_VERSION = 'v373';
 // v257 (profilage sur téléphone : chaque case cochée reconstruit la liste des ~500 artistes, triée avec localeCompare(…, 'fr')) :
 // sur mobile, « a.localeCompare(b, 'fr') » recrée en interne un comparateur de langue à CHAQUE comparaison — très lent (des milliers
 // de comparisons par tri). Ce correctif garde un comparateur Intl.Collator par couple (langue, options) et le réutilise : même
@@ -4247,7 +4247,9 @@ function deriveWorkText(masterRow, title, location, ville) {
 // cartes dessinées (Natural Earth, domaine public) et coordonnées [latitude, longitude] des villes. Pour l'instant : Italie seulement (clé « italienne », comme dans CITY_TO_COUNTRY).
 const COUNTRY_MAPS = { italienne: { W: 520, H: 640, k: 2193.398, tx: -226.182, ty: 2075.976, land: "M42.6,92.2L72,92.5L94.3,63.5L97.6,74.6L116.6,97.5L127.9,72.4L128.4,61.9L138.6,71.2L154.3,68.1L164.2,53.7L173.1,57.7L174,40.1L195.9,43.9L200,36.1L239.7,27.9L248.1,49.2L298.3,59.3L286,73.7L295.7,78.4L293.3,97.3L299.1,110.8L295.5,100.8L279.4,100.7L272.6,108.1L243.7,118.5L241.8,129.7L253.2,144.5L242.7,157.8L248.4,184.5L259.7,196.7L291,217L298,228.7L310.1,265.5L316.7,274.9L342.9,298.5L354.5,304.6L385,304.3L392.1,313.6L383,320.6L386.8,330.1L428.5,349.1L461.2,369.8L475.5,384L481.4,397.4L476.1,411.5L465.9,405.7L457.7,388.6L442.8,386.9L431.5,377.4L421.9,379.6L406.6,409.6L409.2,420.6L428.9,433.4L431.3,452.3L415.3,457.7L407.7,466.2L407.2,481.2L397.1,489L388.5,504L375.7,504.1L372.7,492.6L379.6,486.4L385.2,466.4L393.9,464.1L387.2,434.7L374.6,403.1L346.1,390.6L339.1,369.1L322.8,372.6L327.4,366L313.7,361L299.5,340.3L274.9,339.8L257.3,328.3L219.3,286.3L206.2,279.3L183.8,252.6L168.9,222.2L166.1,204.3L158.4,195.4L129.5,179.4L109.3,173.9L101.2,177.9L83.1,200.7L60.7,208.8L67.7,192L37.9,178.5L35.7,169.2L42.9,158.1L27.6,136.4L44.8,129.8L47.7,121L34.4,104.1ZM250,306.3L250,306.3L250,306.3ZM251.8,201.7L251.8,201.7L251.8,201.7ZM171.8,256.7L171.8,256.7L171.8,256.7ZM307.4,367.1L307.4,367.1L307.4,367.1ZM235.2,561L235.2,561L235.2,561ZM370.1,490.4L357,511.6L351.9,527.4L359.3,548.7L352.3,564.3L329,559L315.2,544.4L306.1,544.6L268.5,521.9L260,521.9L249.9,509.9L261.3,492.3L267.8,499.5L277.6,491.9L297.6,501.1L329.2,498.9L342.1,492.8ZM142.5,358.3L148.7,374.7L142,434.7L137,445.4L120.5,440.4L113.9,456.5L104.9,455.8L96.1,442L95.4,428.5L101.1,410.7L95.7,406.8L98.2,387.9L87.3,369.9L88.7,356.7L102,359.8L127.1,339.2L142.1,352ZM98.4,448.9L98.4,448.9L98.4,448.9ZM91,350.2L91,350.2L91,350.2Z", neighbors: "M86.2,660L89.5,656.4L95.1,634.5L89.5,603.2L93.5,579.6L88.1,573.5L102.2,552.4L123.8,540.1L144.8,533L164.2,539.5L172.5,562.3L197,545.9L199.7,555.5L187.2,573.6L176.7,581.7L179.2,602.4L195.1,614.3L199.5,632.8L180.7,660L86.2,660ZM205.5,655.5L205.5,655.5L205.5,655.5ZM138.4,3L138.6,17.3L140.6,29.4L163.5,40.3L174,40.1L173.1,57.7L164.2,53.7L154.3,68.1L138.6,71.2L128.4,61.9L127.9,72.4L116.6,97.5L97.6,74.6L94.3,63.5L72,92.5L42.6,92.2L33.1,79.1L32.6,65.1L19.9,64.4L6.8,80L5.8,64.5L41.8,14.4L43.9,5L57.9,6.8L65.4,-0.9L96,-0.7L103.7,-10.8L125.3,-5.4ZM406.1,60.5L372.4,77.1L372,97.3L358.6,102.9L361,117.4L342.2,117.4L330.3,107.6L323.9,116.6L305.2,119.5L293.6,114.7L299.1,110.8L293.3,97.3L295.7,78.4L286,73.7L298.3,59.3L329,65L348,53.4L384.7,50.5L389.9,40.2L397.2,40.5ZM540,248L522.2,238.1L508.6,221.2L519.9,212.2L510.5,198.3L523.5,194.2L506.9,180.4L506.9,168.3L514.5,149.2L501.4,149.8L506.4,132.2L513.8,128.2L501.4,121.1L497.6,91.9L521.5,79.6L540,81.3L540,248ZM540,273.5L531.3,276.6L526.2,268.6L511.9,292.2L514.2,307.9L497.1,288.3L482.7,278.7L479.6,272.1L479.9,250.9L486.8,247.8L498.9,223.1L508.6,221.2L508.6,221.2L522.2,238.1L540,248L540,273.5ZM331.5,604L331.5,604L331.5,604ZM321.7,595.7L321.7,595.7L321.7,595.7ZM540,81.3L521.5,79.6L497.6,91.9L479.6,101L455.5,99.6L440.2,90.9L415,65.1L406.1,60.5L397.2,40.5L389.9,40.2L403.7,32.2L403.3,10.1L410.2,7.3L407.4,-9.7L427.1,-7.5L429.5,-20L438.1,-20L438.1,-20L453.7,-11L490.7,-12L492.3,-20L540,-20ZM540,428.7L526,416.3L533.3,411.6L540,425.7L540,428.7ZM540,418L539.5,417.1L540,416.9L540,418ZM268.6,-20L273.6,-4.5L272.1,5.6L259.4,-5.3L241.2,-8L240.3,-2.4L222.3,-0.4L194.2,10.1L190.1,3.2L173.1,2L168.6,14.9L147.1,0L138.4,3L138.4,3L125.3,-5.4L103.7,-10.8L96,-0.7L65.4,-0.9L64.5,-20L268.6,-20ZM136.8,259.4L139.7,292.8L125.5,332.7L111,322.3L114,316.5L103.8,304.7L101.8,282.7L107.4,272.7L129.3,265.2L132.2,248.3ZM64.5,-20L65.4,-0.9L65.4,-0.9L57.9,6.8L43.9,5L41.8,14.4L5.8,64.5L6.8,80L19.9,64.4L32.6,65.1L33.1,79.1L42.6,92.2L34.4,104.1L47.7,121L44.8,129.8L27.6,136.4L42.9,158.1L35.7,169.2L37.9,178.5L67.7,192L60.7,208.8L58.6,209.7L56.3,210.7L30.9,229.6L22.4,240.3L7.9,245.4L-19.2,237.2L-20,236.6L-20,-20ZM293.6,114.7L305.2,119.5L323.9,116.6L330.3,107.6L342.2,117.4L361,117.4L358.6,102.9L372,97.3L372.4,77.1L406.1,60.5L415,65.1L440.2,90.9L455.5,99.6L479.6,101L497.6,91.9L501.4,121.1L513.8,128.2L506.4,132.2L501.4,149.8L488.3,138.6L462.7,135.1L455.7,138.6L429.5,133.5L421.5,127.7L406.6,131L397.5,142.3L387.4,132.5L378.2,133.1L376.3,155.5L391.3,171.1L394.5,185L413.6,208.2L435.1,225.8L448.5,247L447,252.4L420.9,228.6L401.4,220.7L385.8,221.9L384.1,214.7L367.2,201.3L352.7,182.8L366.1,181.9L344,158.6L342.5,138.4L321.7,124.4L308.5,151.6L295.5,136.9ZM411.3,249.4L411.3,249.4L411.3,249.4ZM432.1,242.6L412.4,242.8L400.7,238ZM416.4,235L416.4,235L416.4,235ZM356.9,193.1L356.9,193.1L356.9,193.1ZM340.7,144L326.5,137.4L331.6,130.6ZM341.6,155.8L341.6,155.8L341.6,155.8ZM355.2,178.5L355.2,178.5L355.2,178.5ZM355.3,200.6L355.3,200.6L355.3,200.6ZM362.2,197.9L362.2,197.9L362.2,197.9ZM328.5,161.2L321.3,146L323.5,133.7ZM447.9,261.3L447.9,261.3L447.9,261.3ZM479.6,272.1L482.7,278.7L450.2,254.6ZM508.6,221.2L498.9,223.1L486.8,247.8L479.9,250.9L479.6,272.1L450.2,254.6L447,252.4L448.5,247L435.1,225.8L413.6,208.2L394.5,185L391.3,171.1L376.3,155.5L378.2,133.1L387.4,132.5L397.5,142.3L406.6,131L421.5,127.7L429.5,133.5L455.7,138.6L462.7,135.1L488.3,138.6L501.4,149.8L514.5,149.2L506.9,168.3L506.9,180.4L523.5,194.2L510.5,198.3L519.9,212.2ZM429.5,-20L427.1,-7.5L407.4,-9.7L410.2,7.3L403.3,10.1L403.7,32.2L389.9,40.2L384.7,50.5L348,53.4L329,65L298.3,59.3L248.1,49.2L239.7,27.9L200,36.1L195.9,43.9L174,40.1L163.5,40.3L140.6,29.4L138.6,17.3L138.6,17.3L138.4,3L147.1,0L168.6,14.9L173.1,2L190.1,3.2L194.2,10.1L222.3,-0.4L240.3,-2.4L241.2,-8L259.4,-5.3L272.1,5.6L273.6,-4.5L268.6,-20L429.5,-20ZM540,416.9L539.5,417.1L533.8,400.4L519.8,392.1L514.1,369.3L518.8,355.6L518.1,330.6L523.3,312.1L514.2,307.9L514.2,307.9L511.9,292.2L526.2,268.6L531.3,276.6L540,273.5L540,416.9Z", mains: ['Rome', 'Florence', 'Venise', 'Milan', 'Gênes', 'Palerme', 'Naples', 'Turin'] } };
 const PLACE_COORDS = {"Rome": [41.9028, 12.4964], "Florence": [43.7696, 11.2558], "Venise": [45.4408, 12.3155], "Milan": [45.4642, 9.19], "Naples": [40.8518, 14.2681], "Vérone": [45.4384, 10.9916], "Parme": [44.8015, 10.3279], "Ascoli Piceno": [42.8535, 13.5749], "Pérouse": [43.1107, 12.3908], "Lorette": [43.4383, 13.6081], "Cefalù": [38.0388, 14.0227], "Syracuse": [37.0755, 15.2866], "Plaisance": [45.0526, 9.693], "Palerme": [38.1157, 13.3615], "Bologne": [44.4949, 11.3426], "Ferrare": [44.8381, 11.6198], "Pistoia": [43.9336, 10.9175], "Rimini": [44.0678, 12.5695], "Urbino": [43.7262, 12.6365], "Sansepolcro": [43.5707, 12.1411], "Arezzo": [43.4631, 11.8781], "San Severino Marche": [43.2293, 13.1773], "Pise": [43.7228, 10.4017], "Gênes": [44.4056, 8.9463], "Bergame": [45.6983, 9.6773], "Montefalco": [42.8917, 12.6508], "San Gimignano": [43.4677, 11.0432], "Prato": [43.8777, 11.1023], "Mantoue": [45.1564, 10.7914], "Fano": [43.8396, 13.0192], "Volterra": [43.4018, 10.8604], "Sienne": [43.3188, 11.3308], "Castelfranco Veneto": [45.6717, 11.9261], "Asciano": [43.2327, 11.5614], "Lucca": [43.8429, 10.5027], "Lucques": [43.8429, 10.5027], "Città di Castello": [43.4567, 12.2403], "Asolo": [45.8008, 11.9167], "Trescore Balneario": [45.7007, 9.8], "Cingoli": [43.3775, 13.2181], "Saronno": [45.6258, 9.0319], "Colorno": [44.9259, 10.3721], "Poggio a Caiano": [43.8133, 11.0623], "Carmignano": [43.7993, 11.0], "Cortone": [43.2757, 11.9864], "Orvieto": [42.7185, 12.1107], "Maser": [45.8083, 11.9469], "Messine": [38.1938, 15.554], "Trévise": [45.6669, 12.243], "Trevise": [45.6669, 12.243], "Tremezzo": [45.9877, 9.2327], "Faenza": [44.2857, 11.8833], "Modène": [44.6471, 10.9252], "La Verna": [43.7028, 11.9331], "Impruneta": [43.6844, 11.2492], "Padoue": [45.4064, 11.8768], "Ravenne": [44.4184, 12.2035], "Vaglia": [43.9, 11.3], "Turin": [45.0703, 7.6869], "Livourne": [43.5485, 10.3106], "Carrare": [44.0794, 10.0975], "Alcamo": [37.9783, 12.9647], "Rovereto": [45.89, 11.04], "Verbania": [45.9214, 8.5513]};
-const PLACE_COORDS_NORM = Object.fromEntries(Object.entries(PLACE_COORDS).map(([k, v]) => [keyName(k), v]));
+// v372 : toutes les villes d'Italie de plus de 20 000 habitants (GeoNames), sous leur nom italien/anglais et, pour les principales, leur nom français ; les coordonnées saisies à la main plus haut l'emportent
+const PLACE_COORDS_EXTRA = {"Vittoria": [36.952, 14.528], "Trapani": [38.018, 12.536], "Termini Imerese": [37.982, 13.697], "Siracusa": [37.075, 15.287], "Syracuse": [37.075, 15.287], "Selargius": [39.258, 9.163], "Sciacca": [37.507, 13.084], "San Giovanni la Punta": [37.577, 15.094], "San Cataldo": [37.484, 13.985], "Sambiase": [38.967, 16.283], "Rossano Stazione": [39.599, 16.635], "Reggio Calabria": [38.11, 15.661], "Reggio de Calabre": [38.11, 15.661], "Ragusa": [36.926, 14.724], "Raguse": [36.926, 14.724], "Quattromiglia": [39.345, 16.238], "Quartu Sant'Elena": [39.229, 9.25], "Paternò": [37.567, 14.903], "Partinico": [38.047, 13.118], "Palma di Montechiaro": [37.191, 13.766], "Palermo": [38.132, 13.336], "Palerme": [38.132, 13.336], "Pachino": [36.715, 15.09], "Oristano": [39.904, 8.593], "Niscemi": [37.146, 14.394], "Nicastro": [38.971, 16.313], "Monserrato": [39.256, 9.144], "Monreale": [38.081, 13.289], "Modica": [36.859, 14.76], "Misterbianco": [37.518, 15.009], "Milazzo": [38.22, 15.24], "Messina": [38.194, 15.553], "Messine": [38.194, 15.553], "Mazara del Vallo": [37.655, 12.59], "Mascalucia": [37.575, 15.05], "Marsala": [37.799, 12.437], "Licata": [37.103, 13.94], "Lentini": [37.286, 14.997], "Iglesias": [39.309, 8.537], "Giarre": [37.724, 15.182], "Gela": [37.074, 14.24], "Floridia": [37.083, 15.153], "Favara": [37.318, 13.662], "Enna": [37.566, 14.274], "Crotone": [39.081, 17.128], "Cosenza": [39.299, 16.253], "Comiso": [36.949, 14.607], "Catanzaro": [38.882, 16.601], "Catania": [37.492, 15.07], "Catane": [37.492, 15.07], "Castrovillari": [39.816, 16.202], "Castelvetrano": [37.681, 12.792], "Carini": [38.132, 13.183], "Carbonia": [39.165, 8.521], "Canicattì": [37.358, 13.848], "Caltanissetta": [37.49, 14.062], "Caltagirone": [37.238, 14.516], "Cagliari": [39.231, 9.119], "Biancavilla": [37.644, 14.867], "Barcellona Pozzo di Gotto": [38.148, 15.215], "Bagheria": [38.079, 13.512], "Avola": [36.908, 15.139], "Augusta": [37.241, 15.221], "Assemini": [39.291, 8.999], "Alcamo": [37.978, 12.965], "Agrigento": [37.311, 13.577], "Agrigente": [37.311, 13.577], "Adrano": [37.664, 14.833], "Acireale": [37.609, 15.166], "Aci Catena": [37.606, 15.142], "Vomero": [40.843, 14.231], "Voghera": [44.992, 9.012], "Vittorio Veneto": [45.98, 12.301], "Viterbo": [42.419, 12.106], "Viterbe": [42.419, 12.106], "Vimercate": [45.615, 9.368], "Villaricca": [40.92, 14.193], "Vignola": [44.484, 11.011], "Vigevano": [45.314, 8.854], "Vicenza": [45.547, 11.547], "Vicence": [45.547, 11.547], "Viareggio": [43.867, 10.25], "Verona": [45.43, 10.984], "Vérone": [45.43, 10.984], "Vercelli": [45.322, 8.42], "Venice": [45.437, 12.333], "Venise": [45.437, 12.333], "Venaria Reale": [45.126, 7.631], "Velletri": [41.686, 12.778], "Vasto": [42.111, 14.706], "Varese": [45.821, 8.825], "Varèse": [45.821, 8.825], "Valdagno": [45.645, 11.299], "Udine": [46.069, 13.237], "Triggiano": [41.065, 16.925], "Trieste": [45.65, 13.777], "Trezzano sul Naviglio": [45.422, 9.063], "Treviso": [45.667, 12.242], "Trévise": [45.667, 12.242], "Treviglio": [45.521, 9.591], "Trento": [46.068, 11.121], "Trente": [46.068, 11.121], "Trani": [41.277, 16.41], "Tortona": [44.898, 8.864], "Torre del Greco": [40.789, 14.368], "Torre Annunziata": [40.753, 14.453], "Turin": [45.07, 7.687], "Tivoli": [41.96, 12.802], "Thiene": [45.709, 11.48], "Terracina": [41.292, 13.244], "Terni": [42.563, 12.643], "Termoli": [42, 14.994], "Terlizzi": [41.129, 16.545], "Teramo": [42.661, 13.699], "Taranto": [40.464, 17.247], "Tarente": [40.464, 17.247], "Sulmona": [42.049, 13.926], "Sora": [41.718, 13.614], "Somma Vesuviana": [40.873, 14.439], "Soccavo": [40.846, 14.193], "Siena": [43.318, 11.331], "Sienne": [43.318, 11.331], "Seveso": [45.647, 9.143], "Settimo Torinese": [45.139, 7.77], "Sesto San Giovanni": [45.533, 9.226], "Sesto Fiorentino": [43.832, 11.199], "Seriate": [45.685, 9.725], "Seregno": [45.65, 9.205], "Senigallia": [43.716, 13.209], "Senago": [45.576, 9.126], "Segrate": [45.492, 9.298], "Secondigliano": [40.9, 14.267], "Schio": [45.713, 11.357], "Scandicci": [43.754, 11.188], "Scafati": [40.76, 14.537], "Savona": [44.309, 8.477], "Savone": [44.309, 8.477], "Sassuolo": [44.543, 10.785], "Sassari": [40.726, 8.556], "Sarzana": [44.112, 9.962], "Saronno": [45.625, 9.035], "Sarno": [40.807, 14.622], "Santeramo in Colle": [40.792, 16.759], "Sant'Antimo": [40.942, 14.235], "Sant'Anastasia": [40.868, 14.402], "Santa Maria Capua Vetere": [41.082, 14.253], "San Severo": [41.686, 15.381], "San Sebastiano": [45.652, 10.257], "San Remo": [43.817, 7.777], "San Miniato Basso": [43.693, 10.841], "San Lazzaro": [44.471, 11.409], "San Giuseppe Vesuviano": [40.836, 14.505], "San Giuliano Milanese": [45.394, 9.291], "San Giovanni Rotondo": [41.706, 15.728], "San Giovanni Lupatoto": [45.382, 11.045], "San Giovanni a Teduccio": [40.838, 14.306], "San Giorgio a Cremano": [40.833, 14.342], "San Donato Milanese": [45.41, 9.268], "San Donà di Piave": [45.63, 12.568], "San Benedetto del Tronto": [42.957, 13.877], "Salerno": [40.675, 14.793], "Salerne": [40.675, 14.793], "Ruvo di Puglia": [41.118, 16.484], "Rozzano": [45.382, 9.156], "Rovigo": [45.07, 11.79], "Rovereto": [45.89, 11.041], "Rome": [41.892, 12.511], "Rivoli": [45.071, 7.515], "Rimini": [44.058, 12.565], "Rieti": [42.405, 12.857], "Riccione": [43.999, 12.657], "Rho": [45.532, 9.04], "Reggio nell'Emilia": [44.698, 10.631], "Reggio d'Émilie": [44.698, 10.631], "Ravenna": [44.413, 12.201], "Ravenne": [44.413, 12.201], "Rapallo": [44.35, 9.228], "Qualiano": [40.919, 14.154], "Putignano": [40.851, 17.122], "Prato": [43.88, 11.097], "Pozzuoli": [40.844, 14.095], "Pouzzoles": [40.844, 14.095], "Potenza": [40.642, 15.808], "Posillipo": [40.813, 14.2], "Porto Torres": [40.834, 8.405], "Porto Sant'Elpidio": [43.253, 13.76], "Civitanova Marche": [43.305, 13.721], "Portici": [40.816, 14.337], "Pordenone": [45.957, 12.661], "Ponticelli": [40.854, 14.33], "Pompei": [40.746, 14.497], "Pomigliano d'Arco": [40.91, 14.383], "Pomezia": [41.669, 12.501], "Poggioreale": [40.865, 14.289], "Poggibonsi": [43.471, 11.148], "Pistoia": [43.931, 10.924], "Piscinola": [40.893, 14.234], "Pisa": [43.709, 10.404], "Pise": [43.709, 10.404], "Piombino": [42.926, 10.526], "Pioltello": [45.501, 9.331], "Pinerolo": [44.885, 7.331], "Pianura": [40.859, 14.173], "Piacenza": [45.052, 9.693], "Plaisance": [45.052, 9.693], "Pescara": [42.458, 14.203], "Pesaro": [43.909, 12.916], "Perugia": [43.112, 12.389], "Pérouse": [43.112, 12.389], "Pavia": [45.192, 9.159], "Pavie": [45.192, 9.159], "Parma": [44.799, 10.326], "Parme": [44.799, 10.326], "Parabiago": [45.56, 8.945], "Palo del Colle": [41.056, 16.703], "Pagani": [40.742, 14.614], "Padova": [45.408, 11.886], "Padoue": [45.408, 11.886], "Paderno Dugnano": [45.569, 9.165], "Ottaviano": [40.852, 14.478], "Ostuni": [40.729, 17.577], "Orbassano": [45.005, 7.538], "Olbia": [40.923, 9.498], "Nuoro": [40.32, 9.326], "Novi Ligure": [44.762, 8.787], "Novara": [45.447, 8.621], "Novare": [45.447, 8.621], "Nova Milanese": [45.589, 9.198], "Nola": [40.926, 14.528], "Noicattaro": [41.034, 16.99], "Nocera Superiore": [40.742, 14.674], "Nocera Inferiore": [40.745, 14.645], "Nichelino": [45, 7.653], "Nettuno": [41.458, 12.664], "Nardò": [40.18, 18.032], "Naples": [40.852, 14.268], "Mugnano di Napoli": [40.909, 14.21], "Muggiò": [45.589, 9.228], "Monza": [45.58, 9.272], "Montesilvano Marina": [42.511, 14.145], "Monterotondo": [42.052, 12.62], "Montecchio Maggiore-Alte Ceccato": [45.504, 11.412], "Montebelluna": [45.775, 12.049], "Monopoli": [40.949, 17.297], "Monfalcone": [45.805, 13.533], "Mondragone": [41.114, 13.892], "Mondovì": [44.396, 7.818], "Moncalieri": [44.999, 7.682], "Molfetta": [41.2, 16.599], "Mola di Bari": [41.06, 17.09], "Mogliano Veneto": [45.556, 12.243], "Modugno": [41.084, 16.783], "Modena": [44.648, 10.925], "Modène": [44.648, 10.925], "Mira Taglio": [45.435, 12.129], "Milan": [45.464, 9.19], "Miano": [40.888, 14.253], "Mestre": [45.492, 12.245], "Mesagne": [40.559, 17.808], "Merano": [46.668, 11.16], "Melito di Napoli": [40.919, 14.231], "Meda": [45.661, 9.153], "Matera": [40.666, 16.605], "Massafra": [40.586, 17.116], "Massa": [44.035, 10.139], "Martina Franca": [40.704, 17.338], "Marino": [41.77, 12.659], "Marina di Carrara": [44.038, 10.041], "Marigliano": [40.925, 14.456], "Mariano Comense": [45.697, 9.182], "Marcianise": [41.031, 14.299], "Marano di Napoli": [40.897, 14.188], "Mantova": [45.16, 10.798], "Mantoue": [45.16, 10.798], "Manfredonia": [41.631, 15.919], "Manduria": [40.399, 17.637], "Magenta": [45.465, 8.885], "Maddaloni": [41.036, 14.382], "Macerata": [43.298, 13.453], "Lugo": [44.421, 11.911], "Lucera": [41.505, 15.339], "Lucca": [43.844, 10.504], "Lucques": [43.844, 10.504], "Lodi": [45.31, 9.501], "Livorno": [43.544, 10.326], "Livourne": [43.544, 10.326], "Lissone": [45.612, 9.24], "Limbiate": [45.6, 9.125], "Lido di Ostia": [41.732, 12.277], "Legnano": [45.598, 8.915], "Legnago": [45.194, 11.302], "Lecco": [45.856, 9.397], "Lecce": [40.355, 18.172], "Latina": [41.466, 12.904], "La Spezia": [44.103, 9.824], "L'Aquila": [42.351, 13.4], "Lanciano": [42.227, 14.39], "Lainate": [45.572, 9.027], "Ladispoli": [41.951, 12.075], "Ivrea": [45.467, 7.876], "Pallanza-Intra-Suna": [45.938, 8.571], "Imperia": [43.889, 8.039], "Imola": [44.359, 11.713], "Jesi": [43.521, 13.244], "Guidonia": [41.992, 12.719], "Grugliasco": [45.065, 7.58], "Grottaglie": [40.537, 17.437], "Grosseto": [42.763, 11.109], "Gravina in Puglia": [40.817, 16.419], "Gragnano": [40.689, 14.52], "Gorizia": [45.941, 13.622], "Giussano": [45.7, 9.209], "Giulianova": [42.754, 13.966], "Giugliano in Campania": [40.928, 14.202], "Gioia del Colle": [40.8, 16.923], "Genzano di Roma": [41.707, 12.689], "Genoa": [44.405, 8.944], "Gênes": [44.405, 8.944], "Garbagnate Milanese": [45.574, 9.075], "Gallarate": [45.66, 8.792], "Fuorigrotta": [40.833, 14.2], "Frosinone": [41.64, 13.341], "Frattamaggiore": [40.941, 14.276], "Frascati": [41.809, 12.679], "Francavilla Fontana": [40.531, 17.585], "Francavilla al Mare": [42.422, 14.282], "Formigine": [44.573, 10.847], "Formia": [41.256, 13.609], "Forlì": [44.222, 12.041], "Fondi": [41.358, 13.427], "Follonica": [42.928, 10.765], "Foligno": [42.955, 12.703], "Foggia": [41.458, 15.552], "Fiumicino-Isola Sacra": [41.771, 12.237], "Florence": [43.779, 11.246], "Fidenza": [44.867, 10.06], "Ferrara": [44.838, 11.621], "Ferrare": [44.838, 11.621], "Fasano": [40.836, 17.36], "Fano": [43.841, 13.017], "Falconara Marittima": [43.626, 13.4], "Faenza": [44.29, 11.879], "Fabriano": [43.339, 12.903], "Ercolano": [40.808, 14.35], "Empoli": [43.718, 10.948], "Eboli": [40.617, 15.057], "Desio": [45.618, 9.202], "Desenzano del Garda": [45.471, 10.536], "Dalmine": [45.649, 9.606], "Cuneo": [44.391, 7.548], "Coni": [44.391, 7.548], "Cremona": [45.133, 10.021], "Crémone": [45.133, 10.021], "Crema": [45.363, 9.682], "Corsico": [45.431, 9.111], "Cornaredo": [45.501, 9.027], "Corato": [41.152, 16.411], "Copertino": [40.268, 18.054], "Conversano": [40.968, 17.113], "Conegliano": [45.888, 12.302], "Como": [45.808, 9.083], "Côme": [45.808, 9.083], "Cologno Monzese": [45.53, 9.278], "Collegno": [45.079, 7.567], "Colleferro": [41.727, 13.005], "Civitavecchia": [42.093, 11.797], "Città di Castello": [43.466, 12.238], "Cisterna di Latina": [41.591, 12.828], "Cinisello Balsamo": [45.558, 9.215], "Ciampino": [41.801, 12.602], "Chivasso": [45.191, 7.89], "Chioggia": [45.219, 12.278], "Chieti": [42.348, 14.165], "Chieri": [45.011, 7.821], "Chiavari": [44.318, 9.322], "Cesena": [44.139, 12.243], "Cesano Maderno": [45.629, 9.152], "Cervia": [44.262, 12.348], "Cernusco sul Naviglio": [45.525, 9.333], "Cerignola": [41.265, 15.896], "Cecina": [43.306, 10.517], "Cava Dè Tirreni": [40.7, 14.708], "Castel Volturno": [41.033, 13.944], "Castellammare di Stabia": [40.702, 14.487], "Castelfranco Veneto": [45.671, 11.928], "Cassino": [41.486, 13.828], "Casoria": [40.908, 14.293], "Caserta": [41.073, 14.332], "Caserte": [41.073, 14.332], "Cascina": [43.676, 10.555], "Casalnuovo di Napoli": [40.91, 14.342], "Casale Monferrato": [45.133, 8.453], "Casalecchio di Reno": [44.476, 11.275], "Casal di Principe": [41.01, 14.13], "Carrara": [44.079, 10.098], "Carrare": [44.079, 10.098], "Carpi Centro": [44.782, 10.878], "Carmagnola": [44.85, 7.72], "Cardito": [40.946, 14.3], "Capannori": [43.842, 10.573], "Cantù": [45.741, 9.131], "Canosa di Puglia": [41.22, 16.068], "Campobasso": [41.559, 14.667], "Campi Bisenzio": [43.825, 11.13], "Camaiore": [43.943, 10.298], "Caivano": [40.958, 14.306], "Busto Arsizio": [45.611, 8.849], "Brugherio": [45.553, 9.299], "Brindisi": [40.632, 17.936], "Bresso": [45.538, 9.189], "Brescia": [45.536, 10.215], "Bra": [44.698, 7.851], "Boscoreale": [40.773, 14.481], "Borgomanero": [45.699, 8.462], "Bolzano": [46.491, 11.34], "Bologna": [44.494, 11.339], "Bologne": [44.494, 11.339], "Bollate": [45.546, 9.121], "Bitonto": [41.11, 16.691], "Bisceglie": [41.243, 16.501], "Biella": [45.563, 8.058], "Bergamo": [45.696, 9.667], "Bergame": [45.696, 9.667], "Benevento": [41.131, 14.778], "Bénévent": [41.131, 14.778], "Belluno": [46.143, 12.216], "Battipaglia": [40.609, 14.982], "Bassano del Grappa": [45.767, 11.727], "Barra": [40.843, 14.318], "Barletta": [41.314, 16.282], "Bari": [41.121, 16.87], "Bagnoli": [40.813, 14.168], "Bacoli": [40.797, 14.073], "Avezzano": [42.029, 13.426], "Aversa": [40.973, 14.207], "Avellino": [40.915, 14.791], "Asti": [44.902, 8.208], "Ascoli Piceno": [42.854, 13.574], "Arzignano": [45.52, 11.334], "Arzano": [40.91, 14.265], "Arezzo": [43.463, 11.881], "Aprilia": [41.595, 12.654], "Aosta": [45.738, 7.317], "Aoste": [45.738, 7.317], "Anzio": [41.453, 12.622], "Angri": [40.738, 14.571], "Andria": [41.231, 16.298], "Ancona": [43.594, 13.503], "Ancône": [43.594, 13.503], "Altamura": [40.827, 16.55], "Alghero": [40.56, 8.32], "Alessandria": [44.909, 8.61], "Alexandrie": [44.909, 8.61], "Albano Laziale": [41.727, 12.659], "Alba": [44.7, 8.035], "Afragola": [40.923, 14.309], "Acquaviva delle Fonti": [40.897, 16.843], "Acilia-Castel Fusano-Ostia Antica": [41.763, 12.331], "Acerra": [40.945, 14.371], "Abbiategrasso": [45.398, 8.917], "Spinea-Orgnano": [45.491, 12.155], "Verbania": [45.921, 8.552], "Lumezzane": [45.648, 10.265], "Guidonia Montecelio": [41.994, 12.722], "Lamezia Terme": [38.963, 16.309], "Cassano Magnago": [45.672, 8.827], "San Nicola la Strada": [41.052, 14.333], "Quarto": [40.878, 14.144], "Orta di Atella": [40.964, 14.269], "Volla": [40.874, 14.341], "Gravina di Catania": [37.561, 15.063], "Cesano Boscone": [45.442, 9.094], "Tor Lupara": [41.998, 12.618], "Casal Palocco": [41.748, 12.347], "Marina di Ardea-Tor San Lorenzo": [41.554, 12.541], "San Paolo": [41.125, 16.793], "Monterusciello": [40.869, 14.083], "Romano Banco": [45.423, 9.107], "Casa Santa": [38.025, 12.548], "Stella": [40.86, 14.252], "San Carlo All'Arena": [40.865, 14.263], "Chiaia": [40.833, 14.227], "Chiaiano": [40.881, 14.208], "Arenella": [40.857, 14.223], "Avvocata": [40.854, 14.243], "Montecalvario": [40.844, 14.246], "Scampia": [40.903, 14.237], "San Lorenzo": [40.857, 14.265]};
+const PLACE_COORDS_NORM = Object.fromEntries([...Object.entries(PLACE_COORDS_EXTRA), ...Object.entries(PLACE_COORDS)].map(([k, v]) => [keyName(k), v]));
 function normaliseRows(rows) {
   return rows.map((row, rowIndex) => {
     // "image de l oeuvre" : nom de colonne du nouveau modèle ŒUVRES (restructuration V11, fichier
@@ -4553,11 +4555,12 @@ function normaliseRows(rows) {
     const isGhostHeaderRow = (prenomKey && keyName(prenom) === keyName(prenomKey) && patronymeKey && keyName(patronyme) === keyName(patronymeKey))
       || (titreFrKey && keyName(title) === keyName(titreFrKey));
     if (isGhostHeaderRow) return null;
+    const placeImg = placeImagesFor(ville, lieuPrecisValue);   // v373
     return {
       image: String(row[imageKey] || '').trim(), artist, prenom, patronyme, surnomFr, surnomOrig,
       date: String(row[dateKey] || '').trim(), location, ville, pays: paysKey ? String(row[paysKey] || '').trim() : '', lieuPrecis: lieuPrecisValue, title, cycle, titleOriginal,
       associates, artistDates, materials, nature, natureAll: natureFull, materialsPhrase, hauteur, longueur, profondeur, nationality, niveau,
-      artistImage, artistImageCaption, artistVoice, locationImage, locationImageInt, subLocationImage, cycleImage, cycleImage2, cycleCaption1, cycleCaption2, cycleSay1, cycleSay2, lieuInitial, commanditaire, histoire, histoire1, histoire2, histoireImage, bio, workText, mapCard, birthCity,
+      artistImage, artistImageCaption, artistVoice, locationImage: locationImage || placeImg.ext, locationImageInt: locationImageInt || placeImg.int, subLocationImage, cycleImage, cycleImage2, cycleCaption1, cycleCaption2, cycleSay1, cycleSay2, lieuInitial, commanditaire, histoire, histoire1, histoire2, histoireImage, bio, workText, mapCard, birthCity,
       row: rowIndex + 2,
       ...(masterRow && masterRow._light ? { _mr: masterRow } : {})   // v261 : fichier maître léger : les textes arrivent plus tard (voir ensureWorkTexts)
     };
@@ -9560,6 +9563,7 @@ $('excel-file')?.addEventListener('change', async (event) => {
     if (!window.XLSX) throw new Error('Le module de lecture Excel n’a pas été chargé. Vérifiez votre connexion Internet et rechargez la page.');
     const data = await file.arrayBuffer(); const book = XLSX.read(data, { type: 'array' }); const rows = XLSX.utils.sheet_to_json(book.Sheets[book.SheetNames[0]], { defval: '' });
     await loadArtistListIfNeeded(); // même raison que dans fetchQuizRows : un fichier importé au nouveau format a besoin du fichier maître pour la jointure artiste
+    await loadPlaceImagesIfNeeded();
     const questions = normaliseRows(rows); if (!questions.length) throw new Error('Aucune question utilisable n’a été trouvée dans le premier onglet.');
     state.selectedFieldKeys = chosenKeys;
     state.mode = 'normal';
@@ -10257,6 +10261,41 @@ async function ensureWorkTexts(rows) {
   const masters = [...new Set(todo.map((w) => w._mr))];
   await Promise.all(masters.map((m) => ensureRowTexts(m)));
   todo.forEach((w) => { const m = w._mr; if (!m._textsReady) return; w.bio = String(m['Bio'] || '').trim(); w.workText = deriveWorkText(m, w.title, w.location, w.ville); w._txDone = true; });
+}
+// v373 (retour Stéphane : « chaque fiche d'œuvre conservée dans une ville italienne doit avoir ses images de lieu ») : fichier quizzes/lieux-de-conservation.xlsx,
+// UNE ligne par lieu (colonnes Ville, Lieu précis de conservation, Image du lieu – extérieur, Image du lieu – intérieur, Statut). Les images sont appliquées
+// automatiquement à toutes les œuvres de ce lieu ; si l'œuvre a ses propres images dans son fichier, ce sont celles-là qui passent d'abord.
+let PLACE_IMAGES = null; let placeImagesPromise = null;
+function loadPlaceImagesIfNeeded() {
+  if (placeImagesPromise) return placeImagesPromise;
+  placeImagesPromise = (async () => {
+    const map = new Map();
+    try {
+      if (!window.XLSX) { placeImagesPromise = null; return map; }
+      const response = await fetch(`quizzes/lieux-de-conservation.xlsx?v=${DATA_CACHE_BUST}`);
+      if (!response.ok) throw new Error('fichier absent');
+      const book = XLSX.read(await response.arrayBuffer(), { type: 'array' });
+      const rows = XLSX.utils.sheet_to_json(book.Sheets[book.SheetNames[0]], { defval: '' });
+      rows.forEach((row) => {
+        const vk = findColumn(row, ['ville', 'ville de conservation']); const lk = findColumn(row, ['lieu precis', 'lieu precis de conservation', 'lieu de conservation', 'lieu']);
+        const ek = findColumn(row, ['image du lieu exterieur', 'image exterieur', 'image exterieure', 'exterieur', 'image 1 du lieu']);
+        const ik = findColumn(row, ['image du lieu interieur', 'image interieur', 'image interieure', 'interieur', 'image 2 du lieu']);
+        const sk = findColumn(row, ['statut', 'etat']);
+        if (!vk || !lk) return;
+        if (sk && /^(refus|rejet|ignor|non)/.test(keyName(row[sk]))) return;   // image écartée par Stéphane : on ne l'utilise pas
+        const ext = ek ? String(row[ek] || '').trim() : ''; const int = ik ? String(row[ik] || '').trim() : '';
+        if (!ext && !int) return;
+        map.set(`${keyName(row[vk])}|${keyName(row[lk])}`, { ext, int });
+      });
+    } catch (e) { /* fichier absent ou illisible : aucune image de lieu automatique, aucune erreur */ }
+    PLACE_IMAGES = map; return map;
+  })();
+  return placeImagesPromise;
+}
+function placeImagesFor(ville, lieu) {
+  const none = { ext: '', int: '' };
+  if (!PLACE_IMAGES || !ville || !lieu) return none;
+  return PLACE_IMAGES.get(`${keyName(ville)}|${keyName(lieu)}`) || none;
 }
 let artistListPromise = null;
 function loadArtistListIfNeeded() {
@@ -13397,7 +13436,10 @@ function impLinkedSegment(work, keys) {
     }
     // l'image du sous-lieu arrive à la 2e phrase (zoom arrière : œuvre, puis sous-lieu, puis lieu)
     offsets.title = 0; offsets.artist = 0; offsets.date = offsets.materiaux ?? offsets.dimensions ?? 0;
-    return { text: parts.join(' '), offsets };
+    // v371 : où la voix « arrive » à chaque rubrique (pour écrire le texte au même moment) ; indéfini = non repéré
+    const fullText = parts.join(' '); const ixOf = (n) => { if (!n) return undefined; const k = fullText.indexOf(n); return k >= 0 ? k : undefined; };
+    const textOffsets = { artist: ixOf(A), title: ixOf(winfo.desig) ?? ixOf(T), date: ixOf(D) ?? ixOf(rawD), materiaux: offsets.materiaux, dimensions: offsets.dimensions };
+    return { text: fullText, offsets, textOffsets };
   }
   if ((has('histoire') || has('histoire2')) && work.histoire) {   // v367 : le paragraphe rédigé se lit tel quel ; v369 : une partie à la fois (1re / 2e)
     const t = String(has('histoire2') ? work.histoire2 : work.histoire1).replace(/\s+/g, ' ').trim();
@@ -15276,6 +15318,19 @@ function impShowCurrent() {
   $('imp-correction-details').innerHTML = fields.map((f) =>
     `<span class="correction-label">${f.label}</span><span class="correction-value" id="imp-val-${f.key}"></span>`
   ).join('') + moreHtml;
+  const voiceTextOn = !!(impAudioOn && window.speechSynthesis);   // v371 : voix active → le texte se fait au rythme de la voix ; sinon, ancien rythme par minuteur
+  // v371 (retour Stéphane : « que le texte s'écrive plus lentement, au rythme de la voix, pour le titre, la date, etc. ») : écriture d'une rubrique, mot après mot sur revealMs millisecondes (0 = d'un coup)
+  function impWriteField(f, revealMs) {
+    const el = $(`imp-val-${f.key}`);
+    if (!el || el.dataset.writtenFor === String(impRunId)) return;
+    el.dataset.writtenFor = String(impRunId);
+    if (f.key === 'dimensions' || f.key === 'title' || f.key === 'artist' || f.key === 'location' || f.key === 'materiaux' || f.key === 'cycle') el.innerHTML = f.value; else el.textContent = f.value;
+    if (revealMs > 0) impWrapWords(el, revealMs, impRunId);
+    el.classList.add('written');
+    if (f.key === 'artist') { { const nb = $('imp-artist-name-button'); nb?.addEventListener('click', () => openImpArtistBio(work)); nb?.addEventListener('keydown', (e) => { if (e.target === nb && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openImpArtistBio(work); } }); } $('imp-speaker-bio')?.addEventListener('click', (e) => { e.stopPropagation(); openImpArtistBio(work, true); }); }
+    if (f.key === 'title') { $('imp-speaker-work')?.addEventListener('click', () => openImpWorkText(work)); }
+    if (f.key === 'materiaux') { el.querySelectorAll('.imp-topic-btn').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); openImpTopicText(work, b.dataset.topic); })); }
+  }
   const moreFlags = { txt: false, voice: false };
   const tryShowMore = () => { if (moreFlags.txt && moreFlags.voice) $('imp-more')?.classList.add('written'); };
   document.querySelectorAll('#imp-more .imp-more-btn').forEach((b) => b.addEventListener('click', (e) => {
@@ -15324,8 +15379,8 @@ function impShowCurrent() {
   const latePlan = [];
   let cycleEarlyDone = false;
   // v370 : présentation du lieu (carte + photos extérieur / intérieur) quand la carte du pays existe, que la ville est localisée et qu'au moins une photo est fournie
-  const placeOn = !!(placeMapSvg(work) && (work.locationImage || work.locationImageInt));
-  const placeUrl = work.locationImage || work.locationImageInt;
+  const placeOn = !!placeMapSvg(work);   // v371 : la carte s'affiche même sans photo (le pays et la ville suffisent)
+  const placeUrl = work.locationImage || work.locationImageInt || (placeOn ? 'carte' : '');
   const showPlan = (pl) => { if (pl.place) impShowPlaceCard(work); else impShowFlowImage(pl.url, ''); };
   [[work.subLocationImage, ['date', 'materiaux', 'dimensions', 'location', 'histoire', 'histoire2']], [hasHistSeg ? '' : placeUrl, ['location', 'dimensions'], placeOn], [work.histoireImage, ['histoire2']]].forEach(([url, keys, place]) => {
     if (!url) return;
@@ -15347,8 +15402,8 @@ function impShowCurrent() {
     }
   }
   if (placeOn && work.locationImageInt) { try { new Image().src = imageSourceSized(work.locationImageInt, 900); } catch (e) { /* ignoré */ } }
-  latePlan.forEach((pl) => { try { const im = new Image(); im.src = imageSourceSized(pl.url, 900); } catch (e) { /* ignoré */ } });
-  stageImgPlan.forEach((pl) => { try { const im = new Image(); im.src = imageSourceSized(pl.url, 900); } catch (e) { /* ignoré */ } });   // v221 : images de lieu préchargées, pour qu'elles soient prêtes à l'heure
+  latePlan.forEach((pl) => { if (pl.url === 'carte') return; try { const im = new Image(); im.src = imageSourceSized(pl.url, 900); } catch (e) { /* ignoré */ } });
+  stageImgPlan.forEach((pl) => { if (pl.url === 'carte') return; try { const im = new Image(); im.src = imageSourceSized(pl.url, 900); } catch (e) { /* ignoré */ } });   // v221 : images de lieu préchargées, pour qu'elles soient prêtes à l'heure
   // v76 (retour Stéphane 29/09 : « le commentaire arrive après l'image, ça devrait être l'inverse —
   // la voix doit d'abord lire le commentaire, l'image n'apparaît que 3-4 secondes après, doucement »)
   // : la bascule d'image (Lieu/Ensemble) ne dépend plus du tout du rythme STAGGER du texte affiché —
@@ -15461,6 +15516,30 @@ function impShowCurrent() {
     };
     // v369 (retour Stéphane : « le texte de l'histoire arrivait d'un seul bloc ; il faut qu'il apparaisse au fur et à mesure, au rythme de la voix ») :
     // le paragraphe est écrit phrase après phrase, chaque phrase au moment où la voix l'atteint (position de la voix si la synthèse la donne, sinon estimation à ~8,5 caractères par seconde).
+    // v371 : écriture des autres rubriques (auteur, titre, date, matériaux, dimensions, ensemble, lieu…) au rythme de la voix : chaque rubrique commence à s'écrire quand la voix y arrive, et se termine avec son passage
+    let finishFields = () => {};
+    const plainFields = segment.filter((f) => f.key !== 'histoire' && f.key !== 'histoire2');
+    if (plainFields.length && voiceTextOn) {
+      const Tn = Math.max(1, text.length); const estTotalMs = (Tn / 8.5) * 1000;
+      const lens = plainFields.map((f) => String(f.spoken || f.value || '').length + 3); const lenSum = lens.reduce((a, b) => a + b, 0) || 1;
+      let cumLen = 0; let prevSt = -0.03;
+      const starts = plainFields.map((f, k) => {
+        const to = linkedSeg && linkedSeg.textOffsets && linkedSeg.textOffsets[f.key];
+        let st = to !== undefined ? to / Tn : cumLen / lenSum; cumLen += lens[k];
+        st = k === 0 ? 0 : Math.min(0.92, Math.max(st, prevSt + 0.03)); prevSt = st; return st;   // la 1re rubrique s'écrit dès le début de la voix
+      });
+      const started = new Array(plainFields.length).fill(false);
+      const startField = (k) => {
+        if (started[k] || myRunStage !== impRunId) return; started[k] = true;
+        const end = k + 1 < starts.length ? starts[k + 1] : 1;
+        impWriteField(plainFields[k], Math.min(6000, Math.max(500, Math.round((end - starts[k]) * estTotalMs * 0.85))));
+      };
+      let sawB2 = false;
+      starts.forEach((st, k) => { if (st <= 0.001) startField(k); else impTimers.push(setTimeout(() => { if (!sawB2) startField(k); }, Math.round(st * estTotalMs) + 300)); });
+      const prevOpts2 = midStageOpts;
+      midStageOpts = { onBoundary: (ci, len) => { if (prevOpts2 && prevOpts2.onBoundary) prevOpts2.onBoundary(ci, len); sawB2 = true; const fr = ci / Math.max(1, len); starts.forEach((st, k) => { if (st <= fr + 0.005) startField(k); }); } };
+      finishFields = () => starts.forEach((st, k) => startField(k));
+    }
     let revealAll = () => {};
     const histField = segment.find((f) => f.key === 'histoire' || f.key === 'histoire2');
     const voiceOn = !!(impAudioOn && window.speechSynthesis);
@@ -15483,7 +15562,7 @@ function impShowCurrent() {
       }
     }
     impSpeak(text, () => {
-      const proceed = () => { revealAll(); if (ensembleChain && myRunStage === impRunId) impEnsembleChain(flowImages, myRunStage, afterSegment); else afterSegment(); };
+      const proceed = () => { revealAll(); finishFields(); if (ensembleChain && myRunStage === impRunId) impEnsembleChain(flowImages, myRunStage, afterSegment); else afterSegment(); };
       if (waitNoVoiceMs) impTimers.push(setTimeout(proceed, waitNoVoiceMs)); else proceed();
     }, false, midStageOpts);
   }
@@ -15504,19 +15583,8 @@ function impShowCurrent() {
   fields.forEach((f, i) => {
     const textDelay = 400 + i * STAGGER;
     if (f.key === 'histoire' || f.key === 'histoire2') return;   // v369 : écrit phrase par phrase au rythme de la voix (voir impSpeakSegment)
-    impTimers.push(setTimeout(() => {
-      const el = $(`imp-val-${f.key}`);
-      if (el) {
-        if (f.key === 'dimensions' || f.key === 'title' || f.key === 'artist' || f.key === 'location' || f.key === 'materiaux' || f.key === 'cycle') el.innerHTML = f.value; else el.textContent = f.value;   // v360 : « cycle » (Ensemble) contient déjà son HTML (italique + guillemets) : il ne doit plus s'afficher en toutes lettres ; v366 : le « else » avait été avalé par ce commentaire (date, commanditaire et lieu initial restaient vides)
-        el.classList.add('written');
-        // v76 : le bouton nom-d'artiste cliquable (voir plus haut) est réinjecté à chaque œuvre avec
-        // le reste du HTML de la rubrique — son écouteur de clic doit donc être rattaché à chaque
-        // fois, l'ancien élément (et son écouteur) ayant disparu avec l'ancien innerHTML.
-        if (f.key === 'artist') { { const nb = $('imp-artist-name-button'); nb?.addEventListener('click', () => openImpArtistBio(work)); nb?.addEventListener('keydown', (e) => { if (e.target === nb && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openImpArtistBio(work); } }); } $('imp-speaker-bio')?.addEventListener('click', (e) => { e.stopPropagation(); openImpArtistBio(work, true); }); }
-        if (f.key === 'title') { $('imp-speaker-work')?.addEventListener('click', () => openImpWorkText(work)); }
-        if (f.key === 'materiaux') { el.querySelectorAll('.imp-topic-btn').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); openImpTopicText(work, b.dataset.topic); })); }
-      }
-    }, textDelay));
+    if (voiceTextOn) return;   // v371 : écrit au rythme de la voix (voir impSpeakSegment)
+    impTimers.push(setTimeout(() => impWriteField(f, 0), textDelay));
   });
 
 }
@@ -15537,7 +15605,7 @@ function impShowCurrent() {
 // v370 : carte du pays (SVG) avec les villes principales en gris et la ville du lieu de conservation d'une autre couleur ; '' si le pays n'a pas de carte ou si la ville n'est pas localisée
 function placeMapSvg(work) {
   try {
-    const cm = COUNTRY_MAPS[workCountryKey(work)]; if (!cm) return '';
+    const cm = COUNTRY_MAPS[workCountryKey(work) || (PLACE_COORDS_NORM[keyName(work.ville)] ? 'italienne' : '')]; if (!cm) return '';   // v372 : une ville italienne absente de la table des drapeaux (CITY_TO_COUNTRY) a quand même sa carte
     const here = PLACE_COORDS_NORM[keyName(work.ville)]; if (!here) return '';
     const pr = (c) => ({ x: cm.tx + cm.k * (c[1] * Math.PI / 180), y: cm.ty - cm.k * Math.log(Math.tan(Math.PI / 4 + (c[0] * Math.PI / 180) / 2)) });
     const hp = pr(here); const hereKey = keyName(work.ville);
@@ -15559,10 +15627,28 @@ function impHidePlaceCard() { const c = $('imp-place-card'); if (c) { c.classLis
 function impShowPlaceCard(work) {
   const card = $('imp-place-card'); if (!card) return;
   const imgs = [[work.locationImage, 'Extérieur'], [work.locationImageInt, 'Intérieur']].filter((x) => x[0]);
-  card.innerHTML = `<div class="pc-map">${placeMapSvg(work)}</div><div class="pc-photos">${imgs.map(([u, l]) => `<figure class="pc-photo"><img src="${escapeHtml(imageSourceSized(u, 900))}" alt="${l}" /><figcaption>${l}</figcaption></figure>`).join('')}</div>`;
+  card.classList.toggle('pc-nophoto', !imgs.length);
+  card.innerHTML = `<div class="pc-map">${placeMapSvg(work)}</div>${imgs.length ? '<div class="pc-photos">' : ''}${imgs.map(([u, l]) => `<figure class="pc-photo"><img src="${escapeHtml(imageSourceSized(u, 900))}" alt="${l}" /><figcaption>${l}</figcaption></figure>`).join('')}${imgs.length ? '</div>' : ''}`;
   card.classList.remove('hidden'); void card.offsetWidth; card.classList.add('visible');
   const my = impRunId;
   card.querySelectorAll('.pc-photo').forEach((f, k) => impTimers.push(setTimeout(() => { if (my === impRunId) f.classList.add('pc-in'); }, 1200 + k * 2200)));
+}
+// v371 : enveloppe chaque mot d'un élément dans un <span> d'abord transparent, révélé l'un après l'autre sur durationMs (le HTML — drapeau, bouton du nom, italique — est conservé)
+function impWrapWords(el, durationMs, runId) {
+  const spans = [];
+  const walk = (node) => {
+    [...node.childNodes].forEach((ch) => {
+      if (ch.nodeType === 3) {
+        const parts = ch.nodeValue.split(/(\s+)/); if (!parts.some((p) => p.trim())) return;
+        const frag = document.createDocumentFragment();
+        parts.forEach((p) => { if (!p) return; if (/^\s+$/.test(p)) frag.appendChild(document.createTextNode(p)); else { const sp = document.createElement('span'); sp.className = 'rw'; sp.textContent = p; frag.appendChild(sp); spans.push(sp); } });
+        ch.parentNode.replaceChild(frag, ch);
+      } else if (ch.nodeType === 1 && !/^(SCRIPT|STYLE)$/.test(ch.tagName)) walk(ch);
+    });
+  };
+  walk(el);
+  const n = spans.length; if (!n) return;
+  spans.forEach((sp, i) => impTimers.push(setTimeout(() => { if (runId === impRunId) sp.classList.add('on'); }, Math.round((i / n) * durationMs))));
 }
 // v369 : découpe un paragraphe en phrases (puis en morceaux de ~170 caractères au plus) pour l'écrire au rythme de la voix
 function impHistoryChunks(text) {
@@ -17529,6 +17615,7 @@ async function loadQuizFile(art, fileKey) {
   // cache) si un autre appel l'a déjà chargé ; silencieux si indisponible (hors-ligne...), les
   // champs concernés restent alors simplement vides plutôt que de faire échouer le quiz.
   await loadArtistListIfNeeded();
+  await loadPlaceImagesIfNeeded();   // v373 : images de lieu communes à toutes les œuvres d'un même lieu
   return normaliseRows(rows).map((q) => ({ ...q, art }));
 }
 async function fetchQuizRows(art, century) {
