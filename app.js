@@ -8,7 +8,7 @@ const $ = (id) => document.getElementById(id);
 // CHAQUE livraison : mettre à jour CETTE ligne (et elle seule pour le numéro affiché), plus les
 // paramètres ?v= de app.js/style.css dans le <head> de index.html (cache-busting, sujet séparé).
 // v352 : la Disposition (boutons à droite / à gauche) est aussi dans le menu 🎨, sous les ambiances.
-const APP_VERSION = 'v377';
+const APP_VERSION = 'v378';
 // v257 (profilage sur téléphone : chaque case cochée reconstruit la liste des ~500 artistes, triée avec localeCompare(…, 'fr')) :
 // sur mobile, « a.localeCompare(b, 'fr') » recrée en interne un comparateur de langue à CHAQUE comparaison — très lent (des milliers
 // de comparisons par tri). Ce correctif garde un comparateur Intl.Collator par couple (langue, options) et le réutilise : même
@@ -15062,6 +15062,7 @@ function bioVoiceFlat(t) {
     return i < 0 || /[.!?…:;,»"”)\]]/.test(str[i]) ? ' ' : ',';
   });
 }
+const IMP_PLACE_PAUSE_MS = 2500;   // v378 : pause avant la phrase qui nomme le lieu actuel (histoire de l'œuvre)
 function impSpeak(text, onEnd, force, opts) {
   // v129 : un clic sur un haut-parleur est une demande explicite d'écoute : il passe outre l'interrupteur son général.
   if ((!impAudioOn && !force) || !window.speechSynthesis) { if (onEnd) onEnd(); return; }
@@ -15517,6 +15518,7 @@ function impShowCurrent() {
     const cycleEarly = !!(nextSegment && nextSegment.some((f) => f.key === 'cycle') && work.cycleImage && !cycleEarlyDone);
     const lateHere = latePlan.filter((pl) => pl.seg === i);
     let placeMid = false;   // v375
+    let splitAt = -1; let splitFire = null; let splitHit = -1;   // v378 : pause de la voix avant la phrase qui nomme le lieu
     // v295 : avec 2 images d'ensemble (ouvert / fermé), la lecture s'arrête le temps de les voir toutes les deux (la dernière : 2 s de fondu + 2 s)
     const segStartedAt = Date.now();
     const cycleHoldMs = (flowImages.length > 1 && !ensembleChain) ? flowDelayMs + (flowImages.length - 1) * 5000 + 4000 + (cycleEarlyDone ? -3500 : 0) : 0;
@@ -15586,18 +15588,36 @@ function impShowCurrent() {
           if (hit >= 0) {
             let sawBP = false; let firedP = false;
             const firePlace = () => { if (firedP || myRunStage !== impRunId) return; firedP = true; placeMid = true; showPlan(placePlan); };
-            impTimers.push(setTimeout(() => { if (!sawBP) firePlace(); }, Math.round(starts[hit] * estMs) + 300));
-            const prevP = midStageOpts;
-            midStageOpts = { onBoundary: (ci, len) => { if (prevP && prevP.onBoundary) prevP.onBoundary(ci, len); sawBP = true; if (ci / Math.max(1, len) >= starts[hit] - 0.005) firePlace(); } };
+            // v378 (retour Stéphane : « 3 secondes d'arrêt entre la dernière phrase de l'histoire et la phrase du musée, pour avoir le temps de voir l'image ») : avec la voix, le texte est lu en deux temps —
+            // jusqu'à la phrase qui nomme le lieu, puis une pause (IMP_PLACE_PAUSE_MS) pendant laquelle l'image de la dernière phrase reste à l'écran, puis la carte et la phrase du musée.
+            const at = hit > 0 && voiceOn ? text.indexOf(chunks[hit], Math.max(0, Math.round(starts[hit] * totalLen) - 8)) : -1;
+            if (at > 0) { splitAt = at; splitFire = firePlace; splitHit = hit; }
+            else {
+              impTimers.push(setTimeout(() => { if (!sawBP) firePlace(); }, Math.round(starts[hit] * estMs) + 300));
+              const prevP = midStageOpts;
+              midStageOpts = { onBoundary: (ci, len) => { if (prevP && prevP.onBoundary) prevP.onBoundary(ci, len); sawBP = true; if (ci / Math.max(1, len) >= starts[hit] - 0.005) firePlace(); } };
+            }
           }
         }
         if (!voiceOn) waitNoVoiceMs = estMs;   // son coupé : on laisse le temps de lire avant la suite
       }
     }
-    impSpeak(text, () => {
-      const proceed = () => { revealAll(); finishFields(); if (ensembleChain && myRunStage === impRunId) impEnsembleChain(flowImages, myRunStage, afterSegment); else afterSegment(); };
-      if (waitNoVoiceMs) impTimers.push(setTimeout(proceed, waitNoVoiceMs)); else proceed();
-    }, false, midStageOpts);
+    const proceed = () => { revealAll(); finishFields(); if (ensembleChain && myRunStage === impRunId) impEnsembleChain(flowImages, myRunStage, afterSegment); else afterSegment(); };
+    if (splitAt > 0 && midStageOpts) {
+      // lecture en deux temps (voir plus haut) ; les positions de la voix sont ramenées au texte entier pour que l'écriture et les images restent calées
+      const T = Math.max(1, text.length); const baseOpts = midStageOpts; const partA = text.slice(0, splitAt).trim(); const partB = text.slice(splitAt).trim();
+      const mk = (off, plen) => ({ onBoundary: (ci, len) => { const fr = (off + (ci / Math.max(1, len)) * plen) / T; baseOpts.onBoundary(Math.round(fr * T), T); } });
+      impSpeak(partA, () => {
+        if (myRunStage !== impRunId) return;
+        impTimers.push(setTimeout(() => {
+          if (myRunStage !== impRunId) return;
+          if (splitFire) splitFire();
+          impSpeak(partB, proceed, false, mk(splitAt, T - splitAt));
+        }, IMP_PLACE_PAUSE_MS));
+      }, false, mk(0, splitAt));
+    } else {
+      impSpeak(text, () => { if (waitNoVoiceMs) impTimers.push(setTimeout(proceed, waitNoVoiceMs)); else proceed(); }, false, midStageOpts);
+    }
   }
   // v128 (docx 9 oct, IMPREGNATION : « la voix doit donner la consigne sur la première page ; c'est bon pour
   // les autres jeux ») : comme dans Intrus & co., la consigne écrite (#imp-instruction) est lue UNE fois,
