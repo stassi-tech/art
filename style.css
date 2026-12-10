@@ -3177,3 +3177,7 @@ body.slideshow-open { overflow:hidden; }
 
 /* v382 : texte de la marge de droite (imprégnation) justifié, surtout « Histoire de l'œuvre » ; césure automatique en français pour éviter les grands trous entre les mots */
 #imp-correction-details .correction-value { text-align:justify; text-justify:inter-word; hyphens:auto; -webkit-hyphens:auto; overflow-wrap:break-word; }
+
+/* v387 : passage montage d'histoire → carte du lieu sans laisser voir l'image de l'œuvre dessous (le cadre reste opaque, son contenu apparaît en fondu) */
+.imp-place-card.pc-swap > * { animation:pcSwapIn 1.4s ease both; }
+@keyframes pcSwapIn { from { opacity:0; } to { opacity:1; } }

@@ -8,7 +8,7 @@ const $ = (id) => document.getElementById(id);
 // CHAQUE livraison : mettre à jour CETTE ligne (et elle seule pour le numéro affiché), plus les
 // paramètres ?v= de app.js/style.css dans le <head> de index.html (cache-busting, sujet séparé).
 // v352 : la Disposition (boutons à droite / à gauche) est aussi dans le menu 🎨, sous les ambiances.
-const APP_VERSION = 'v386';
+const APP_VERSION = 'v387';
 // v257 (profilage sur téléphone : chaque case cochée reconstruit la liste des ~500 artistes, triée avec localeCompare(…, 'fr')) :
 // sur mobile, « a.localeCompare(b, 'fr') » recrée en interne un comparateur de langue à CHAQUE comparaison — très lent (des milliers
 // de comparisons par tri). Ce correctif garde un comparateur Intl.Collator par couple (langue, options) et le réutilise : même
@@ -15731,7 +15731,8 @@ function impShowPlaceCard(work) {
   card.classList.remove('pc-montage');
   card.classList.toggle('pc-nophoto', !imgs.length);
   card.innerHTML = `<div class="pc-map">${placeMapSvg(work)}</div>${imgs.length ? '<div class="pc-photos"><div class="pc-photo-row">' : ''}${imgs.map(([u, l]) => `<figure class="pc-photo"><img src="${escapeHtml(imageSourceSized(u, 900))}" alt="${escapeHtml(placeName ? `${l} : ${placeName}` : l)}" /></figure>`).join('')}${imgs.length ? `</div>${placeName ? `<div class="pc-caption">${escapeHtml(placeName)}</div>` : ''}</div>` : ''}`;   // v381 : plus de « Extérieur / Intérieur » sur les photos : une seule légende fine sous les images
-  if (wasOn) { card.style.transition = 'none'; card.style.opacity = '0'; void card.offsetWidth; card.style.transition = ''; card.style.opacity = ''; }   // fondu depuis le montage d'histoire
+  // v387 (retour Stéphane : « après l'histoire et avant la carte, un flash où l'on revoit l'image de l'œuvre complète ») : avant, la carte repartait de la transparence (fondu de 1,6 s) et laissait voir l'image de l'œuvre dessous ; maintenant le cadre reste opaque (fond sombre) et seul son contenu apparaît en fondu
+  card.classList.remove('pc-swap'); if (wasOn) { void card.offsetWidth; card.classList.add('pc-swap'); }
   card.classList.remove('hidden'); void card.offsetWidth; card.classList.add('visible');
   const my = impRunId;
   card.querySelectorAll('.pc-photo').forEach((f, k) => impTimers.push(setTimeout(() => { if (my === impRunId) f.classList.add('pc-in'); }, 1200 + k * 2200)));
