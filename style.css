@@ -3142,7 +3142,7 @@ body.slideshow-open { overflow:hidden; }
 .place-map .pm-here { fill:#c0392b; stroke:#fff; stroke-width:2.5; }
 .place-map .pm-here-ring { fill:none; stroke:#c0392b; stroke-width:2.5; opacity:.55; }
 .place-map .pm-here-label { font:700 21px Arial,sans-serif; fill:#8f2419; paint-order:stroke; stroke:#fff; stroke-width:4px; stroke-linejoin:round; }
-@media (max-aspect-ratio: 1/1) { .imp-place-card { grid-template-columns:1fr; grid-template-rows:1fr 1fr; } .imp-place-card .pc-photos { flex-direction:row; } }
+@media (max-aspect-ratio: 1/1) { .imp-place-card { grid-template-columns:1fr; grid-template-rows:1fr 1fr; } .imp-place-card .pc-photo-row { flex-direction:row; } }
 
 /* v371 : texte des rubriques écrit mot après mot, au rythme de la voix */
 #imp-correction-details .rw { opacity:0; transition:opacity .35s ease; }
@@ -3166,3 +3166,11 @@ body.slideshow-open { overflow:hidden; }
 .imp-place-card .hm-grid .pc-photo { display:flex; flex-direction:column; background:#000; }
 #imp-place-card .hm-grid .pc-photo img { position:static; flex:1 1 0; min-height:0; width:100%; height:auto; max-width:100%; max-height:none; object-fit:contain; }
 .imp-place-card .hm-grid .pc-photo figcaption { position:static; flex:none; max-width:none; margin:0; padding:6px 10px; border-radius:0; background:#111; color:#fff; text-align:center; font:600 .8rem/1.25 Arial,sans-serif; letter-spacing:0; }
+
+/* v381 : photos du lieu ENTIÈRES (jamais coupées) ; une seule légende fine sous les images, plus de pastilles « Extérieur / Intérieur » */
+.imp-place-card .pc-photos { gap:6px; }
+.imp-place-card .pc-photo-row { flex:1 1 0; min-width:0; min-height:0; display:flex; flex-direction:column; gap:10px; }
+#imp-place-card .pc-photo img { object-fit:contain; }
+.imp-place-card .pc-photo { background:#0d0e10; }
+.imp-place-card .pc-caption { flex:none; text-align:center; color:#d3d7dc; font:400 .8rem/1.25 Arial,sans-serif; letter-spacing:.01em; padding:0 4px; }
+@media (max-aspect-ratio: 1/1) { .imp-place-card .pc-photo-row { flex-direction:row; } }
