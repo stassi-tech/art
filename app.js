@@ -8,7 +8,7 @@ const $ = (id) => document.getElementById(id);
 // CHAQUE livraison : mettre à jour CETTE ligne (et elle seule pour le numéro affiché), plus les
 // paramètres ?v= de app.js/style.css dans le <head> de index.html (cache-busting, sujet séparé).
 // v352 : la Disposition (boutons à droite / à gauche) est aussi dans le menu 🎨, sous les ambiances.
-const APP_VERSION = 'v384';
+const APP_VERSION = 'v385';
 // v257 (profilage sur téléphone : chaque case cochée reconstruit la liste des ~500 artistes, triée avec localeCompare(…, 'fr')) :
 // sur mobile, « a.localeCompare(b, 'fr') » recrée en interne un comparateur de langue à CHAQUE comparaison — très lent (des milliers
 // de comparisons par tri). Ce correctif garde un comparateur Intl.Collator par couple (langue, options) et le réutilise : même
@@ -15333,7 +15333,8 @@ function impShowCurrent() {
     // v360 (retour Stéphane : « le lieu de conservation arrive en dernier, même après le commanditaire ; le lieu initial, s'il existe, arrive avant ») : ordre = …, Dimensions, Ensemble, Commanditaire, Lieu initial, Lieu actuel.
     { key: 'histoire', label: 'Histoire de l’œuvre', value: work.histoire1 || '', spoken: work.histoire1 || '', on: !!work.histoire1 && (showFullCorrection || !anyFieldChecked || fieldOn('location')) },
     { key: 'histoire2', label: work.histoire1 ? '' : 'Histoire de l’œuvre', value: work.histoire2 || '', spoken: work.histoire2 || '', on: !!work.histoire2 && (showFullCorrection || !anyFieldChecked || fieldOn('location')) },   // v369 : 2e partie du paragraphe (l'image « liée à l'histoire » s'intercale entre les deux)   // v367 : paragraphe rédigé, à la place de commanditaire / lieux
-    { key: 'location', label: 'Lieu de conservation actuel', value: workFlag(work) ? `${escapeHtml(work.location)} <span title="${escapeHtml(workCountryName(work))}">${workFlag(work)}</span>` : escapeHtml(work.location), spoken: work.location, on: fieldOn('location') && !work.histoire },
+    { key: 'location', label: 'Lieu de conservation actuel', value: workFlag(work) ? `${escapeHtml(work.location)} <span title="${escapeHtml(workCountryName(work))}">${workFlag(work)}</span>` : escapeHtml(work.location), spoken: work.location, on: fieldOn('location') && (!work.histoire || !impHistoryNamesPlace(work)) },   // v385 (retour Stéphane : « si je laisse avec l'histoire le lieu de conservation actuel, celui-ci doit apparaître ») : avec un paragraphe d'histoire, le lieu actuel n'est retiré que si l'histoire le nomme déjà elle-même (carte et photos à ce moment-là) ; sinon il s'écrit et se lit après l'histoire
+
   ].filter((f) => f.on);
 
   // v301 (retour Stéphane : « les petits haut-parleurs en dessous, avec "En savoir plus sur…" : on écoute d'abord la notice, on approfondit après ») :
@@ -15411,12 +15412,14 @@ function impShowCurrent() {
   const hasHistSeg = histSegIdx.length > 0;
   const histSyncOn = !!(work.histoireImages && work.histoireImages.length && work.histChunks && work.histChunks.length);   // v384 : chaque image d'histoire arrive quand la voix lit son morceau de texte (voir plus bas)
   const latePlan = [];
+  const locAfterHist = hasHistSeg && fields.some((f) => f.key === 'location');   // v385 : lieu actuel écrit et lu après l'histoire → sa carte arrive à ce moment-là (et non à la fin de l'histoire)
+  let histLateDelay = 0;   // v385 : délai avant la carte du lieu quand des images d'histoire viennent d'être montrées
   let cycleEarlyDone = false;
   // v370 : présentation du lieu (carte + photos extérieur / intérieur) quand la carte du pays existe, que la ville est localisée et qu'au moins une photo est fournie
   const placeOn = !!placeMapSvg(work);   // v371 : la carte s'affiche même sans photo (le pays et la ville suffisent)
   const placeUrl = work.locationImage || work.locationImageInt || (placeOn ? 'carte' : '');
   const showPlan = (pl) => { if (pl.place) impShowPlaceCard(work); else if (pl.url === work.histoireImage && (work.histoireImages || []).length > 1) impShowHistoryMontage(work.histoireImages, work.histoireCaptions); else impShowFlowImage(pl.url, pl.url === work.histoireImage ? ((work.histoireCaptions || [])[0] || '') : ''); };   // v375 : plusieurs images d'histoire = montage
-  [[work.subLocationImage, ['date', 'materiaux', 'dimensions', 'location', 'histoire', 'histoire2']], [hasHistSeg ? '' : placeUrl, ['location', 'dimensions'], placeOn], [histSyncOn ? '' : work.histoireImage, ['histoire2']]].forEach(([url, keys, place]) => {
+  [[work.subLocationImage, ['date', 'materiaux', 'dimensions', 'location', 'histoire', 'histoire2']], [(hasHistSeg && !locAfterHist) ? '' : placeUrl, ['location', 'dimensions'], placeOn], [histSyncOn ? '' : work.histoireImage, ['histoire2']]].forEach(([url, keys, place]) => {
     if (!url) return;
     for (const key of keys) {
       const seg = speechSegments.findIndex((sg) => sg.some((f) => f.key === key));
@@ -15426,7 +15429,7 @@ function impShowCurrent() {
   if (hasHistSeg) {
     const lastHist = histSegIdx[histSegIdx.length - 1];
     if (!histSyncOn && work.histoireImage && !stageImgPlan.some((p) => p.url === work.histoireImage)) latePlan.push({ url: work.histoireImage, seg: lastHist });
-    if (placeUrl) latePlan.push({ url: placeUrl, seg: lastHist, place: placeOn });
+    if (placeUrl && !locAfterHist) latePlan.push({ url: placeUrl, seg: lastHist, place: placeOn });
   }
   // v369 : image d'ensemble SANS texte d'ensemble (vue large du site, fichier de Stéphane) : elle se montre avant la rubrique suivante (commanditaire, lieu d'origine, histoire ou lieu), comme dans l'ordre des colonnes
   if (work.cycleImage && !work.cycle) {
@@ -15544,13 +15547,13 @@ function impShowCurrent() {
     const segStartedAt = Date.now();
     const cycleHoldMs = (flowImages.length > 1 && !ensembleChain) ? flowDelayMs + (flowImages.length - 1) * 5000 + 4000 + (cycleEarlyDone ? -3500 : 0) : 0;
     const afterSegment = () => {
-      if (earlyPlan.length && myRunStage === impRunId) earlyPlan.forEach((pl, k) => { pl.early = true; if (k === 0) showPlan(pl); else impTimers.push(setTimeout(() => { if (myRunStage === impRunId) showPlan(pl); }, k * 3500)); });   // v369 : 2 images avant le même segment (vue d'ensemble puis lieu) : espacées de 3,5 s
+      if (earlyPlan.length && myRunStage === impRunId) earlyPlan.forEach((pl, k) => { pl.early = true; if (k === 0 && !histLateDelay) showPlan(pl); else impTimers.push(setTimeout(() => { if (myRunStage === impRunId) showPlan(pl); }, k * 3500 + histLateDelay)); });   // v385 : après des images d'histoire tout juste montrées, la carte du lieu attend un peu   // v369 : 2 images avant le même segment (vue d'ensemble puis lieu) : espacées de 3,5 s
       if (cycleEarly && myRunStage === impRunId) { cycleEarlyDone = true; impShowFlowImage(work.cycleImage, work.cycleCaption1 || flowFieldLabelCycle); }
       const lateNow = lateHere.filter((pl) => !(pl.place && placeMid));   // v375 : la carte du lieu a déjà été montrée en cours de lecture de l'histoire
-      if (lateNow.length && myRunStage === impRunId) lateNow.forEach((pl, k) => impTimers.push(setTimeout(() => { if (myRunStage === impRunId) showPlan(pl); }, k * 5000)));
+      if (lateNow.length && myRunStage === impRunId) lateNow.forEach((pl, k) => impTimers.push(setTimeout(() => { if (myRunStage === impRunId) showPlan(pl); }, k * 5000 + histLateDelay)));
       const holdMs = Math.max(0, cycleHoldMs - (Date.now() - segStartedAt));
-      const lateMs = lateNow.length ? 2500 + (lateNow.length - 1) * 5000 : 0;
-      impTimers.push(setTimeout(() => impSpeakSegment(i + 1), Math.max(holdMs, lateMs, (earlyPlan.length || cycleEarly) ? Math.max(gapMs, 2500 + Math.max(0, earlyPlan.length - 1) * 3500) : gapMs)));
+      const lateMs = lateNow.length ? 2500 + histLateDelay + (lateNow.length - 1) * 5000 : 0;
+      impTimers.push(setTimeout(() => impSpeakSegment(i + 1), Math.max(holdMs, lateMs, (earlyPlan.length || cycleEarly) ? Math.max(gapMs, 2500 + histLateDelay + Math.max(0, earlyPlan.length - 1) * 3500) : gapMs)));
     };
     // v369 (retour Stéphane : « le texte de l'histoire arrivait d'un seul bloc ; il faut qu'il apparaisse au fur et à mesure, au rythme de la voix ») :
     // le paragraphe est écrit phrase après phrase, chaque phrase au moment où la voix l'atteint (position de la voix si la synthèse la donne, sinon estimation à ~8,5 caractères par seconde).
@@ -15579,6 +15582,7 @@ function impShowCurrent() {
       finishFields = () => starts.forEach((st, k) => startField(k));
     }
     let revealAll = () => {};
+    let histRevealRest = () => 0;   // v385 : montre d'un coup les images d'histoire pas encore apparues (renvoie leur nombre)
     const histFields = segment.filter((f) => f.key === 'histoire' || f.key === 'histoire2');
     const histField = histFields[0];
     const voiceOn = !!(impAudioOn && window.speechSynthesis);
@@ -15608,6 +15612,8 @@ function impShowCurrent() {
           const revealHist = (k) => { if (imgsH.length === 1) impShowFlowImage(imgsH[0], capsH[0] || ''); else impHistoryMontageSync(imgsH, capsH, k); };
           const fireH = (k) => { if (doneH.has(k) || myRunStage !== impRunId) return; doneH.add(k); impTimers.push(setTimeout(() => { if (myRunStage === impRunId) revealHist(k); }, frsH[k] === 0 ? 600 : 0)); };
           imgsH.forEach((u, k) => impTimers.push(setTimeout(() => { if (!sawH) fireH(k); }, Math.round(frsH[k] * estMs) + 300)));   // sans position de la voix : estimation
+          histRevealRest = () => { let n = 0; imgsH.forEach((u, k) => { if (!doneH.has(k)) { n++; fireH(k); } }); return n; };
+          const baseRevealAll = revealAll; revealAll = () => { baseRevealAll(); if (histRevealRest()) histLateDelay = 2200; };   // en fin de lecture : la carte du lieu attend que la dernière image ait été vue
           const prevH = midStageOpts;
           midStageOpts = { onBoundary: (ci, len) => { if (prevH && prevH.onBoundary) prevH.onBoundary(ci, len); sawH = true; const fr = ci / Math.max(1, len); imgsH.forEach((u, k) => { if (fr >= frsH[k] - 0.005) fireH(k); }); } };
         }
@@ -15615,13 +15621,11 @@ function impShowCurrent() {
         // la carte et les photos du lieu apparaissent dès que la voix arrive à la phrase qui le nomme, au lieu d'attendre la fin du texte. Sinon : comportement précédent (à la fin).
         const placePlan = latePlan.find((pl) => pl.seg === i && pl.place);
         if (placePlan && !latePlan.some((pl) => pl.seg === i && !pl.place)) {
-          const STOP = new Set(['musee', 'musees', 'national', 'nationale', 'nationaux', 'galerie', 'galeries', 'eglise', 'basilique', 'cathedrale', 'palais', 'palazzo', 'chapelle', 'couvent', 'abbaye', 'oeuvre', 'de', 'du', 'des', 'la', 'le', 'les', 'l', 'd', 'et', 'a', 'au', 'aux', 'saint', 'sainte', 'san', 'santa', 'sant', 'pinacotheque', 'collection', 'collections', 'academie']);
-          const words = keyName(work.lieuPrecis || '').split(' ').filter((w) => w.length >= 4 && !STOP.has(w)).sort((a, b) => b.length - a.length);
-          const tok = words[0];
+          const tok = impPlaceToken(work);
           const hit = tok ? chunks.findIndex((c) => keyName(c).includes(tok)) : -1;
           if (hit >= 0) {
             let sawBP = false; let firedP = false;
-            const firePlace = () => { if (firedP || myRunStage !== impRunId) return; firedP = true; placeMid = true; showPlan(placePlan); };
+            const firePlace = () => { if (firedP || myRunStage !== impRunId) return; firedP = true; placeMid = true; if (histRevealRest()) impTimers.push(setTimeout(() => { if (myRunStage === impRunId) showPlan(placePlan); }, IMP_PLACE_PAUSE_MS)); else showPlan(placePlan); };   // v385 : la carte ne passe jamais avant une image d'histoire encore attendue
             // v378 (retour Stéphane : « 3 secondes d'arrêt entre la dernière phrase de l'histoire et la phrase du musée, pour avoir le temps de voir l'image ») : avec la voix, le texte est lu en deux temps —
             // jusqu'à la phrase qui nomme le lieu, puis une pause (IMP_PLACE_PAUSE_MS) pendant laquelle l'image de la dernière phrase reste à l'écran, puis la carte et la phrase du musée.
             const at = hit > 0 && voiceOn ? text.indexOf(chunks[hit], Math.max(0, Math.round(starts[hit] * totalLen) - 8)) : -1;
@@ -15643,6 +15647,7 @@ function impShowCurrent() {
       const mk = (off, plen) => ({ onBoundary: (ci, len) => { const fr = (off + (ci / Math.max(1, len)) * plen) / T; baseOpts.onBoundary(Math.round(fr * T), T); } });
       impSpeak(partA, () => {
         if (myRunStage !== impRunId) return;
+        histRevealRest();   // v385 : toutes les images d'histoire sont à l'écran pendant la pause, avant la carte du lieu
         impTimers.push(setTimeout(() => {
           if (myRunStage !== impRunId) return;
           if (splitFire) splitFire();
@@ -15727,16 +15732,19 @@ function impShowPlaceCard(work) {
 }
 // v375 : montage des images liées à l'histoire (2 images ou plus dans la cellule) : même cadre que la présentation du lieu, images qui apparaissent l'une après l'autre ; remplacé quand la carte du lieu arrive
 // v384 : montage d'histoire dont les images apparaissent une à une, chacune à l'instant demandé (k = rang de l'image) ; les cases des images à venir restent vides
+const impHistSeen = { run: -1, set: new Set() };   // v385 : images d'histoire déjà montrées pour l'œuvre en cours
 function impHistoryMontageSync(urls, captions, k) {
   const card = $('imp-place-card'); if (!card || !urls || !urls.length) return;
   const list = urls.slice(0, 6);
+  if (impHistSeen.run !== impRunId) { impHistSeen.run = impRunId; impHistSeen.set = new Set(); }
+  impHistSeen.set.add(k);
   if (card.dataset.hmRun !== String(impRunId) || !card.classList.contains('pc-montage')) {
     card.dataset.hmRun = String(impRunId);
     card.classList.remove('pc-nophoto'); card.classList.add('pc-montage');
     card.innerHTML = `<div class="hm-grid hm-n${list.length}">${list.map((u, j) => { const cap = (captions && captions[j]) || ''; return `<figure class="pc-photo"><img src="${escapeHtml(imageSourceSized(u, 900))}" alt="${escapeHtml(cap)}" />${cap ? `<figcaption>${escapeHtml(cap)}</figcaption>` : ''}</figure>`; }).join('')}</div>`;
     card.classList.remove('hidden'); void card.offsetWidth; card.classList.add('visible');
   }
-  const f = card.querySelectorAll('.pc-photo')[k]; if (f) f.classList.add('pc-in');
+  card.querySelectorAll('.pc-photo').forEach((f, j) => { if (impHistSeen.set.has(j)) f.classList.add('pc-in'); });   // v385 : si la carte du lieu avait pris la place, on remet TOUTES les images déjà vues, pas seulement la nouvelle
 }
 function impShowHistoryMontage(urls, captions) {
   const card = $('imp-place-card'); if (!card || !urls || !urls.length) return;
@@ -15765,6 +15773,10 @@ function impWrapWords(el, durationMs, runId) {
   spans.forEach((sp, i) => impTimers.push(setTimeout(() => { if (runId === impRunId) sp.classList.add('on'); }, Math.round((i / n) * durationMs))));
 }
 // v369 : découpe un paragraphe en phrases (puis en morceaux de ~170 caractères au plus) pour l'écrire au rythme de la voix
+// v385 : mot distinctif du lieu précis de conservation (ex. « Bargello ») et test « l'histoire nomme-t-elle déjà ce lieu ? »
+const IMP_PLACE_STOP = new Set(['musee', 'musees', 'national', 'nationale', 'nationaux', 'galerie', 'galeries', 'eglise', 'basilique', 'cathedrale', 'palais', 'palazzo', 'chapelle', 'couvent', 'abbaye', 'oeuvre', 'de', 'du', 'des', 'la', 'le', 'les', 'l', 'd', 'et', 'a', 'au', 'aux', 'saint', 'sainte', 'san', 'santa', 'sant', 'pinacotheque', 'collection', 'collections', 'academie']);
+function impPlaceToken(work) { return keyName(work.lieuPrecis || '').split(' ').filter((w) => w.length >= 4 && !IMP_PLACE_STOP.has(w)).sort((a, b) => b.length - a.length)[0] || ''; }
+function impHistoryNamesPlace(work) { const t = impPlaceToken(work); return !!t && keyName(work.histoire || '').includes(t); }
 function impHistoryChunks(text) {
   const t = String(text || '').replace(/\s+/g, ' ').trim(); if (!t) return [];
   const out = [];
