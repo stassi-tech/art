@@ -3174,3 +3174,6 @@ body.slideshow-open { overflow:hidden; }
 .imp-place-card .pc-photo { background:#0d0e10; }
 .imp-place-card .pc-caption { flex:none; text-align:center; color:#d3d7dc; font:400 .8rem/1.25 Arial,sans-serif; letter-spacing:.01em; padding:0 4px; }
 @media (max-aspect-ratio: 1/1) { .imp-place-card .pc-photo-row { flex-direction:row; } }
+
+/* v382 : texte de la marge de droite (imprégnation) justifié, surtout « Histoire de l'œuvre » ; césure automatique en français pour éviter les grands trous entre les mots */
+#imp-correction-details .correction-value { text-align:justify; text-justify:inter-word; hyphens:auto; -webkit-hyphens:auto; overflow-wrap:break-word; }
