@@ -8,7 +8,7 @@ const $ = (id) => document.getElementById(id);
 // CHAQUE livraison : mettre à jour CETTE ligne (et elle seule pour le numéro affiché), plus les
 // paramètres ?v= de app.js/style.css dans le <head> de index.html (cache-busting, sujet séparé).
 // v352 : la Disposition (boutons à droite / à gauche) est aussi dans le menu 🎨, sous les ambiances.
-const APP_VERSION = 'v379';
+const APP_VERSION = 'v380';
 // v257 (profilage sur téléphone : chaque case cochée reconstruit la liste des ~500 artistes, triée avec localeCompare(…, 'fr')) :
 // sur mobile, « a.localeCompare(b, 'fr') » recrée en interne un comparateur de langue à CHAQUE comparaison — très lent (des milliers
 // de comparisons par tri). Ce correctif garde un comparateur Intl.Collator par couple (langue, options) et le réutilise : même
@@ -13458,11 +13458,17 @@ function impLinkedSegment(work, keys) {
     const ens = fresh && !!work.cycle;   // v360 : « l'ensemble » seulement quand l'œuvre fait partie d'un ensemble ; sinon c'est l'œuvre elle-même qui avait été commandée
     const loc = String(work.location || '').trim(); const iniAll = impIsBareCity(work.lieuInitial) ? '' : String(work.lieuInitial || '').trim();
     const ini = has('lieuInitial') ? iniAll : ''; const comRaw = has('commanditaire') ? String(work.commanditaire || '').trim() : ''; const comIsNote = IMP_COM_NOTE_RE.test(comRaw); const comUnknown = !comIsNote && IMP_COM_UNKNOWN_RE.test(comRaw); const com = (comIsNote || comUnknown) ? '' : comRaw;
-    const P = fresh ? '' : impPlacePhrase(loc, 0);
+    let P = '';   // v380 : calculé plus bas (dépend de ce qui a déjà été lu)
     const C = com ? impPersonPhrase(com) : ''; const deC = C ? impDeNom(C) : ''; const Cc = /,/.test(C) ? `${C},` : C;   // « Jean sans Peur, duc de Bourgogne, pour… »
     const _ss = impSameSpotOf(loc, iniAll, work.ville); const sameSpot = _ss.same; const iniMorePrecise = _ss.morePrecise;
     const locTail = loc.split(/\s*,\s*/).slice(1).join(', ');
-    let Lp = ini ? impPlacePhrase(ini, 0, locTail) : ''; let Ld = ini ? impPlacePhrase(ini, 1, locTail) : '';
+    // v380 (retour Stéphane : « pour le lieu initial elle dit « dans cette même ville » et pour le lieu actuel « à Florence » : c'est inversé ») : le lieu initial est lu AVANT le lieu actuel (segments séparés) ;
+    // la 1re mention d'une ville la nomme (« à Florence »), c'est la 2e (le lieu actuel) qui dit « dans cette même ville ». Quand les deux sont lus dans le même segment (lieu actuel d'abord), l'ancienne règle reste valable.
+    const iniShown = !!work.lieuInitial && !work.histoire && !impIsBareCity(work.lieuInitial) && !sameSpot;
+    const iniTail = iniAll.split(/\s*,\s*/).slice(1).join(', ');
+    P = fresh ? '' : impPlacePhrase(loc, 0, (!ini && iniShown) ? iniTail : undefined);
+    const iniLocTail = fresh ? '' : locTail;
+    let Lp = ini ? impPlacePhrase(ini, 0, iniLocTail) : ''; let Ld = ini ? impPlacePhrase(ini, 1, iniLocTail) : '';
     if (fresh && sameSpot && C) { Lp = ''; Ld = ''; }   // l'œuvre est encore là où elle a été commandée : inutile de répéter le lieu
     let { pron, e, le, dem } = info;
     if (ens) { pron = 'l’ensemble'; e = ''; }
