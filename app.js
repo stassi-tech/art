@@ -8,7 +8,7 @@ const $ = (id) => document.getElementById(id);
 // CHAQUE livraison : mettre à jour CETTE ligne (et elle seule pour le numéro affiché), plus les
 // paramètres ?v= de app.js/style.css dans le <head> de index.html (cache-busting, sujet séparé).
 // v352 : la Disposition (boutons à droite / à gauche) est aussi dans le menu 🎨, sous les ambiances.
-const APP_VERSION = 'v382';
+const APP_VERSION = 'v383';
 // v257 (profilage sur téléphone : chaque case cochée reconstruit la liste des ~500 artistes, triée avec localeCompare(…, 'fr')) :
 // sur mobile, « a.localeCompare(b, 'fr') » recrée en interne un comparateur de langue à CHAQUE comparaison — très lent (des milliers
 // de comparisons par tri). Ce correctif garde un comparateur Intl.Collator par couple (langue, options) et le réutilise : même
@@ -4310,10 +4310,21 @@ function normaliseRows(rows) {
     const histoire = [histoire1, histoire2].filter(Boolean).join(' ');
     const histoireImageKey = findColumn(row, ['image liee a l histoire', 'image de l histoire', 'image histoire']);
     // v375 (retour Stéphane : « plusieurs images dans la colonne image liée à l'histoire → un petit montage ») : la cellule peut contenir plusieurs adresses, séparées par un retour à la ligne, un point-virgule ou un espace
-    const histoireImages = histoireImageKey ? (String(row[histoireImageKey] || '').match(/https?:\/\/[^\s;|]+/g) || []) : [];
-    // v376 : légendes des images d'histoire (colonne « Légende image liée à l'histoire »), une par image, dans le même ordre, séparées par un retour à la ligne ou un point-virgule
-    const histoireCaptionKey = findColumn(row, ['legende image liee a l histoire', 'legendes images liees a l histoire', 'legende images liees a l histoire', 'legende image histoire', 'legendes image histoire', 'legendes images histoire', 'legende histoire']);
-    const histoireCaptions = histoireCaptionKey ? String(row[histoireCaptionKey] || '').split(/\r?\n|;/).map((x) => x.trim()) : [];
+    // v383 (retour Stéphane : « 4 images liées à l'histoire avec 4 légendes différentes, je recrée les colonnes moi-même ») : en plus de la colonne « Image liée à l'histoire » (= n° 1), on lit « Image liée à l'histoire 2 », « … 3 », « … 4 » (jusqu'à 6) et, pour chacune, « Légende image liée à l'histoire 2 », « … 3 », « … 4 ». Le chiffre peut aussi se mettre après « Image » (« Image 2 liée à l'histoire », « Légende image 2 liée à l'histoire »). Les images sont réunies dans l'ordre des numéros ; chaque légende va avec l'image de même numéro.
+    const histMedia = {};   // n° → { imgs: [urls], caps: [légendes] }
+    Object.keys(row).forEach((col) => {
+      const k = keyName(col);
+      if (/^histoire(\s|$)/.test(k) || !/image/.test(k) || !/histoire/.test(k)) return;
+      const nm = /(\d+)/.exec(k); const n = nm ? Number(nm[1]) : 1;
+      if (n < 1 || n > 6) return;
+      const slot = histMedia[n] || (histMedia[n] = { imgs: [], caps: [], raw: '' });
+      const val = String(row[col] || '');
+      if (/^legende/.test(k)) slot.caps = val.split(/\r?\n|;/).map((x) => x.trim());
+      else { slot.imgs = val.match(/https?:\/\/[^\s;|]+/g) || []; slot.raw = val.trim(); }
+    });
+    const histoireImages = []; const histoireCaptions = [];
+    Object.keys(histMedia).map(Number).sort((x, y) => x - y).forEach((n) => { histMedia[n].imgs.forEach((u, j) => { histoireImages.push(u); histoireCaptions.push(histMedia[n].caps[j] || ''); }); });
+    histoireImages.splice(6); histoireCaptions.splice(6);
     const histoireImage = histoireImages[0] || (histoireImageKey ? String(row[histoireImageKey] || '').trim() : '');
     let artistImage = artistImageKey ? String(row[artistImageKey] || '').trim() : '';
     const locationImage = locationImageKey ? String(row[locationImageKey] || '').trim() : '';
