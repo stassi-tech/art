@@ -8,7 +8,7 @@ const $ = (id) => document.getElementById(id);
 // CHAQUE livraison : mettre à jour CETTE ligne (et elle seule pour le numéro affiché), plus les
 // paramètres ?v= de app.js/style.css dans le <head> de index.html (cache-busting, sujet séparé).
 // v352 : la Disposition (boutons à droite / à gauche) est aussi dans le menu 🎨, sous les ambiances.
-const APP_VERSION = 'v385';
+const APP_VERSION = 'v386';
 // v257 (profilage sur téléphone : chaque case cochée reconstruit la liste des ~500 artistes, triée avec localeCompare(…, 'fr')) :
 // sur mobile, « a.localeCompare(b, 'fr') » recrée en interne un comparateur de langue à CHAQUE comparaison — très lent (des milliers
 // de comparisons par tri). Ce correctif garde un comparateur Intl.Collator par couple (langue, options) et le réutilise : même
@@ -15082,6 +15082,8 @@ function bioVoiceFlat(t) {
     return i < 0 || /[.!?…:;,»"”)\]]/.test(str[i]) ? ' ' : ',';
   });
 }
+// v386 (retour Stéphane : « la 3e image arrive trop tard sur smartphone ») : sans positions de la voix (smartphone), le moment des images d'histoire était estimé à 8,5 caractères par seconde, vitesse du PC ; on MESURE maintenant la vitesse réelle de la voix de l'appareil (durée des phrases déjà lues : titre, dates, matériaux…) et on s'en sert pour l'estimation
+let impCps = (() => { try { const v = Number(localStorage.getItem('mnemart-imp-cps')); return v > 3 && v < 30 ? v : 0; } catch (e) { return 0; } })();
 const IMP_PLACE_PAUSE_MS = 1500;   // v378 : pause avant la phrase qui nomme le lieu actuel (histoire de l'œuvre)
 function impSpeak(text, onEnd, force, opts) {
   // v129 : un clic sur un haut-parleur est une demande explicite d'écoute : il passe outre l'interrupteur son général.
@@ -15105,6 +15107,9 @@ function impSpeak(text, onEnd, force, opts) {
     const myRun = impRunId; const myEpoch = speechEpoch;
     const finish = () => { if (!done) { done = true; if (myRun === impRunId && myEpoch === speechEpoch) onEnd(); } };
     u.onend = finish; u.onerror = finish;
+    { let t0 = 0; const lenM = u.text.length;   // v386 : mesure de la vitesse réelle de la voix (début → fin de la phrase)
+      u.addEventListener('start', () => { t0 = performance.now(); });
+      u.addEventListener('end', () => { if (!t0) return; const dur = (performance.now() - t0) / 1000; if (lenM >= 40 && dur >= 1.5) { const c = lenM / dur; if (c > 3 && c < 30) { impCps = impCps ? 0.5 * impCps + 0.5 * c : c; try { localStorage.setItem('mnemart-imp-cps', String(Math.round(impCps * 10) / 10)); } catch (e) { /* ignoré */ } } } }); }
     // v116 (docx 29 sept, IMPREGNATION : « la voix est coupée sur les dimensions, elle n'a pas le
     // temps de finir ») : la voix d'Imprégnation tourne à la vitesse 0,72 (plus lente que les autres
     // jeux, 0,85) mais ce filet de sécurité supposait 13 caractères par seconde, une vitesse bien trop
@@ -15358,7 +15363,8 @@ function impShowCurrent() {
     const el = $(`imp-val-${f.key}`);
     if (!el || el.dataset.writtenFor === String(impRunId)) return;
     el.dataset.writtenFor = String(impRunId);
-    if (f.key === 'dimensions' || f.key === 'title' || f.key === 'artist' || f.key === 'location' || f.key === 'materiaux' || f.key === 'cycle') el.innerHTML = f.value; else el.textContent = f.value;
+    const fv = IMP_DOT_KEYS.has(f.key) ? impWithDot(f.value) : f.value;
+    if (f.key === 'dimensions' || f.key === 'title' || f.key === 'artist' || f.key === 'location' || f.key === 'materiaux' || f.key === 'cycle') el.innerHTML = fv; else el.textContent = fv;
     if (revealMs > 0) impWrapWords(el, revealMs, impRunId);
     el.classList.add('written');
     if (f.key === 'artist') { { const nb = $('imp-artist-name-button'); nb?.addEventListener('click', () => openImpArtistBio(work)); nb?.addEventListener('keydown', (e) => { if (e.target === nb && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openImpArtistBio(work); } }); } $('imp-speaker-bio')?.addEventListener('click', (e) => { e.stopPropagation(); openImpArtistBio(work, true); }); }
@@ -15595,9 +15601,9 @@ function impShowCurrent() {
         const totalLen = Math.max(1, chunks.join(' ').length); const starts = []; let acc = 0;
         chunks.forEach((c) => { starts.push(acc / totalLen); acc += c.length + 1; });
         let shown = 0; let sawB = false;
-        const showUpTo = (n) => { if (myRunStage !== impRunId || n <= shown) return; shown = n; hEls.forEach((el, fi) => { el.textContent = chunkObjs.slice(0, shown).filter((o) => o.fi === fi).map((o) => o.c).join(' '); el.classList.add('written'); }); };
+        const showUpTo = (n) => { if (myRunStage !== impRunId || n <= shown) return; shown = n; hEls.forEach((el, fi) => { el.textContent = chunkObjs.slice(0, shown).filter((o) => o.fi === fi).map((o) => o.c).join(' '); el.classList.add('written'); }); if (shown >= chunks.length) { const lastEl = [...hEls].reverse().find((el) => el.textContent.trim()); if (lastEl && !/[.!?…]$/.test(lastEl.textContent.trim())) lastEl.textContent = lastEl.textContent.trim() + '.'; } };   // v386 : point final si absent
         showUpTo(1);
-        const estMs = Math.round((totalLen / 8.5) * 1000);
+        const estMs = Math.round((totalLen / (impCps || 8.5)) * 1000);   // v386 : vitesse mesurée de la voix
         chunks.forEach((c, k) => { if (k > 0) impTimers.push(setTimeout(() => { if (!sawB) showUpTo(k + 1); }, Math.round(starts[k] * estMs) + 300)); });
         const prevOpts = midStageOpts;
         midStageOpts = { onBoundary: (ci, len) => { if (prevOpts && prevOpts.onBoundary) prevOpts.onBoundary(ci, len); sawB = true; const fr = ci / Math.max(1, len); let n = 1; starts.forEach((st, k) => { if (st <= fr + 0.005) n = k + 1; }); showUpTo(n); } };
@@ -15611,7 +15617,7 @@ function impShowCurrent() {
           const doneH = new Set(); let sawH = false;
           const revealHist = (k) => { if (imgsH.length === 1) impShowFlowImage(imgsH[0], capsH[0] || ''); else impHistoryMontageSync(imgsH, capsH, k); };
           const fireH = (k) => { if (doneH.has(k) || myRunStage !== impRunId) return; doneH.add(k); impTimers.push(setTimeout(() => { if (myRunStage === impRunId) revealHist(k); }, frsH[k] === 0 ? 600 : 0)); };
-          imgsH.forEach((u, k) => impTimers.push(setTimeout(() => { if (!sawH) fireH(k); }, Math.round(frsH[k] * estMs) + 300)));   // sans position de la voix : estimation
+          imgsH.forEach((u, k) => impTimers.push(setTimeout(() => { if (!sawH) fireH(k); }, Math.max(300, Math.round(frsH[k] * estMs) - 500))));   // v386 : un peu en avance plutôt qu'en retard   // sans position de la voix : estimation
           histRevealRest = () => { let n = 0; imgsH.forEach((u, k) => { if (!doneH.has(k)) { n++; fireH(k); } }); return n; };
           const baseRevealAll = revealAll; revealAll = () => { baseRevealAll(); if (histRevealRest()) histLateDelay = 2200; };   // en fin de lecture : la carte du lieu attend que la dernière image ait été vue
           const prevH = midStageOpts;
@@ -15777,6 +15783,14 @@ function impWrapWords(el, durationMs, runId) {
 const IMP_PLACE_STOP = new Set(['musee', 'musees', 'national', 'nationale', 'nationaux', 'galerie', 'galeries', 'eglise', 'basilique', 'cathedrale', 'palais', 'palazzo', 'chapelle', 'couvent', 'abbaye', 'oeuvre', 'de', 'du', 'des', 'la', 'le', 'les', 'l', 'd', 'et', 'a', 'au', 'aux', 'saint', 'sainte', 'san', 'santa', 'sant', 'pinacotheque', 'collection', 'collections', 'academie']);
 function impPlaceToken(work) { return keyName(work.lieuPrecis || '').split(' ').filter((w) => w.length >= 4 && !IMP_PLACE_STOP.has(w)).sort((a, b) => b.length - a.length)[0] || ''; }
 function impHistoryNamesPlace(work) { const t = impPlaceToken(work); return !!t && keyName(work.histoire || '').includes(t); }
+// v386 (retour Stéphane : « les éléments de la marge sont justifiés, il faut un point final à chaque élément ») : point final ajouté À L'AFFICHAGE (pas dans les fichiers Excel, où il fausserait titres et réponses) quand l'élément n'en a pas
+function impWithDot(v) {
+  const txt = String(v || ''); const m = /^([\s\S]*?)(\s*<span title="[^"]*">[^<]*<\/span>)\s*$/.exec(txt);   // lieu suivi de son drapeau : le point va avant le drapeau
+  const head = m ? m[1] : txt; const tail = m ? m[2] : '';
+  const plain = head.replace(/<[^>]*>/g, '').trim(); if (!plain || /[.!?…]$/.test(plain)) return txt;
+  return head + '.' + tail;
+}
+const IMP_DOT_KEYS = new Set(['materiaux', 'dimensions', 'cycle', 'commanditaire', 'lieuInitial', 'location']);
 function impHistoryChunks(text) {
   const t = String(text || '').replace(/\s+/g, ' ').trim(); if (!t) return [];
   const out = [];
