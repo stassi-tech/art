@@ -8,7 +8,7 @@ const $ = (id) => document.getElementById(id);
 // CHAQUE livraison : mettre à jour CETTE ligne (et elle seule pour le numéro affiché), plus les
 // paramètres ?v= de app.js/style.css dans le <head> de index.html (cache-busting, sujet séparé).
 // v352 : la Disposition (boutons à droite / à gauche) est aussi dans le menu 🎨, sous les ambiances.
-const APP_VERSION = 'v390';
+const APP_VERSION = 'v391';
 // v257 (profilage sur téléphone : chaque case cochée reconstruit la liste des ~500 artistes, triée avec localeCompare(…, 'fr')) :
 // sur mobile, « a.localeCompare(b, 'fr') » recrée en interne un comparateur de langue à CHAQUE comparaison — très lent (des milliers
 // de comparisons par tri). Ce correctif garde un comparateur Intl.Collator par couple (langue, options) et le réutilise : même
@@ -13400,8 +13400,10 @@ const IMP_COM_UNKNOWN_RE = /^(?:le\s+)?(?:commanditaire\s+)?(?:inconnu(?:e)?|non
 const IMP_COM_NOTE_RE = /^(?:œuvre|oeuvre)\s+(?:réalisée|realisee|destinée|destinee)\b|libre\s+march|compte\s+de\s+l.artiste/i;
 function impComNoteText(raw, subj, e) {
   const r = String(raw || '').trim();
-  if (/libre\s+march/i.test(r)) return `${subj} était destiné${e} au libre marché`;
-  if (/compte\s+de\s+l.artiste/i.test(r)) return `${subj} a été réalisé${e} pour le compte de l’artiste`;
+  // v391 (retour Stéphane : « le commanditaire est plus long que prévu : Pour le compte de l'artiste qui en a fait don en 1445 aux frères dominicains… ; la voix ne lisait que “pour le compte de l'artiste” ») : tout ce qui suit la formule est lu aussi, à la suite.
+  const tailAfter = (re) => { const m = re.exec(r); const t = m ? String(m[1] || '').replace(/^[\s,;:.\-–—]+/, '').replace(/\.\s*$/, '').trim() : ''; return t ? `, ${/^[A-ZÀ-ÖØ-Þ]/.test(t) && !/^[A-ZÀ-ÖØ-Þ]{2,}/.test(t) && /^(Qui|Dont|Puis|Avant|Après|Apres|En|Il|Elle|Ensuite|Vendue?|Offert|Don)/.test(t) ? impLowerFirst(t) : t}` : ''; };
+  if (/libre\s+march/i.test(r)) return `${subj} était destiné${e} au libre marché${tailAfter(/libre\s+march[ée]s?(.*)$/i)}`;
+  if (/compte\s+de\s+l.artiste/i.test(r)) return `${subj} a été réalisé${e} pour le compte de l’artiste${tailAfter(/compte\s+de\s+l.artiste(.*)$/i)}`;
   return impUpperFirst(r.replace(/\.\s*$/, ''));
 }
 function impLinkedSegment(work, keys) {
