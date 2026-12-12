@@ -8,7 +8,7 @@ const $ = (id) => document.getElementById(id);
 // CHAQUE livraison : mettre à jour CETTE ligne (et elle seule pour le numéro affiché), plus les
 // paramètres ?v= de app.js/style.css dans le <head> de index.html (cache-busting, sujet séparé).
 // v352 : la Disposition (boutons à droite / à gauche) est aussi dans le menu 🎨, sous les ambiances.
-const APP_VERSION = 'v388';
+const APP_VERSION = 'v389';
 // v257 (profilage sur téléphone : chaque case cochée reconstruit la liste des ~500 artistes, triée avec localeCompare(…, 'fr')) :
 // sur mobile, « a.localeCompare(b, 'fr') » recrée en interne un comparateur de langue à CHAQUE comparaison — très lent (des milliers
 // de comparisons par tri). Ce correctif garde un comparateur Intl.Collator par couple (langue, options) et le réutilise : même
@@ -15338,7 +15338,7 @@ function impShowCurrent() {
     // v360 (retour Stéphane : « le lieu de conservation arrive en dernier, même après le commanditaire ; le lieu initial, s'il existe, arrive avant ») : ordre = …, Dimensions, Ensemble, Commanditaire, Lieu initial, Lieu actuel.
     { key: 'histoire', label: 'Histoire de l’œuvre', value: work.histoire1 || '', spoken: work.histoire1 || '', on: !!work.histoire1 && (showFullCorrection || !anyFieldChecked || fieldOn('location')) },
     { key: 'histoire2', label: work.histoire1 ? '' : 'Histoire de l’œuvre', value: work.histoire2 || '', spoken: work.histoire2 || '', on: !!work.histoire2 && (showFullCorrection || !anyFieldChecked || fieldOn('location')) },   // v369 : 2e partie du paragraphe (l'image « liée à l'histoire » s'intercale entre les deux)   // v367 : paragraphe rédigé, à la place de commanditaire / lieux
-    { key: 'location', label: 'Lieu de conservation actuel', value: workFlag(work) ? `${escapeHtml(work.location)} <span title="${escapeHtml(workCountryName(work))}">${workFlag(work)}</span>` : escapeHtml(work.location), spoken: work.location, on: fieldOn('location') && (!work.histoire || !impHistoryNamesPlace(work)) },   // v385 (retour Stéphane : « si je laisse avec l'histoire le lieu de conservation actuel, celui-ci doit apparaître ») : avec un paragraphe d'histoire, le lieu actuel n'est retiré que si l'histoire le nomme déjà elle-même (carte et photos à ce moment-là) ; sinon il s'écrit et se lit après l'histoire
+    { key: 'location', label: 'Lieu de conservation actuel', value: workFlag(work) ? `${escapeHtml(work.location)} <span title="${escapeHtml(workCountryName(work))}">${workFlag(work)}</span>` : escapeHtml(work.location), spoken: work.location, on: fieldOn('location'), silent: !!work.histoire && impHistoryNamesPlace(work) },   // v385 (retour Stéphane : « si je laisse avec l'histoire le lieu de conservation actuel, celui-ci doit apparaître ») : avec un paragraphe d'histoire, le lieu actuel n'est retiré que si l'histoire le nomme déjà elle-même (carte et photos à ce moment-là) ; sinon il s'écrit et se lit après l'histoire
 
   ].filter((f) => f.on);
 
@@ -15472,8 +15472,9 @@ function impShowCurrent() {
   function impSpeakSegment(i) {
     if (i >= speechSegments.length) { moreFlags.voice = true; tryShowMore(); return; }
     const segment = speechSegments[i];
-    const linkedSeg = impSegLinked[i];
-    const text = (linkedSeg && linkedSeg.text) || segment.map((f) => f.spoken || f.value).join(' — ') || work.artist;
+    const segSilent = segment.every((f) => f.silent);   // v389 : lieu actuel déjà dit par la dernière phrase de l'histoire → écrit et montré, mais pas relu
+    const linkedSeg = segSilent ? null : impSegLinked[i];
+    const text = segSilent ? '' : ((linkedSeg && linkedSeg.text) || segment.map((f) => f.spoken || f.value).join(' — ') || work.artist);
     const flowField = segment.find((f) => f.key === 'cycle' || f.key === 'location');
     const flowFieldLabelCycle = 'Ensemble';
     // v149 : pour le Lieu, on enchaîne l'image du lieu puis celle du sous-lieu (si les deux existent ; une seule
@@ -15623,27 +15624,7 @@ function impShowCurrent() {
           const prevH = midStageOpts;
           midStageOpts = { onBoundary: (ci, len) => { if (prevH && prevH.onBoundary) prevH.onBoundary(ci, len); sawH = true; const fr = ci / Math.max(1, len); imgsH.forEach((u, k) => { if (fr >= frsH[k] - 0.005) fireH(k); }); } };
         }
-        // v375 (retour Stéphane : « l'image du musée apparaît trop tard, il faudrait qu'elle arrive avant la mention du musée ») : si l'histoire nomme le lieu actuel (mot distinctif du lieu précis, ex. « Bargello »),
-        // la carte et les photos du lieu apparaissent dès que la voix arrive à la phrase qui le nomme, au lieu d'attendre la fin du texte. Sinon : comportement précédent (à la fin).
-        const placePlan = latePlan.find((pl) => pl.seg === i && pl.place);
-        if (placePlan && !latePlan.some((pl) => pl.seg === i && !pl.place)) {
-          const tok = impPlaceToken(work);
-          const lastSent = impHistLastSentence(chunks.join(' '));   // v388 : seule la dernière phrase peut déclencher la carte du lieu (pas les étapes intermédiaires)
-          let hit = -1; if (tok) chunks.forEach((c, ci) => { if (keyName(c).includes(tok) && lastSent.includes(c)) { if (hit < 0) hit = ci; } });
-          if (hit >= 0) {
-            let sawBP = false; let firedP = false;
-            const firePlace = () => { if (firedP || myRunStage !== impRunId) return; firedP = true; placeMid = true; if (histRevealRest()) impTimers.push(setTimeout(() => { if (myRunStage === impRunId) showPlan(placePlan); }, IMP_PLACE_PAUSE_MS)); else showPlan(placePlan); };   // v385 : la carte ne passe jamais avant une image d'histoire encore attendue
-            // v378 (retour Stéphane : « 3 secondes d'arrêt entre la dernière phrase de l'histoire et la phrase du musée, pour avoir le temps de voir l'image ») : avec la voix, le texte est lu en deux temps —
-            // jusqu'à la phrase qui nomme le lieu, puis une pause (IMP_PLACE_PAUSE_MS) pendant laquelle l'image de la dernière phrase reste à l'écran, puis la carte et la phrase du musée.
-            const at = hit > 0 && voiceOn ? text.indexOf(chunks[hit], Math.max(0, Math.round(starts[hit] * totalLen) - 8)) : -1;
-            if (at > 0) { splitAt = at; splitFire = firePlace; splitHit = hit; }
-            else {
-              impTimers.push(setTimeout(() => { if (!sawBP) firePlace(); }, Math.round(starts[hit] * estMs) + 300));
-              const prevP = midStageOpts;
-              midStageOpts = { onBoundary: (ci, len) => { if (prevP && prevP.onBoundary) prevP.onBoundary(ci, len); sawBP = true; if (ci / Math.max(1, len) >= starts[hit] - 0.005) firePlace(); } };
-            }
-          }
-        }
+        // v389 (retour Stéphane : « il ne faut absolument pas tenir compte de ce qui est marqué dans l'historique ; on finit toujours par le lieu de conservation ») : la carte du lieu ne se déclenche plus en cours d'histoire.
         if (!voiceOn) waitNoVoiceMs = estMs;   // son coupé : on laisse le temps de lire avant la suite
       }
     }
@@ -15661,6 +15642,8 @@ function impShowCurrent() {
           impSpeak(partB, proceed, false, mk(splitAt, T - splitAt));
         }, IMP_PLACE_PAUSE_MS));
       }, false, mk(0, splitAt));
+    } else if (segSilent) {
+      impTimers.push(setTimeout(() => { if (myRunStage === impRunId) proceed(); }, IMP_SILENT_PLACE_MS));   // v389 : pas de voix ; on laisse le temps de voir la carte et de lire la rubrique
     } else {
       impSpeak(text, () => { if (waitNoVoiceMs) impTimers.push(setTimeout(proceed, waitNoVoiceMs)); else proceed(); }, false, midStageOpts);
     }
@@ -15782,6 +15765,7 @@ function impWrapWords(el, durationMs, runId) {
 }
 // v369 : découpe un paragraphe en phrases (puis en morceaux de ~170 caractères au plus) pour l'écrire au rythme de la voix
 // v385 : mot distinctif du lieu précis de conservation (ex. « Bargello ») et test « l'histoire nomme-t-elle déjà ce lieu ? »
+const IMP_SILENT_PLACE_MS = 4500;   // v389 : durée d'affichage du lieu quand la voix ne le relit pas
 const IMP_PLACE_STOP = new Set(['musee', 'musees', 'national', 'nationale', 'nationaux', 'galerie', 'galeries', 'eglise', 'basilique', 'cathedrale', 'palais', 'palazzo', 'chapelle', 'couvent', 'abbaye', 'oeuvre', 'de', 'du', 'des', 'la', 'le', 'les', 'l', 'd', 'et', 'a', 'au', 'aux', 'saint', 'sainte', 'san', 'santa', 'sant', 'pinacotheque', 'collection', 'collections', 'academie']);
 function impPlaceToken(work) { return keyName(work.lieuPrecis || '').split(' ').filter((w) => w.length >= 4 && !IMP_PLACE_STOP.has(w)).sort((a, b) => b.length - a.length)[0] || ''; }
 // v388 (retour Stéphane : « le David est transféré aux Offices en 1781, et l'application passe tout de suite à la suite ; il ne faut pas tenir compte des étapes intermédiaires ») : seule la DERNIÈRE phrase de l'histoire compte.
