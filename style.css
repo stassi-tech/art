@@ -3181,3 +3181,6 @@ body.slideshow-open { overflow:hidden; }
 /* v387 : passage montage d'histoire → carte du lieu sans laisser voir l'image de l'œuvre dessous (le cadre reste opaque, son contenu apparaît en fondu) */
 .imp-place-card.pc-swap > * { animation:pcSwapIn 1.4s ease both; }
 @keyframes pcSwapIn { from { opacity:0; } to { opacity:1; } }
+
+/* v390 (retour Stéphane : « enlever la consigne « Écoutez ces références pour vous en imprégner » et remonter l'ensemble, pour être mieux centré sur l'écran ») : la consigne n'est plus affichée (la voix la lit toujours une fois, au début de la 1re œuvre) */
+#impregnation-panel #imp-instruction { display:none; }
