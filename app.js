@@ -8,7 +8,7 @@ const $ = (id) => document.getElementById(id);
 // CHAQUE livraison : mettre à jour CETTE ligne (et elle seule pour le numéro affiché), plus les
 // paramètres ?v= de app.js/style.css dans le <head> de index.html (cache-busting, sujet séparé).
 // v352 : la Disposition (boutons à droite / à gauche) est aussi dans le menu 🎨, sous les ambiances.
-const APP_VERSION = 'v387';
+const APP_VERSION = 'v388';
 // v257 (profilage sur téléphone : chaque case cochée reconstruit la liste des ~500 artistes, triée avec localeCompare(…, 'fr')) :
 // sur mobile, « a.localeCompare(b, 'fr') » recrée en interne un comparateur de langue à CHAQUE comparaison — très lent (des milliers
 // de comparisons par tri). Ce correctif garde un comparateur Intl.Collator par couple (langue, options) et le réutilise : même
@@ -15628,7 +15628,8 @@ function impShowCurrent() {
         const placePlan = latePlan.find((pl) => pl.seg === i && pl.place);
         if (placePlan && !latePlan.some((pl) => pl.seg === i && !pl.place)) {
           const tok = impPlaceToken(work);
-          const hit = tok ? chunks.findIndex((c) => keyName(c).includes(tok)) : -1;
+          const lastSent = impHistLastSentence(chunks.join(' '));   // v388 : seule la dernière phrase peut déclencher la carte du lieu (pas les étapes intermédiaires)
+          let hit = -1; if (tok) chunks.forEach((c, ci) => { if (keyName(c).includes(tok) && lastSent.includes(c)) { if (hit < 0) hit = ci; } });
           if (hit >= 0) {
             let sawBP = false; let firedP = false;
             const firePlace = () => { if (firedP || myRunStage !== impRunId) return; firedP = true; placeMid = true; if (histRevealRest()) impTimers.push(setTimeout(() => { if (myRunStage === impRunId) showPlan(placePlan); }, IMP_PLACE_PAUSE_MS)); else showPlan(placePlan); };   // v385 : la carte ne passe jamais avant une image d'histoire encore attendue
@@ -15783,7 +15784,10 @@ function impWrapWords(el, durationMs, runId) {
 // v385 : mot distinctif du lieu précis de conservation (ex. « Bargello ») et test « l'histoire nomme-t-elle déjà ce lieu ? »
 const IMP_PLACE_STOP = new Set(['musee', 'musees', 'national', 'nationale', 'nationaux', 'galerie', 'galeries', 'eglise', 'basilique', 'cathedrale', 'palais', 'palazzo', 'chapelle', 'couvent', 'abbaye', 'oeuvre', 'de', 'du', 'des', 'la', 'le', 'les', 'l', 'd', 'et', 'a', 'au', 'aux', 'saint', 'sainte', 'san', 'santa', 'sant', 'pinacotheque', 'collection', 'collections', 'academie']);
 function impPlaceToken(work) { return keyName(work.lieuPrecis || '').split(' ').filter((w) => w.length >= 4 && !IMP_PLACE_STOP.has(w)).sort((a, b) => b.length - a.length)[0] || ''; }
-function impHistoryNamesPlace(work) { const t = impPlaceToken(work); return !!t && keyName(work.histoire || '').includes(t); }
+// v388 (retour Stéphane : « le David est transféré aux Offices en 1781, et l'application passe tout de suite à la suite ; il ne faut pas tenir compte des étapes intermédiaires ») : seule la DERNIÈRE phrase de l'histoire compte.
+// Si elle nomme le lieu actuel (ex. « … au musée national du Bargello en 1874 »), la voix ne le répète pas ; sinon (étapes intermédiaires, autre musée cité plus tôt…) la rubrique « Lieu de conservation actuel » se lit à la fin, comme d'habitude.
+function impHistLastSentence(text) { const t = String(text || '').replace(/\s+/g, ' ').trim(); if (!t) return ''; const parts = t.split(/(?<=[.!?…])\s+(?=[«"“'’A-ZÀ-ÖØ-Þ0-9])/); return parts[parts.length - 1] || ''; }
+function impHistoryNamesPlace(work) { const t = impPlaceToken(work); return !!t && keyName(impHistLastSentence(work.histoire)).includes(t); }
 // v386 (retour Stéphane : « les éléments de la marge sont justifiés, il faut un point final à chaque élément ») : point final ajouté À L'AFFICHAGE (pas dans les fichiers Excel, où il fausserait titres et réponses) quand l'élément n'en a pas
 function impWithDot(v) {
   const txt = String(v || ''); const m = /^([\s\S]*?)(\s*<span title="[^"]*">[^<]*<\/span>)\s*$/.exec(txt);   // lieu suivi de son drapeau : le point va avant le drapeau
