@@ -19,6 +19,7 @@ aside .head label{font-size:.8rem;display:flex;gap:6px;align-items:center;margin
 #list{flex:1;overflow:auto;padding:4px 0}
 .w{display:flex;gap:8px;align-items:center;padding:5px 8px 5px 10px;cursor:pointer;border-left:4px solid transparent;border-bottom:1px solid #eee9db}
 .w:hover{background:#f0ede2}
+.w .edul{margin-left:4px;padding:0 4px;font-size:.8rem}
 .edu{border:0;background:#eee;border-radius:8px;padding:0 5px;cursor:pointer;opacity:.45;font-size:.85em}.edu.on{opacity:1;background:#e3f0d8}
 .w .eo{font-size:.7rem;margin-left:4px}
 .w .dot{width:10px;height:10px;border-radius:50%;background:#cfc9b8;flex:none}
@@ -180,7 +181,7 @@ details summary{cursor:pointer;font-weight:600}
     <div class="head">
       <b>Mots à écouter</b>
       <div class="cnt" id="cnt"></div>
-      <label>Afficher : <select id="view" style="padding:4px 6px"><option value="all">tous les mots</option><option value="bad">à corriger</option><option value="ok">bons</option><option value="allv">testés avec toutes les voix</option><option value="notallv">pas encore testés avec toutes les voix</option><option value="diff">pas pareil selon les voix</option><option value="todo">pas encore écoutés</option><option value="check">à vérifier (mots remis)</option><option value="gone">éliminés</option></select></label>
+      <label>Afficher : <select id="view" style="padding:4px 6px"><option value="all">tous les mots</option><option value="bad">à corriger</option><option value="ok">bons</option><option value="allv">testés avec toutes les voix</option><option value="notallv">pas encore testés avec toutes les voix</option><option value="edu">🎓 publiés pour Mneméducation</option><option value="noedu">Mnemart seulement (sans 🎓)</option><option value="diff">pas pareil selon les voix</option><option value="todo">pas encore écoutés</option><option value="check">à vérifier (mots remis)</option><option value="gone">éliminés</option></select></label>
     </div>
     <div class="goneBar" id="goneBar"></div>
     <div id="list"></div>
@@ -191,7 +192,7 @@ details summary{cursor:pointer;font-weight:600}
   </aside>
 
   <main>
-    <h1>Atelier de prononciation <span style="font-size:.7em">MNEMART · MNEMOGRAM · MNEMOMATHS · MNEMOSCIENCES · MNEMORTHO</span> <small style="font-size:.6em;font-weight:600;color:var(--muted);margin-left:6px" title="Numéro de version de cet outil : il augmente à chaque modification">v15</small></h1>
+    <h1>Atelier de prononciation <span style="font-size:.7em">MNEMART · MNEMOGRAM · MNEMOMATHS · MNEMOSCIENCES · MNEMORTHO</span> <small style="font-size:.6em;font-weight:600;color:var(--muted);margin-left:6px" title="Numéro de version de cet outil : il augmente à chaque modification">v16</small></h1>
     <p class="sub">Choisissez une voix : elle lit toute la liste. Quand un mot est mal dit, appuyez sur <b>Stop</b> (ou sur la barre Espace). Ce mot s'ouvre alors ici pour être corrigé.</p>
     <div class="novoice" id="novoice">Aucune voix française n'est disponible dans ce navigateur pour le moment (réessayez dans quelques secondes, ou utilisez Chrome / Edge).</div>
 
@@ -493,6 +494,8 @@ function renderList(){
   else if (V==='diff') shown = keys.filter(differs);
   else if (V==='allv') shown = keys.filter(k=>voiceStatus(k).full);
   else if (V==='notallv') shown = keys.filter(k=>!voiceStatus(k).full);
+  else if (V==='edu') shown = keys.filter(estEdu);   // v16
+  else if (V==='noedu') shown = keys.filter(k=>!estEdu(k));
   else shown = keys.filter(k=> V==='all' ? true : V==='bad' ? P.st[k]==='bad' : V==='ok' ? (P.st[k]==='ok'||P.st[k]==='fixed') : !P.st[k]);
   $('list').innerHTML = shown.map(k=>{
     const st = P.st[k]||''; const gone = !!S.removed[k];
@@ -500,7 +503,7 @@ function renderList(){
     const dup = (!gone && curVal(k,P) && twins.length) ? `<span class="dup" title="Même écriture phonétique que : ${esc(twins.join(', '))}">= ${esc(twins[0])}</span>` : '';
     const btns = gone ? `<button class="rp" title="Écouter">▶</button><button class="rback" title="Remettre dans la liste">Remettre</button>`
       : `<button class="rp" title="Écouter">▶</button><button class="rok ${(st==='ok'||st==='fixed')?'on':''}" title="Bon">✔</button><button class="rno ${st==='bad'?'on':''}" title="Mal dit : on reprend">✖</button><button class="rdel" title="Éliminer ce mot de la liste">🗑</button>`;
-    return `<div class="w ${gone?'gone':st} ${(k in BASEMAP)?'':'new'} ${S.sel===k?'sel':''} ${reading&&reading.cur===k?'cur':''}" data-k="${esc(k)}"><span class="dot"></span><div class="mid"><span class="k">${esc(k)}</span>${dup}${(!gone && S.alias && S.alias[k]) ? '<span class="lnk" title="Autre orthographe : se prononce comme ce mot (et suit ses réglages)">= '+esc(S.alias[k])+'</span>' : ''}${(!gone && S.check && S.check[k]) ? '<span class="chk" title="Mot remis dans la liste pour être revérifié">à vérifier</span>' : ''}${(!gone) ? allvBadge(k) : ''}${(!gone && differs(k))?'<span class="diff" title="Cette écriture n\'est pas la même pour toutes les voix">≠ voix</span>':''}<div class="p">${esc(curVal(k,P)||'tel quel')}</div></div><span class="rb">${btns}</span></div>`;
+    return `<div class="w ${gone?'gone':st} ${(k in BASEMAP)?'':'new'} ${S.sel===k?'sel':''} ${reading&&reading.cur===k?'cur':''}" data-k="${esc(k)}"><span class="dot"></span><div class="mid"><span class="k">${esc(k)}</span>${dup}${(!gone && S.alias && S.alias[k]) ? '<span class="lnk" title="Autre orthographe : se prononce comme ce mot (et suit ses réglages)">= '+esc(S.alias[k])+'</span>' : ''}${(!gone && S.check && S.check[k]) ? '<span class="chk" title="Mot remis dans la liste pour être revérifié">à vérifier</span>' : ''}${(!gone) ? allvBadge(k) : ''}${(!gone && estEdu(k)) ? `<span class="edu on edul" data-edul="${esc(k)}" title="Publié aussi pour Mneméducation (MNEMOGRAM, MNEMOMATHS, MNEMOSCIENCES, MNEMORTHO, MNEMOTEXTES). Cliquer pour retirer.">🎓</span>` : ''}${(!gone && differs(k))?'<span class="diff" title="Cette écriture n\'est pas la même pour toutes les voix">≠ voix</span>':''}<div class="p">${esc(curVal(k,P)||'tel quel')}</div></div><span class="rb">${btns}</span></div>`;
   }).join('') || '<div class="help" style="padding:12px;color:var(--muted)">Aucun mot dans cette vue.</div>';
   const nOk = keys.filter(k=>P.st[k]==='ok'||P.st[k]==='fixed').length, nBad = keys.filter(k=>P.st[k]==='bad').length, nGone = Object.keys(S.removed).length;
   $('cnt').textContent = `${keys.length} mots · ${nOk} bons · ${nBad} à corriger${nGone?` · ${nGone} éliminés`:''} (voix : ${S.voice?shortName(S.voice):'par défaut'})`;
@@ -515,6 +518,11 @@ function restoreAllGone(){
   S.check = S.check || {}; ks.forEach(k=>{ delete S.removed[k]; S.check[k] = true; });
   S.view = 'check'; save(); renderAll(); toast(`${ks.length} mot(s) remis dans la liste, à vérifier`);
 }
+/* v16 : le 🎓 est visible dans la grande liste, comme les verrous ; un clic dessus le retire (sans ouvrir le mot) */
+$('list').addEventListener('click', (e)=>{
+  const b = e.target.closest && e.target.closest('[data-edul]'); if (!b) return;
+  e.stopPropagation(); e.preventDefault(); basculeEdu(b.dataset.edul);
+}, true);
 $('list').addEventListener('click', (e)=>{
   const row = e.target.closest('.w'); if (!row) return; let k = row.dataset.k; const P = prof();
   const btn = e.target.closest('button');
@@ -678,12 +686,15 @@ function eduHtml(k){
 }
 $('vpWord').addEventListener('click', e=>{
   const b = e.target.closest && e.target.closest('[data-edu]'); if (!b) return;
-  const k = b.dataset.edu; S.edu = S.edu || {};
+  basculeEdu(b.dataset.edu);
+});
+function basculeEdu(k){
+  S.edu = S.edu || {};
   const deBase = (ORIG[k]||'').includes('e');
   if (estEdu(k)) { if (deBase) S.edu[k] = 'non'; else delete S.edu[k]; toast('« '+k+' » : Mnemart seulement, plus publié pour Mneméducation'); }
   else { if (deBase) delete S.edu[k]; else S.edu[k] = true; toast('🎓 « '+k+' » : publié aussi pour les quatre applications de Mneméducation'); }
   save(); renderAll();
-});
+}
 function renderPanel(){
   const k = RS(), box = $('vpRows'); $('vpAll').checked = !!S.vpAll;
   if (!k || !listKeys().includes(k)) { $('vpWord').textContent = ''; $('vpTries').innerHTML = ''; box.innerHTML = '<div class="hint">Cliquez sur un mot dans la liste de gauche : toutes les voix et leurs écritures s\'afficheront ici.</div>'; return; }
