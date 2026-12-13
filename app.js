@@ -8,7 +8,9 @@ const $ = (id) => document.getElementById(id);
 // CHAQUE livraison : mettre à jour CETTE ligne (et elle seule pour le numéro affiché), plus les
 // paramètres ?v= de app.js/style.css dans le <head> de index.html (cache-busting, sujet séparé).
 // v352 : la Disposition (boutons à droite / à gauche) est aussi dans le menu 🎨, sous les ambiances.
-const APP_VERSION = 'v392';
+// v393 : atelier de prononciation, export du 13 déc 20:29 : 47 nouvelles écritures communes (dont Fibonacci, Napier, Neper, Oughtred, Simon Stevin),
+//        3 écritures modifiées (Dürer, Buen Retiro, Teucer), « un an » et « Oughtred » propres à Hortense, Julie et Paul, « Simon Stevin » sur téléphone.
+const APP_VERSION = 'v393';
 // v257 (profilage sur téléphone : chaque case cochée reconstruit la liste des ~500 artistes, triée avec localeCompare(…, 'fr')) :
 // sur mobile, « a.localeCompare(b, 'fr') » recrée en interne un comparateur de langue à CHAQUE comparaison — très lent (des milliers
 // de comparisons par tri). Ce correctif garde un comparateur Intl.Collator par couple (langue, options) et le réutilise : même
@@ -1918,6 +1920,16 @@ allFields.forEach(({ key, input }) => {
 // est collé au suivant dans un composé allemand (« Kunsthistorisches », « Kunstmuseum »...) — la
 // limite de mot n'est alors imposée qu'au début, pas à la fin.
 const PRONUNCIATION_FIXES = {
+  // v393 : atelier du 13 déc 20:29 : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
+  'bon appétit': 'bonappétit',  // v393 : atelier du 13 déc 20:29
+  'cascia di reggello.': 'kâchiâ di régélô',  // v393 : atelier du 13 déc 20:29
+  'ming pei': 'mingg paye',  // v393 : atelier du 13 déc 20:29
+  'otto von spreckelsen': 'otto vonn spréckéllsenn',  // v393 : atelier du 13 déc 20:29
+  'pierre quthe': 'pierre küte',  // v393 : atelier du 13 déc 20:29
+  'pour tous biens': 'pour tout bien',  // v393 : atelier du 13 déc 20:29
+  'simon stevin': 'simon stévin',  // v393 : atelier du 13 déc 20:29
+  'un an': 'un-nan',  // v393 : atelier du 13 déc 20:29
+  'un vrai as': 'un vrai asse',  // v393 : atelier du 13 déc 20:29
   // v338 (atelier de prononciation, export du 7 déc 22:53) : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
   'bellas artes': 'bélyass artesse',  // v360 : atelier du 7 déc 22:53
   'of arts': 'of artz',  // v360 : atelier du 7 déc 22:53
@@ -1969,7 +1981,7 @@ const PRONUNCIATION_FIXES = {
   'prouts neck': 'praowtse nek',  // v288 : atelier du 10 nov
   'sarah bernhardt': 'sara bernar',  // v288 : atelier du 10 nov
   // v287 (atelier de prononciation, export du 8 nov 23:39) : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
-  'buen retiro': 'bouen rétiro',  // v287 : atelier du 8 nov ; v357 : « bouen » écrit ici, car la règle « buen » ne se superpose plus à une écriture phonétique
+  'buen retiro': 'buen rétiro',  // v393 : atelier du 13 déc 20:29 (modifié)
   'en plein air': 'en plainair',  // v287 : atelier du 8 nov
   'karel van mander': 'karèl van mandère',  // v287 : atelier du 8 nov
   // v285 (atelier de prononciation, export du 7 nov 23:46) : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
@@ -2156,7 +2168,7 @@ const PRONUNCIATION_FIXES = {
   'angelico': 'Anddgéliko',  // v269 : atelier du 30 oct
   'ursins': 'ûrsin',  // v269 : atelier du 30 oct
   'ciarda': 'Tcharda',
-  'dürer': 'dureur',
+  'dürer': 'durèrr',  // v393 : atelier du 13 déc 20:29 (modifié)
   'durer': 'dureur',
   'alvise': 'Alvisé',
   'benozzo': 'Bénotso',
@@ -2943,7 +2955,7 @@ const PRONUNCIATION_FIXES = {
   'melozzo': 'mélotzo',  // v342 : atelier du 23 nov soir
   'nabuchodonosor': 'nabukodonosor',  // v342 : atelier du 23 nov soir
   'preti': 'préti',  // v342 : atelier du 23 nov soir
-  'teucer': 'tious-seur',  // v342 : atelier du 23 nov soir ; v357 : « seur » écrit ici (même son qu'avant), car « sœur » ne se superpose plus à une écriture phonétique
+  'teucer': 'tious-soeur',  // v393 : atelier du 13 déc 20:29 (modifié)
   'thècle': 'tècle',  // v342 : atelier du 23 nov soir
   'trumbull': 'Treume-beul',  // v342 : atelier du 23 nov soir
   // v338 (atelier de prononciation, export du 25 nov 07:25) : nouveaux mots pour cette voix / table commune.
@@ -3032,6 +3044,45 @@ const PRONUNCIATION_FIXES = {
   'schleswig': 'schlésvig',  // v360 : atelier du 7 déc 22:53
   'upsalla': 'üpsallâ',  // v360 : atelier du 7 déc 22:53
   'windsheim': 'Vinn',  // v360 : atelier du 7 déc 22:53
+  // v393 : atelier du 13 déc 20:29 : nouveaux mots
+  'alberobello': 'albérobello',  // v393 : atelier du 13 déc 20:29
+  'assuan': 'assouant',  // v393 : atelier du 13 déc 20:29
+  'asthma': 'asthmâ',  // v393 : atelier du 13 déc 20:29
+  'atto': 'âto',  // v393 : atelier du 13 déc 20:29
+  'bécher': 'béchère',  // v393 : atelier du 13 déc 20:29
+  'bonacci': 'bonatchi',  // v393 : atelier du 13 déc 20:29
+  'cima': 'tchima',  // v393 : atelier du 13 déc 20:29
+  'claquaient': 'clakè',  // v393 : atelier du 13 déc 20:29
+  'claquais': 'clakè',  // v393 : atelier du 13 déc 20:29
+  'claquait': 'clakè',  // v393 : atelier du 13 déc 20:29
+  'courra': 'cour-ra',  // v393 : atelier du 13 déc 20:29
+  'disme': 'dime',  // v393 : atelier du 13 déc 20:29
+  'don': 'dont',  // v393 : atelier du 13 déc 20:29
+  'fibonacci': 'fibonatchi',  // v393 : atelier du 13 déc 20:29
+  'gizeh': 'guizé',  // v393 : atelier du 13 déc 20:29
+  'indigent': 'INDIGENT',  // v393 : atelier du 13 déc 20:29
+  'indolent': 'INDOLeNT',  // v393 : atelier du 13 déc 20:29
+  'jet': 'jet',  // v393 : atelier du 13 déc 20:29
+  'juteuses': 'jutt-euse',  // v393 : atelier du 13 déc 20:29
+  'kukulcán': 'koukoulcann',  // v393 : atelier du 13 déc 20:29
+  'laborer': 'laboré',  // v393 : atelier du 13 déc 20:29
+  'linger': 'lin-jé',  // v393 : atelier du 13 déc 20:29
+  'merchiston': 'mertchistonn',  // v393 : atelier du 13 déc 20:29
+  'mont-cenis': 'mon  ce-ni',  // v393 : atelier du 13 déc 20:29
+  'napier': 'néïpieur',  // v393 : atelier du 13 déc 20:29
+  'nectere': 'nektéré',  // v393 : atelier du 13 déc 20:29
+  'neper': 'népère',  // v393 : atelier du 13 déc 20:29
+  'oeuf': 'euf',  // v393 : atelier du 13 déc 20:29
+  'oughtred': 'ortrendde',  // v393 : atelier du 13 déc 20:29
+  'patella': 'patélâ',  // v393 : atelier du 13 déc 20:29
+  'phainomenon': 'faïnoménonn',  // v393 : atelier du 13 déc 20:29
+  'reale': 'réalé',  // v393 : atelier du 13 déc 20:29
+  'rhêtorikê': 'rétoriké',  // v393 : atelier du 13 déc 20:29
+  'sandwich': 'sand-witch',  // v393 : atelier du 13 déc 20:29
+  'semer': 'semé',  // v393 : atelier du 13 déc 20:29
+  'songez-y': 'songézi',  // v393 : atelier du 13 déc 20:29
+  'succinct': 'suxin',  // v393 : atelier du 13 déc 20:29
+  'trampoline': 'tranpoline',  // v393 : atelier du 13 déc 20:29
 };
 // Corrections qui dépendent de la nationalité de l'artiste (ex. « Michael » se prononce à
 // l'anglaise pour un artiste anglais, mais pas pour un Michael allemand/autrichien/néerlandais).
@@ -3057,6 +3108,8 @@ function deArtist(name) {
 // (atelier de prononciation, 16 oct) : écritures communes aux deux voix + écritures propres, identiques pour les deux.
 // Voix du smartphone (« français France » et « français Canada ») : tables réglées à l'oreille dans l'atelier de prononciation (export du 26 oct 11:51, v235).
 const PHONE_PRONUNCIATION = {
+    // v393 : atelier du 13 déc 20:29 : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
+    'simon stevin': 'symon stévin',  // v393 : atelier du 13 déc 20:29
   // v338 (atelier de prononciation, export du 7 déc 22:53) : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
   'the arts': 'zi artz',  // v360 : atelier du 7 déc 22:53
   // v338 (atelier de prononciation, export du 30 nov 23:03) : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
@@ -3114,7 +3167,10 @@ const PHONE_PRONUNCIATION = {
   'upsalla': 'üppsallâ',  // v360 : atelier du 7 déc 22:53
   'windsheim': '',  // v360 : atelier du 7 déc 22:53
 };
+
 const PHONE_PRONUNCIATION_CA = {
+    // v393 : atelier du 13 déc 20:29 : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
+    'simon stevin': 'symon stévin',  // v393 : atelier du 13 déc 20:29
   // v338 (atelier de prononciation, export du 7 déc 22:53) : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
   'the arts': 'zi artz',  // v360 : atelier du 7 déc 22:53
   // v338 (atelier de prononciation, export du 30 nov 23:03) : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
@@ -3167,12 +3223,15 @@ const PHONE_PRONUNCIATION_CA = {
   'ossian': 'ossyant',  // v360 : atelier du 7 déc 22:53
   'windsheim': '',  // v360 : atelier du 7 déc 22:53
 };
+
 const PHONE_VOICE_KEYS = ['français france', 'français canada'];
 const PRONUNCIATION_BY_VOICE = {
   'français france': PHONE_PRONUNCIATION,
   'français canada': PHONE_PRONUNCIATION_CA,
   // Une table par voix, repérée par un morceau de son nom. Seules les écritures qui diffèrent de la table commune y figurent ; '' = lire le mot tel quel.
   'hortense': {
+    // v393 : atelier du 13 déc 20:29 : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
+    'un an': 'un-nant',  // v393 : atelier du 13 déc 20:29
   // v338 (atelier de prononciation, export du 7 déc 22:53) : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
   'bellas artes': 'bélyas artesse',  // v360 : atelier du 7 déc 22:53
   // v338 (atelier de prononciation, export du 30 nov 23:03) : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
@@ -3337,6 +3396,8 @@ const PRONUNCIATION_BY_VOICE = {
   // v338 (atelier de prononciation, export du 7 déc 22:53) : nouveaux mots pour cette voix / table commune.
   'kurpfälzisches': 'kour-pfèl-tsi-choess',  // v360 : atelier du 7 déc 22:53
   'mainfränkisches': 'maïnfrennkichesse',  // v360 : atelier du 7 déc 22:53
+    // v393 : atelier du 13 déc 20:29 : nouveaux mots
+    'oughtred': 'ortrendd',  // v393 : atelier du 13 déc 20:29
   },
   'charline': {
   // v338 (atelier de prononciation, export du 7 déc 22:53) : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
@@ -3371,6 +3432,8 @@ const PRONUNCIATION_BY_VOICE = {
 
   },
   'julie': {
+    // v393 : atelier du 13 déc 20:29 : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
+    'un an': 'un-nant',  // v393 : atelier du 13 déc 20:29
   // v338 (atelier de prononciation, export du 7 déc 22:53) : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
   'bellas artes': 'bélyas artesse',  // v360 : atelier du 7 déc 22:53
   // v338 (atelier de prononciation, export du 30 nov 23:03) : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
@@ -3533,8 +3596,12 @@ const PRONUNCIATION_BY_VOICE = {
   // v338 (atelier de prononciation, export du 7 déc 22:53) : nouveaux mots pour cette voix / table commune.
   'kurpfälzisches': 'kour-pfèl-tsi-choess',  // v360 : atelier du 7 déc 22:53
   'mainfränkisches': 'maïnfrennkichesse',  // v360 : atelier du 7 déc 22:53
+    // v393 : atelier du 13 déc 20:29 : nouveaux mots
+    'oughtred': 'ortrendd',  // v393 : atelier du 13 déc 20:29
   },
   'paul': {
+    // v393 : atelier du 13 déc 20:29 : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
+    'un an': 'un-nant',  // v393 : atelier du 13 déc 20:29
   // v338 (atelier de prononciation, export du 7 déc 22:53) : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
   'bellas artes': 'bélyas artesse',  // v360 : atelier du 7 déc 22:53
   // v338 (atelier de prononciation, export du 30 nov 23:03) : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
@@ -3692,6 +3759,8 @@ const PRONUNCIATION_BY_VOICE = {
   // v338 (atelier de prononciation, export du 7 déc 22:53) : nouveaux mots pour cette voix / table commune.
   'kurpfälzisches': 'kour-pfèl-tsi-choess',  // v360 : atelier du 7 déc 22:53
   'mainfränkisches': 'maïnfrennkichesse',  // v360 : atelier du 7 déc 22:53
+    // v393 : atelier du 13 déc 20:29 : nouveaux mots
+    'oughtred': 'ortrendd',  // v393 : atelier du 13 déc 20:29
   },
   'gerard': {
   // v338 (atelier de prononciation, export du 7 déc 22:53) : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
@@ -3936,7 +4005,6 @@ const PRONUNCIATION_BY_VOICE = {
     'singer sargent': 'singer sargente',
     'venise': 'Venîz',
     'werefkin': 'vérefkine',
-    'montanes': 'mont',  // v285 : atelier du 7 nov    // v303 (atelier de prononciation, export du 12 nov 00:31) : nouveaux mots pour cette voix.
     'monteoliveto': 'monté',  // v303 : atelier du 12 nov
 
   // v338 (atelier de prononciation, export du 23 nov 14:01) : nouveaux mots pour cette voix / table commune.
