@@ -8,7 +8,7 @@ const $ = (id) => document.getElementById(id);
 // CHAQUE livraison : mettre à jour CETTE ligne (et elle seule pour le numéro affiché), plus les
 // paramètres ?v= de app.js/style.css dans le <head> de index.html (cache-busting, sujet séparé).
 // v352 : la Disposition (boutons à droite / à gauche) est aussi dans le menu 🎨, sous les ambiances.
-const APP_VERSION = 'v391';
+const APP_VERSION = 'v392';
 // v257 (profilage sur téléphone : chaque case cochée reconstruit la liste des ~500 artistes, triée avec localeCompare(…, 'fr')) :
 // sur mobile, « a.localeCompare(b, 'fr') » recrée en interne un comparateur de langue à CHAQUE comparaison — très lent (des milliers
 // de comparisons par tri). Ce correctif garde un comparateur Intl.Collator par couple (langue, options) et le réutilise : même
@@ -4967,8 +4967,45 @@ function checkedQuestions() { return state.answers.filter((answer) => answer?.ch
 // v296 (retour Stéphane, Christus : « la voix devrait dire : ce tableau faisait partie d'un triptyque ») : quand la colonne « Cycle » ne contient que
 // le genre de l'ensemble, sans nom propre (« Triptyque », « Diptyque », « Polyptyque », « Retable »), la voix dit une phrase ; l'écran garde le mot seul.
 // Avec un nom (« Polyptyque de Pise »), la voix lit le texte tel quel.
+// v392 (retour Stéphane : « l'ensemble n'est pas toujours un titre : c'est parfois un lieu (chapelle), un petit monument (fonts baptismaux), du mobilier liturgique (autel d'argent) décrit en quelques phrases ;
+// alors pas de guillemets, et la voix ne parle pas de titre : “la plaque fait partie des fonts baptismaux de Sienne”, puis la description ») :
+// l'ensemble est « descriptif » quand il contient plusieurs phrases, une phrase longue ou un verbe conjugué, ou quand il commence par le nom d'un lieu / d'un objet (chapelle, autel, fonts, tombeau…).
+const IMP_ENS_NOUNS_F = 'chapelle|église|eglise|cathédrale|cathedrale|basilique|fontaine|porte|crypte|sacristie|façade|facade|chaire|cuve|tribune|abbaye|loggia|salle|cour|place|tour';
+const IMP_ENS_NOUNS_M = 'autel|monument|tombeau|chœur|choeur|mausolée|mausolee|palais|jubé|jube|baldaquin|ciboire|tabernacle|baptistère|baptistere|portail|cloître|cloitre|mobilier|ensemble|couvent|monastère|monastere|sanctuaire|campanile|pavillon';
+function ensembleIsDescriptive(raw) {
+  const t = String(raw || '').trim(); if (!t) return false;
+  if (/^(?:un\s+|le\s+)?(triptyque|diptyque|polyptyque|retable)\s*\.?$/i.test(t) || /^partie\s/i.test(t)) return false;
+  if (/[.!?…]\s+\S/.test(t)) return true;
+  if (t.split(/\s+/).length >= 13) return true;
+  if (/\b(est|sont|ont été|a été|était|étaient|fut|furent|comprend|comporte|se compose|surmonté|surmontée|orné|ornée|conçu|conçus|conçue|conçues)\b/i.test(t)) return true;
+  if (new RegExp(`^(?:l[’']\\s*|le\\s+|la\\s+|les\\s+|un\\s+|une\\s+)?(?:fonts?|${IMP_ENS_NOUNS_F}|${IMP_ENS_NOUNS_M})(?![\\p{L}])`, 'iu').test(t)) return true;
+  return false;
+}
+function ensembleDescriptiveSpoken(work, raw) {
+  const t = String(raw || '').replace(/\s+/g, ' ').trim();
+  const cut = /[.!?…]\s+/.exec(t); const s1 = (cut ? t.slice(0, cut.index) : t).replace(/[.!?…]+\s*$/, '').trim(); const rest = cut ? t.slice(cut.index + cut[0].length).trim() : '';
+  let nat = null; try { nat = impNatureInfo(work); } catch (e) { /* ignoré */ }
+  const subj = nat && nat.dem !== 'cette œuvre' ? impUpperFirst(nat.dem) : (/^tableau/i.test(String(work.nature || '').trim()) ? 'Ce tableau' : 'Cette œuvre');
+  const vow = (w) => /^[aeiouyhàâäéèêëîïôöùûüœ]/i.test(w);
+  let m; let prep = ''; let name = '';
+  if ((m = /^les\s+(.+)$/i.exec(s1))) { prep = 'des'; name = m[1]; }
+  else if ((m = /^l[’']\s*(.+)$/i.exec(s1))) { prep = 'de l’'; name = m[1]; }
+  else if ((m = /^la\s+(.+)$/i.exec(s1))) { prep = 'de la'; name = m[1]; }
+  else if ((m = /^le\s+(.+)$/i.exec(s1))) { prep = vow(m[1]) ? 'de l’' : 'du'; name = m[1]; }
+  else if ((m = /^une\s+(.+)$/i.exec(s1))) { prep = 'd’une'; name = m[1]; }
+  else if ((m = /^un\s+(.+)$/i.exec(s1))) { prep = 'd’un'; name = m[1]; }
+  else {
+    const w = (s1.match(/^[\p{L}’'-]+/u) || [''])[0].toLowerCase();
+    if (/^fonts?$/.test(w)) { prep = 'des'; name = s1; }
+    else if (new RegExp(`^(?:${IMP_ENS_NOUNS_F})$`, 'i').test(w)) { prep = vow(s1) ? 'de l’' : 'de la'; name = s1; }
+    else if (new RegExp(`^(?:${IMP_ENS_NOUNS_M})$`, 'i').test(w)) { prep = vow(s1) ? 'de l’' : 'du'; name = s1; }
+  }
+  const head = prep ? `${subj} fait partie ${prep}${/’$/.test(prep) ? '' : ' '}${impLowerFirst(name)}.` : `${subj} fait partie de l’ensemble suivant : ${impLowerFirst(s1)}.`;
+  return rest ? `${head} ${rest.replace(/\s*$/, /[.!?…]$/.test(rest) ? '' : '.')}` : head;
+}
 function ensembleSpoken(work) {
   const raw = String(work.cycle || '').trim();
+  if (ensembleIsDescriptive(raw)) return ensembleDescriptiveSpoken(work, raw);   // v392
   const m = raw.match(/^(?:un\s+|le\s+)?(triptyque|diptyque|polyptyque|retable)\s*\.?$/i);
   if (!m) return /^partie\s/i.test(raw) ? `Il s’agit de la ${impLowerFirst(raw)}` : (raw ? `${/^tableau/i.test(String(work.nature || '').trim()) ? 'Ce tableau' : 'Cette œuvre'} fait partie d’un ensemble intitulé «\u00a0${raw}\u00a0»` : raw);   // v349 (retour Stéphane : « cette œuvre fait partie d'un ensemble intitulé … »)     // v304 : « Partie centrale d'un polyptique perdu » → « Il s’agit de la partie centrale… »
   const sujet = /^tableau/i.test(String(work.nature || '').trim()) ? 'Ce tableau' : 'Cette œuvre';
@@ -5347,6 +5384,7 @@ function formatTitleWithCycle(work) {
 // v349 : l'ensemble est un titre : entre guillemets et en italique — sauf quand la colonne ne donne que le genre (« Triptyque », « Partie centrale d'un polyptyque… »).
 function ensembleHtml(cycle) {
   const raw = String(cycle || '').trim(); if (!raw) return '';
+  if (ensembleIsDescriptive(raw)) return escapeHtml(/[.!?…]$/.test(raw) ? raw : `${raw}.`);   // v392 : description (lieu, petit monument, mobilier) : ni guillemets ni italique
   const plain = /^(?:un\s+|le\s+)?(triptyque|diptyque|polyptyque|retable)\s*\.?$/i.test(raw) || /^partie\s/i.test(raw);
   return plain ? escapeHtml(raw) : `<em>«\u00a0${escapeHtml(raw)}\u00a0»</em>`;
 }
@@ -9312,9 +9350,9 @@ function showBottomGallery(work) {
   // Nouvelle vignette : une photo supplémentaire du même cycle/ensemble (colonne « Images du
   // cycle » du fichier maître — ex. une autre fresque de la même chapelle, un autre folio du même
   // manuscrit), jusqu'ici récupérée depuis le fichier Excel mais jamais montrée nulle part.
-  if (work.cycleImage) items.push({ url: work.cycleImage, label: 'Cycle', caption: work.cycleCaption1 || (work.cycle ? `Autre vue de l'ensemble « ${work.cycle} »` : "Autre vue de l'ensemble") });
+  if (work.cycleImage) items.push({ url: work.cycleImage, label: 'Cycle', caption: work.cycleCaption1 || (work.cycle && !ensembleIsDescriptive(work.cycle) ? `Autre vue de l'ensemble « ${work.cycle} »` : "Autre vue de l'ensemble") });
   // v295 : 2e image d'ensemble (ex. polyptyque fermé), avec sa légende
-  if (work.cycleImage2) items.push({ url: work.cycleImage2, label: 'Cycle 2', caption: work.cycleCaption2 || (work.cycle ? `Autre vue de l'ensemble « ${work.cycle} »` : "Autre vue de l'ensemble") });
+  if (work.cycleImage2) items.push({ url: work.cycleImage2, label: 'Cycle 2', caption: work.cycleCaption2 || (work.cycle && !ensembleIsDescriptive(work.cycle) ? `Autre vue de l'ensemble « ${work.cycle} »` : "Autre vue de l'ensemble") });
   if (work.histoireImage) items.push({ url: work.histoireImage, label: 'Histoire', caption: work.title });   // v369
   if (!items.length) { bar.classList.add('hidden'); bar.innerHTML = ''; return; }
   bar.innerHTML = items.map((item) => `<button type="button" class="bottom-gallery-item" data-url="${escapeHtml(item.url)}" data-caption="${escapeHtml(item.caption)}">
