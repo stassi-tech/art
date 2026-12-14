@@ -10,7 +10,8 @@ const $ = (id) => document.getElementById(id);
 // v352 : la Disposition (boutons à droite / à gauche) est aussi dans le menu 🎨, sous les ambiances.
 // v393 : atelier de prononciation, export du 13 déc 20:29 : 47 nouvelles écritures communes (dont Fibonacci, Napier, Neper, Oughtred, Simon Stevin),
 //        3 écritures modifiées (Dürer, Buen Retiro, Teucer), « un an » et « Oughtred » propres à Hortense, Julie et Paul, « Simon Stevin » sur téléphone.
-const APP_VERSION = 'v393';
+// v394 : voix — hypothèses (« ? » après commanditaire / lieu initial), ensemble lu tel quel et en morceaux avec ses images.
+const APP_VERSION = 'v394';
 // v257 (profilage sur téléphone : chaque case cochée reconstruit la liste des ~500 artistes, triée avec localeCompare(…, 'fr')) :
 // sur mobile, « a.localeCompare(b, 'fr') » recrée en interne un comparateur de langue à CHAQUE comparaison — très lent (des milliers
 // de comparisons par tri). Ce correctif garde un comparateur Intl.Collator par couple (langue, options) et le réutilise : même
@@ -4425,6 +4426,27 @@ function normaliseRows(rows) {
     const cycleCaption2 = cycleCaption2Key ? String(row[cycleCaption2Key] || '').trim() : '';
     const cycleSay1 = cycleSay1Key ? String(row[cycleSay1Key] || '').trim() : '';
     const cycleSay2 = cycleSay2Key ? String(row[cycleSay2Key] || '').trim() : '';
+    // v393 (retour Stéphane : « le bloc Ensemble doit fonctionner comme le bloc Histoire : plusieurs morceaux de texte, chacun lu avec son image, une légende par image ») :
+    // morceaux de texte = « Ensemble », « Ensemble (suite) », « (suite 2) »… ; images = « Image 1 de l'ensemble »… « Image 6 de l'ensemble » (légendes : « Légende image N de l'ensemble »). Le morceau n est lu pendant que l'image n est à l'écran.
+    const ensPartTexts = Object.keys(row).filter((k) => /^(ensemble|cycle)(\s|$)/.test(keyName(k))).map((k, i) => ({ t: String(row[k] || '').replace(/\s+/g, ' ').trim().replace(/^["«]\s*/, '').replace(/\s*["»]$/, ''), i, n: histNo(k) })).filter((o) => o.t && !/^https?:\/\//i.test(o.t)).sort((a, b) => (a.n - b.n) || (a.i - b.i)).map((o) => o.t);
+    const ensItemsRaw = [];
+    for (let n = 1; n <= 6; n++) {
+      const iNames = n === 1 ? ['images du cycle', 'image 1 du cycle', 'image du cycle', 'photo cycle', 'image 1 de l ensemble', 'images 1 de l ensemble', 'image de l ensemble', 'images de l ensemble'] : n === 2 ? ['images 2 du cycle', 'image 2 du cycle', 'photo cycle 2', 'image 2 de l ensemble', 'images 2 de l ensemble'] : [`image ${n} de l ensemble`, `images ${n} de l ensemble`, `image ${n} du cycle`, `images ${n} du cycle`, `photo cycle ${n}`];
+      const ik = findColumn(row, iNames); const url = ik ? String(row[ik] || '').trim() : ''; if (!url) continue;
+      const ck = findColumn(row, [`legende image ${n}`, `legende ${n} du cycle`, `legende image ${n} de l ensemble`, `legende image ${n} du cycle`, ...(n === 1 ? ['legende du cycle'] : [])]);
+      const sk = findColumn(row, [`commentaire image ${n}`, `commentaire ${n} du cycle`, `texte lu image ${n}`, `commentaire image ${n} de l ensemble`]);
+      ensItemsRaw.push({ url, caption: ck ? String(row[ck] || '').trim() : '', say: sk ? String(row[sk] || '').trim() : '' });
+    }
+    const ensembleStructured = ensItemsRaw.length >= 1 && ensPartTexts.length >= 1 && (ensPartTexts.length >= 2 || ensembleIsRedige(ensPartTexts.join(' ')));
+    const ensDot = (t) => (/[.!?…]$/.test(t) ? t : `${t}.`);
+    const ensembleItems = ensItemsRaw.map((o, k) => {
+      if (!ensembleStructured) return { ...o, cum: '' };
+      const M = ensItemsRaw.length; const P = ensPartTexts.length;
+      const from = k, to = (k === M - 1) ? P - 1 : Math.min(k, P - 1);
+      const mine = (M === 1) ? ensPartTexts : (k < P ? ensPartTexts.slice(from, to + 1) : []);
+      const hi = (M === 1) ? P - 1 : Math.min(k === M - 1 ? P - 1 : k, P - 1);
+      return { url: o.url, caption: o.caption, say: mine.map(ensDot).join(' '), cum: ensDot(ensPartTexts.slice(0, hi + 1).map(ensDot).join(' ').replace(/\.\s*\.$/, '.')) };
+    });
 
     // --- Identité de l'artiste : nouvelle structure (Prénom/Patronyme/Surnom) si présente,
     // sinon on retombe sur l'ancienne colonne unique « Artiste » pour rester compatible avec
@@ -4500,7 +4522,7 @@ function normaliseRows(rows) {
     let title, cycle = '', titleOriginal = '';
     if (titreFrKey) {
       title = stripQuotes(row[titreFrKey]);
-      cycle = cycleKey ? stripQuotes(row[cycleKey]) : '';
+      cycle = ensPartTexts.length ? ensPartTexts.join(' ') : (cycleKey ? stripQuotes(row[cycleKey]) : '');   // v393 : tous les morceaux d'ensemble
       if (/^https?:\/\//i.test(cycle)) cycle = '';   // v294 : une adresse d'image mise par erreur dans la colonne « Cycle » n'est pas un nom d'ensemble : on ne l'écrit pas
       titleOriginal = titreOrigKey ? stripQuotes(row[titreOrigKey]) : '';
     } else {
@@ -4666,7 +4688,7 @@ function normaliseRows(rows) {
       date: String(row[dateKey] || '').trim(), location, ville, pays: paysKey ? String(row[paysKey] || '').trim() : '', lieuPrecis: lieuPrecisValue, title, cycle, titleOriginal,
       associates, artistDates, materials, nature, natureAll: natureFull, materialsPhrase, hauteur, longueur, profondeur, nationality, niveau,
       artistImage, artistImageCaption, artistVoice, locationImage: placeImg.ext || locationImage, locationImageInt: placeImg.int || locationImageInt,   // v374 : le fichier des lieux PASSE EN PREMIER (c'est le lieu ACTUEL qui compte ; les colonnes d'image de l'œuvre, souvent héritées de l'ancien modèle, servent de repli)
-      subLocationImage, cycleImage, cycleImage2, cycleCaption1, cycleCaption2, cycleSay1, cycleSay2, lieuInitial, commanditaire, histoire, histoire1, histoire2, histoireImage, histoireImages, histoireCaptions, histoireImageChunk, histChunks, bio, workText, mapCard, birthCity,
+      subLocationImage, cycleImage, cycleImage2, ensembleItems, ensembleStructured, cycleCaption1, cycleCaption2, cycleSay1, cycleSay2, lieuInitial, commanditaire, histoire, histoire1, histoire2, histoireImage, histoireImages, histoireCaptions, histoireImageChunk, histChunks, bio, workText, mapCard, birthCity,
       row: rowIndex + 2,
       ...(masterRow && masterRow._light ? { _mr: masterRow } : {})   // v261 : fichier maître léger : les textes arrivent plus tard (voir ensureWorkTexts)
     };
@@ -5040,6 +5062,11 @@ function checkedQuestions() { return state.answers.filter((answer) => answer?.ch
 // l'ensemble est « descriptif » quand il contient plusieurs phrases, une phrase longue ou un verbe conjugué, ou quand il commence par le nom d'un lieu / d'un objet (chapelle, autel, fonts, tombeau…).
 const IMP_ENS_NOUNS_F = 'chapelle|église|eglise|cathédrale|cathedrale|basilique|fontaine|porte|crypte|sacristie|façade|facade|chaire|cuve|tribune|abbaye|loggia|salle|cour|place|tour';
 const IMP_ENS_NOUNS_M = 'autel|monument|tombeau|chœur|choeur|mausolée|mausolee|palais|jubé|jube|baldaquin|ciboire|tabernacle|baptistère|baptistere|portail|cloître|cloitre|mobilier|ensemble|couvent|monastère|monastere|sanctuaire|campanile|pavillon';
+function ensembleIsRedige(raw) {   // v393 : un texte rédigé (plusieurs phrases, phrase longue ou verbe conjugué), par opposition à un simple nom
+  const t = String(raw || '').trim(); if (!t) return false;
+  if (/^(?:un\s+|le\s+)?(triptyque|diptyque|polyptyque|retable)\s*\.?$/i.test(t) || /^partie\s/i.test(t)) return false;
+  return /[.!?…]\s+\S/.test(t) || t.split(/\s+/).length >= 13 || /\b(est|sont|ont été|a été|était|étaient|fut|furent|comprend|comporte|se compose|surmonté|surmontée|orné|ornée|conçu|conçus|conçue|conçues)\b/i.test(t);
+}
 function ensembleIsDescriptive(raw) {
   const t = String(raw || '').trim(); if (!t) return false;
   if (/^(?:un\s+|le\s+)?(triptyque|diptyque|polyptyque|retable)\s*\.?$/i.test(t) || /^partie\s/i.test(t)) return false;
@@ -5073,7 +5100,9 @@ function ensembleDescriptiveSpoken(work, raw) {
 }
 function ensembleSpoken(work) {
   const raw = String(work.cycle || '').trim();
-  if (ensembleIsDescriptive(raw)) return ensembleDescriptiveSpoken(work, raw);   // v392
+  // v393 (retour Stéphane : « s'il y a un texte rédigé, la voix le lit tel quel, sans formule d'introduction ; une formule seulement s'il n'y a qu'un titre ») :
+  if (ensembleIsRedige(raw)) return /[.!?…]$/.test(raw) ? raw : `${raw}.`;
+  if (ensembleIsDescriptive(raw)) return ensembleDescriptiveSpoken(work, raw);   // v392 : simple nom de lieu / d'objet (« Chapelle Tornabuoni ») : une courte formule
   const m = raw.match(/^(?:un\s+|le\s+)?(triptyque|diptyque|polyptyque|retable)\s*\.?$/i);
   if (!m) return /^partie\s/i.test(raw) ? `Il s’agit de la ${impLowerFirst(raw)}` : (raw ? `${/^tableau/i.test(String(work.nature || '').trim()) ? 'Ce tableau' : 'Cette œuvre'} fait partie d’un ensemble intitulé «\u00a0${raw}\u00a0»` : raw);   // v349 (retour Stéphane : « cette œuvre fait partie d'un ensemble intitulé … »)     // v304 : « Partie centrale d'un polyptique perdu » → « Il s’agit de la partie centrale… »
   const sujet = /^tableau/i.test(String(work.nature || '').trim()) ? 'Ce tableau' : 'Cette œuvre';
@@ -13504,6 +13533,16 @@ function impSameSpotOf(loc, iniAll, city) {   // v318 : `city` = ville de l'œuv
 // v351 (retour Stéphane : « si le commanditaire est inconnu, la voix doit dire : mais il avait été créé par un commanditaire inconnu pour telle église »)
 const IMP_COM_UNKNOWN_RE = /^(?:le\s+)?(?:commanditaire\s+)?(?:inconnu(?:e)?|non\s+connu(?:e)?|ignor[ée]e?|\?+)\.?$|^inconnu/i;
 const IMP_COM_NOTE_RE = /^(?:œuvre|oeuvre)\s+(?:réalisée|realisee|destinée|destinee)\b|libre\s+march|compte\s+de\s+l.artiste/i;
+// v393 (retour Stéphane : « un point d'interrogation après le commanditaire ou le lieu initial = hypothèse probable ; la voix doit le dire : on peut supposer, beaucoup d'historiens de l'art supposent que… ») :
+const IMP_HEDGES = ['On peut supposer', 'Beaucoup d’historiens de l’art supposent', 'Il est probable', 'On suppose généralement', 'On admet généralement'];
+const impQ = (t) => /\?\s*$/.test(String(t || ''));
+const impUnQ = (t) => String(t || '').trim().replace(/\s*\?\s*$/, '').trim();
+function impHedge(txt, V) {   // « à l’origine elle avait été commandée par… » → « On peut supposer qu’à l’origine elle avait été commandée par… »
+  const t = String(txt || '').trim(); if (!t) return t;
+  const h = IMP_HEDGES[((V || 0) % IMP_HEDGES.length + IMP_HEDGES.length) % IMP_HEDGES.length];
+  const que = /^[aeiouyhàâäéèêëîïôöùûüœ]/i.test(t) ? 'qu’' : 'que ';
+  return /^Il est probable$/.test(h) ? `${h} ${que}${t}` : `${h} ${que}${t}`;
+}
 function impComNoteText(raw, subj, e) {
   const r = String(raw || '').trim();
   // v391 (retour Stéphane : « le commanditaire est plus long que prévu : Pour le compte de l'artiste qui en a fait don en 1445 aux frères dominicains… ; la voix ne lisait que “pour le compte de l'artiste” ») : tout ce qui suit la formule est lu aussi, à la suite.
@@ -13612,15 +13651,16 @@ function impLinkedSegment(work, keys) {
   if (has('location') || has('commanditaire') || has('lieuInitial')) {
     const fresh = !has('location');   // segment d'origine seul (commanditaire, lieu initial) : v360 : il vient AVANT le lieu actuel, juste après l'ensemble s'il y en a un (« L’ensemble avait été commandé par… »)
     const ens = fresh && !!work.cycle;   // v360 : « l'ensemble » seulement quand l'œuvre fait partie d'un ensemble ; sinon c'est l'œuvre elle-même qui avait été commandée
-    const loc = String(work.location || '').trim(); const iniAll = impIsBareCity(work.lieuInitial) ? '' : String(work.lieuInitial || '').trim();
-    const ini = has('lieuInitial') ? iniAll : ''; const comRaw = has('commanditaire') ? String(work.commanditaire || '').trim() : ''; const comIsNote = IMP_COM_NOTE_RE.test(comRaw); const comUnknown = !comIsNote && IMP_COM_UNKNOWN_RE.test(comRaw); const com = (comIsNote || comUnknown) ? '' : comRaw;
+    const iniQ = has('lieuInitial') && impQ(work.lieuInitial); const iniClean = impUnQ(work.lieuInitial);
+    const loc = String(work.location || '').trim(); const iniAll = impIsBareCity(iniClean) ? '' : iniClean;
+    const ini = has('lieuInitial') ? iniAll : ''; const comQ = has('commanditaire') && impQ(work.commanditaire); const comRaw = has('commanditaire') ? impUnQ(work.commanditaire) : ''; const comIsNote = IMP_COM_NOTE_RE.test(comRaw); const comUnknown = !comIsNote && IMP_COM_UNKNOWN_RE.test(comRaw); const com = (comIsNote || comUnknown) ? '' : comRaw;
     let P = '';   // v380 : calculé plus bas (dépend de ce qui a déjà été lu)
     const C = com ? impPersonPhrase(com) : ''; const deC = C ? impDeNom(C) : ''; const Cc = /,/.test(C) ? `${C},` : C;   // « Jean sans Peur, duc de Bourgogne, pour… »
     const _ss = impSameSpotOf(loc, iniAll, work.ville); const sameSpot = _ss.same; const iniMorePrecise = _ss.morePrecise;
     const locTail = loc.split(/\s*,\s*/).slice(1).join(', ');
     // v380 (retour Stéphane : « pour le lieu initial elle dit « dans cette même ville » et pour le lieu actuel « à Florence » : c'est inversé ») : le lieu initial est lu AVANT le lieu actuel (segments séparés) ;
     // la 1re mention d'une ville la nomme (« à Florence »), c'est la 2e (le lieu actuel) qui dit « dans cette même ville ». Quand les deux sont lus dans le même segment (lieu actuel d'abord), l'ancienne règle reste valable.
-    const iniShown = !!work.lieuInitial && !work.histoire && !impIsBareCity(work.lieuInitial) && !sameSpot;
+    const iniShown = !!iniClean && !work.histoire && !impIsBareCity(iniClean) && !sameSpot;
     const iniTail = iniAll.split(/\s*,\s*/).slice(1).join(', ');
     P = fresh ? '' : impPlacePhrase(loc, 0, (!ini && iniShown) ? iniTail : undefined);
     const iniLocTail = fresh ? '' : locTail;
@@ -13652,6 +13692,7 @@ function impLinkedSegment(work, keys) {
       `originellement ${pron} avait été placé${e} ${Lp}`,
       `${pron} a été créé${e} pour ${Ld}`,
     ][V];
+    if ((comQ && C) || (iniQ && Ld)) orig = impHedge(orig, V);   // v393 : hypothèse (point d'interrogation dans l'Excel)
     if (comUnknown) orig = Ld ? `${pron} avait été créé${e} par un commanditaire inconnu pour ${Ld}` : `à l’origine ${pron} avait été créé${e} par un commanditaire inconnu`;   // v351
     let s = '';
     if (fresh) s = orig ? `${impUpperFirst(orig)}.` : '';   // v360 : plus de « conservée au même endroit » ici : le lieu actuel (lu ensuite) dit « depuis l’origine »
@@ -13665,7 +13706,7 @@ function impLinkedSegment(work, keys) {
         `Depuis l’origine, on peut ${le} voir ${Pp}`,
         `${impUpperFirst(dem)} est conservé${e} ${Pp}, depuis l’origine`,
       ][V];
-      s = `${base}.${C ? ` ${impUpperFirst(pron)} a été commandé${e} par ${Cc} pour ce lieu.` : (comUnknown ? ` ${impUpperFirst(pron)} avait été créé${e} par un commanditaire inconnu pour ce lieu.` : '')}`;
+      s = `${base}.${C ? ` ${impUpperFirst(comQ ? impHedge(`${pron} a été commandé${e} par ${Cc} pour ce lieu`, V) : `${pron} a été commandé${e} par ${Cc} pour ce lieu`)}.` : (comUnknown ? ` ${impUpperFirst(pron)} avait été créé${e} par un commanditaire inconnu pour ce lieu.` : '')}`;
     }
     else if (P) {
       const verb = /^dans\b/.test(P) ? 'conservé' : 'exposé';
@@ -13680,7 +13721,7 @@ function impLinkedSegment(work, keys) {
       // on enchaîne simplement « Il a été commandé par… »
       if (C && !Ld && !fresh) {
         const oc = [`${pron} a été commandé${e} par ${Cc}`, `${pron} avait été créé${e} à l’initiative ${deC}`, `${Cc} en était le commanditaire`, `${pron} a été commandé${e} par ${Cc}`, `${pron} a été commandé${e} par ${Cc}`][V];
-        s = `${cur}. ${impUpperFirst(oc.replace(/,$/, ''))}.`;
+        s = `${cur}. ${impUpperFirst(comQ ? impHedge(oc.replace(/,$/, ''), V) : oc.replace(/,$/, ''))}.`;
       } else s = orig ? (V === 4 ? `${cur}. ${impUpperFirst(orig)}.` : `${cur}, mais ${orig}.`) : `${cur}.`;
     } else s = `Le lieu de conservation actuel est le suivant : ${loc}.${orig ? ` ${impUpperFirst(orig)}.` : ''}`;
     if (comNote) s = s ? `${s} ${comNote}` : comNote;   // v349
@@ -15474,9 +15515,9 @@ function impShowCurrent() {
     // pour la voix et pour le déroulé d'images) plutôt que l'inverse.
     // v299 (retour Stéphane : « le lieu de conservation avant Ensemble, sinon on confond le lieu d'un panneau avec les différents lieux des panneaux de l'ensemble ») : ordre = ..., Dimensions, Lieu de conservation, puis Ensemble (annule le v74).
     // v300 : lieu de conservation initial puis commanditaire, juste après le lieu actuel (rubriques absentes quand la cellule est vide)
-    { key: 'cycle', label: 'Ensemble', value: ensembleHtml(work.cycle), spoken: ensembleSpoken(work), on: !!work.cycle && (showFullCorrection || !anyFieldChecked) /* v294 (retour Stéphane : « après Dimensions, une rubrique Ensemble avec l'indication de la colonne M, et l'image de la colonne N qui apparaît à ce moment-là ») : rubrique rétablie (écrite ET lue) ; l'image du cycle se montre quand la voix lit cette rubrique (voir impSpeakSegment) */ },
-    { key: 'commanditaire', label: 'Commanditaire', value: escapeHtml(work.commanditaire), spoken: work.commanditaire ? (IMP_COM_UNKNOWN_RE.test(work.commanditaire) ? 'Le commanditaire est inconnu.' : IMP_COM_NOTE_RE.test(work.commanditaire) ? `${impComNoteText(work.commanditaire, 'Cette œuvre', 'e')}.` : `Le commanditaire est ${impPersonPhrase(work.commanditaire)}.`) : '', on: !!work.commanditaire && !work.histoire && (showFullCorrection || !anyFieldChecked) },
-    { key: 'lieuInitial', label: 'Lieu de conservation initial', value: escapeHtml(work.lieuInitial), spoken: work.lieuInitial ? (impPlacePhrase(work.lieuInitial, 1) ? `Le lieu de conservation initial est ${impPlacePhrase(work.lieuInitial, 1)}.` : `Le lieu de conservation initial est le suivant : ${work.lieuInitial}.`) : '', on: !!work.lieuInitial && !work.histoire && !impIsBareCity(work.lieuInitial) && !impSameSpotOf(work.location, work.lieuInitial, work.ville).same && (showFullCorrection || !anyFieldChecked) },
+    { key: 'cycle', label: 'Ensemble', value: (work.ensembleStructured && work.ensembleItems[0]) ? escapeHtml(work.ensembleItems[0].cum) : ensembleHtml(work.cycle), spoken: work.ensembleStructured ? '' : ensembleSpoken(work), noIntro: !!work.ensembleStructured, on: !!work.cycle && (showFullCorrection || !anyFieldChecked) /* v294 (retour Stéphane : « après Dimensions, une rubrique Ensemble avec l'indication de la colonne M, et l'image de la colonne N qui apparaît à ce moment-là ») : rubrique rétablie (écrite ET lue) ; l'image du cycle se montre quand la voix lit cette rubrique (voir impSpeakSegment) */ },
+    { key: 'commanditaire', label: 'Commanditaire', value: escapeHtml(work.commanditaire), spoken: work.commanditaire ? (impQ(work.commanditaire) && !IMP_COM_UNKNOWN_RE.test(impUnQ(work.commanditaire)) && !IMP_COM_NOTE_RE.test(impUnQ(work.commanditaire)) ? `On peut supposer que le commanditaire est ${impPersonPhrase(impUnQ(work.commanditaire))}.` : IMP_COM_UNKNOWN_RE.test(work.commanditaire) ? 'Le commanditaire est inconnu.' : IMP_COM_NOTE_RE.test(work.commanditaire) ? `${impComNoteText(work.commanditaire, 'Cette œuvre', 'e')}.` : `Le commanditaire est ${impPersonPhrase(work.commanditaire)}.`) : '', on: !!work.commanditaire && !work.histoire && (showFullCorrection || !anyFieldChecked) },
+    { key: 'lieuInitial', label: 'Lieu de conservation initial', value: escapeHtml(work.lieuInitial), spoken: work.lieuInitial ? (impQ(work.lieuInitial) ? (impPlacePhrase(impUnQ(work.lieuInitial), 1) ? `On peut supposer que le lieu de conservation initial est ${impPlacePhrase(impUnQ(work.lieuInitial), 1)}.` : `On peut supposer que le lieu de conservation initial est le suivant : ${impUnQ(work.lieuInitial)}.`) : impPlacePhrase(work.lieuInitial, 1) ? `Le lieu de conservation initial est ${impPlacePhrase(work.lieuInitial, 1)}.` : `Le lieu de conservation initial est le suivant : ${work.lieuInitial}.`) : '', on: !!work.lieuInitial && !work.histoire && !impIsBareCity(work.lieuInitial) && !impSameSpotOf(work.location, work.lieuInitial, work.ville).same && (showFullCorrection || !anyFieldChecked) },
     // v360 (retour Stéphane : « le lieu de conservation arrive en dernier, même après le commanditaire ; le lieu initial, s'il existe, arrive avant ») : ordre = …, Dimensions, Ensemble, Commanditaire, Lieu initial, Lieu actuel.
     { key: 'histoire', label: 'Histoire de l’œuvre', value: work.histoire1 || '', spoken: work.histoire1 || '', on: !!work.histoire1 && (showFullCorrection || !anyFieldChecked || fieldOn('location')) },
     { key: 'histoire2', label: work.histoire1 ? '' : 'Histoire de l’œuvre', value: work.histoire2 || '', spoken: work.histoire2 || '', on: !!work.histoire2 && (showFullCorrection || !anyFieldChecked || fieldOn('location')) },   // v369 : 2e partie du paragraphe (l'image « liée à l'histoire » s'intercale entre les deux)   // v367 : paragraphe rédigé, à la place de commanditaire / lieux
@@ -15614,10 +15655,11 @@ function impShowCurrent() {
   function impSpeakSegment(i) {
     if (i >= speechSegments.length) { moreFlags.voice = true; tryShowMore(); return; }
     const segment = speechSegments[i];
+    const segNoIntro = segment.every((f) => f.noIntro);   // v393 : ensemble rédigé en morceaux : pas d'introduction, chaque morceau est lu avec son image (impEnsembleChain)
     const segSilent = segment.every((f) => f.silent);   // v389 : lieu actuel déjà dit par la dernière phrase de l'histoire → écrit et montré, mais pas relu
     const stillSeg = segSilent ? impLinkedSegment(work, ['locationStill']) : null;   // v390 : courte phrase au lieu de relire le lieu
     const linkedSeg = segSilent ? stillSeg : impSegLinked[i];
-    const text = segSilent ? ((stillSeg && stillSeg.text) || 'Elle s’y trouve encore aujourd’hui.') : ((linkedSeg && linkedSeg.text) || segment.map((f) => f.spoken || f.value).join(' — ') || work.artist);
+    const text = segNoIntro ? '' : segSilent ? ((stillSeg && stillSeg.text) || 'Elle s’y trouve encore aujourd’hui.') : ((linkedSeg && linkedSeg.text) || segment.map((f) => f.spoken || f.value).join(' — ') || work.artist);
     const flowField = segment.find((f) => f.key === 'cycle' || f.key === 'location');
     const flowFieldLabelCycle = 'Ensemble';
     // v149 : pour le Lieu, on enchaîne l'image du lieu puis celle du sous-lieu (si les deux existent ; une seule
@@ -15627,7 +15669,7 @@ function impShowCurrent() {
     // l'ouvrir et le fermer ») : l'« Image 2 du cycle » (colonne P) est maintenant montrée après la 1re, chacune avec sa légende (colonnes O et Q)
     // en guise de badge (à défaut, « Ensemble »). Voir aussi la pause avant le segment suivant, plus bas.
     const flowImages = flowField?.key === 'cycle'
-      ? [{ url: work.cycleImage, label: work.cycleCaption1, say: work.cycleSay1 }, { url: work.cycleImage2, label: work.cycleCaption2, say: work.cycleSay2 }].filter((o) => o.url)
+      ? (work.ensembleItems || []).map((o, k) => { const rid = impRunId; return { url: o.url, label: o.caption, say: o.say, onStart: (work.ensembleStructured && k > 0) ? () => { const el = $('imp-val-cycle'); if (el && rid === impRunId) { el.innerHTML = escapeHtml(o.cum); impWrapWords(el, 700, impRunId); } } : null }; })
       : [];
     // v298 (retour Stéphane : « la voix donne les explications de chaque panneau ») : si au moins une image d'ensemble a un commentaire, la voix
     // lit l'introduction (« Ce tableau faisait partie d'un triptyque »), PUIS le commentaire de l'image 1, PUIS celui de l'image 2, chacun pendant
@@ -15785,6 +15827,8 @@ function impShowCurrent() {
           impSpeak(partB, proceed, false, mk(splitAt, T - splitAt));
         }, IMP_PLACE_PAUSE_MS));
       }, false, mk(0, splitAt));
+    } else if (segNoIntro) {
+      impTimers.push(setTimeout(() => { if (myRunStage === impRunId) proceed(); }, 700));   // v393 : le texte de l'ensemble est lu morceau par morceau, avec ses images
     } else {
       impSpeak(text, () => { if (waitNoVoiceMs) impTimers.push(setTimeout(proceed, waitNoVoiceMs)); else proceed(); }, false, midStageOpts);
     }
@@ -15939,6 +15983,7 @@ function impEnsembleChain(items, runId, done) {
     const o = items[k]; const first = k === 0; k++;
     const speak = () => {
       if (runId !== impRunId) return;
+      if (o.onStart) o.onStart();
       if (!o.say) { impTimers.push(setTimeout(next, 3000)); return; }
       const t0 = Date.now();
       impSpeak(o.say, () => {
