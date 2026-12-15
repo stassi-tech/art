@@ -14,10 +14,12 @@ const $ = (id) => document.getElementById(id);
 //   (2) la voix passe par un petit garde-fou (reprise si elle est restée en pause ; sur Android, courte pause entre l'arrêt d'une phrase et la suivante, que Chrome Android ignore sinon) ;
 //       si la voix échoue ou ne démarre pas, un bandeau bleu en haut de l'écran dit pourquoi (à photographier) ;
 //   (3) style.css : film de bio pleine hauteur sur tablette debout (761-999 px), images et texte agrandis.
+// v396 (diagnostic de la tablette, bandeau bleu : « synthesis-failed », voix « français France » du moteur Android) : si le moteur de voix échoue sur une voix, l'application la met de côté et redit la phrase UNE fois
+//        avec une autre voix française (ou la voix par défaut du navigateur) ; le bandeau n'apparaît plus que si ce second essai échoue aussi (alors le moteur de voix d'Android lui-même est en cause).
 // v393 : atelier de prononciation, export du 13 déc 20:29 : 47 nouvelles écritures communes (dont Fibonacci, Napier, Neper, Oughtred, Simon Stevin),
 //        3 écritures modifiées (Dürer, Buen Retiro, Teucer), « un an » et « Oughtred » propres à Hortense, Julie et Paul, « Simon Stevin » sur téléphone.
 // v394 : voix — hypothèses (« ? » après commanditaire / lieu initial), ensemble lu tel quel et en morceaux avec ses images.
-const APP_VERSION = 'v395';
+const APP_VERSION = 'v396';
 // v257 (profilage sur téléphone : chaque case cochée reconstruit la liste des ~500 artistes, triée avec localeCompare(…, 'fr')) :
 // sur mobile, « a.localeCompare(b, 'fr') » recrée en interne un comparateur de langue à CHAQUE comparaison — très lent (des milliers
 // de comparisons par tri). Ce correctif garde un comparateur Intl.Collator par couple (langue, options) et le réutilise : même
@@ -1262,12 +1264,42 @@ try {
       waiting.forEach((w) => { clearTimeout(w.t); try { w.u.dispatchEvent(new SpeechSynthesisErrorEvent('error', { utterance: w.u, error: 'canceled' })); } catch (e) { /* ignoré */ } });
       waiting.clear(); return origCancel();
     };
+    // v396 (la tablette de Stéphane a affiché « synthesis-failed » avec la voix « français France » du moteur Android) : quand le moteur échoue sur une voix, on la met de côté pour la suite de la
+    // session et on redit la même phrase UNE fois avec une autre voix française (ou la voix par défaut du navigateur). L'appelant ne voit pas le premier échec : il ne reçoit « fin » ou « erreur » qu'une fois.
+    const badVoices = new Set(); try { JSON.parse(sessionStorage.getItem('mn-bad-voices') || '[]').forEach((n) => badVoices.add(n)); } catch (e) { /* ignoré */ }
+    const saveBad = () => { try { sessionStorage.setItem('mn-bad-voices', JSON.stringify([...badVoices])); } catch (e) { /* ignoré */ } };
+    const altVoice = (avoid) => ss.getVoices().filter((x) => /^fr/i.test(x.lang || '') && x.name !== avoid && !badVoices.has(x.name)).sort((a, b) => (b.localService ? 1 : 0) - (a.localService ? 1 : 0))[0] || null;
+    const HARD = /^(synthesis-failed|synthesis-unavailable|voice-unavailable|language-unavailable)$/;
+    let cancelEpoch = 0; const origCancel2 = ss.cancel; ss.cancel = function () { cancelEpoch++; return origCancel2.apply(this, arguments); };
+    const retrySpeak = (u, hEnd, hErr) => {
+      const ep = cancelEpoch;
+      try {
+        const c = new SpeechSynthesisUtterance(u.text); c.lang = u.lang; c.rate = u.rate; c.pitch = u.pitch; c.volume = u.volume; c.voice = altVoice(u.voice ? u.voice.name : '');
+        c.onboundary = u.onboundary; c.onstart = u.onstart; c.onend = hEnd; c.onerror = hErr; c.__retry = 1; c.__first = u.voice ? u.voice.name : '';
+        setTimeout(() => { if (ep === cancelEpoch) ss.speak(c); else if (hErr) hErr.call(c, { error: 'canceled' }); }, 150);
+      } catch (e) { if (hErr) hErr.call(u, { error: 'synthesis-failed' }); }
+    };
     ss.speak = function (u) {
-      try { if (u && !u.voice && /^fr/i.test(u.lang || 'fr-FR')) { const dv = impDefaultFrVoice(); if (dv) u.voice = dv; } } catch (e) { /* ignoré */ }
+      try {
+        if (u && /^fr/i.test(u.lang || 'fr-FR')) {
+          if (u.voice && badVoices.has(u.voice.name)) u.voice = altVoice(u.voice.name);
+          if (!u.voice) { const dv = impDefaultFrVoice(); u.voice = dv && !badVoices.has(dv.name) ? dv : altVoice(''); }
+        }
+      } catch (e) { /* ignoré */ }
       try {
         if (u && u.addEventListener) {
-          u.addEventListener('start', () => { u.__st = 1; }); u.addEventListener('end', () => { u.__en = 1; });
-          u.addEventListener('error', (e) => { u.__en = 1; if (e && e.error && !/^(canceled|interrupted)$/.test(e.error)) diag(`la voix du navigateur signale l'erreur « ${e.error} »`); });
+          const hEnd = u.onend, hErr = u.onerror; u.onend = null; u.onerror = null;   // les rappels de l'appelant passent par nous (pour pouvoir réessayer sans qu'il voie le premier échec)
+          u.addEventListener('start', () => { u.__st = 1; });
+          u.addEventListener('end', (e) => { u.__en = 1; if (hEnd) hEnd.call(u, e); });
+          u.addEventListener('error', (e) => {
+            u.__en = 1; const code = e && e.error;
+            if (code && HARD.test(code)) {
+              if (u.voice) { badVoices.add(u.voice.name); saveBad(); }
+              if (!u.__retry) { retrySpeak(u, hEnd, hErr); return; }
+              diag(`la voix signale « ${code} » même après un second essai (voix écartées : ${[...badVoices].join(', ') || 'aucune'})`);
+            } else if (code && !/^(canceled|interrupted)$/.test(code)) diag(`la voix du navigateur signale l'erreur « ${code} »`);
+            if (hErr) hErr.call(u, e);
+          });
           setTimeout(() => { if (!u.__st && !u.__en && !ss.speaking && !document.hidden) diag("une phrase n'a pas démarré après 8 s"); }, 8000);
         }
       } catch (e) { /* ignoré */ }
