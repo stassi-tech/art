@@ -19,7 +19,7 @@ const $ = (id) => document.getElementById(id);
 // v393 : atelier de prononciation, export du 13 déc 20:29 : 47 nouvelles écritures communes (dont Fibonacci, Napier, Neper, Oughtred, Simon Stevin),
 //        3 écritures modifiées (Dürer, Buen Retiro, Teucer), « un an » et « Oughtred » propres à Hortense, Julie et Paul, « Simon Stevin » sur téléphone.
 // v394 : voix — hypothèses (« ? » après commanditaire / lieu initial), ensemble lu tel quel et en morceaux avec ses images.
-const APP_VERSION = 'v399';
+const APP_VERSION = 'v400';
 // v257 (profilage sur téléphone : chaque case cochée reconstruit la liste des ~500 artistes, triée avec localeCompare(…, 'fr')) :
 // sur mobile, « a.localeCompare(b, 'fr') » recrée en interne un comparateur de langue à CHAQUE comparaison — très lent (des milliers
 // de comparisons par tri). Ce correctif garde un comparateur Intl.Collator par couple (langue, options) et le réutilise : même
@@ -4191,6 +4191,7 @@ function pronunciationVariants(vo) {
   return res;
 }
 function fixSpeechPronunciation(text) {
+  text = String(text == null ? '' : text).replace(/\u00a0/g, ' ');   // v400 : les espaces insécables des guillemets (“« titre »”) redeviennent de simples espaces pour la voix
   // Le texte entre parenthèses (ex. un nom de musée alternatif) reste utile à l'écran mais
   // alourdit la lecture à voix haute : on le retire ici, avant toute autre correction, pour que
   // ça s'applique partout où l'on parle, sans avoir à y penser exercice par exercice.
@@ -19602,4 +19603,29 @@ window.__mnemartBooted = true;   // v254 : repère « tout le programme s'est ex
   const sync = () => panel.classList.toggle('imp-film-open', grid.classList.contains('imp-bio-open'));
   new MutationObserver(sync).observe(grid, { attributes: true, attributeFilter: ['class'] });
   sync();
+})();
+
+// v400 (retour Stéphane, Vrai/Faux : « le guillemet fermant passe seul sur une autre ligne » — « Le Mariage de la Vierge » + » en dessous) : en français, les guillemets « » sont séparés du texte par une espace INSÉCABLE,
+// qui ne se coupe jamais en fin de ligne. Les titres sont écrits à des dizaines d'endroits de l'application (et dans les fichiers Excel) avec une espace ordinaire : plutôt que de corriger chaque endroit, on le fait ici
+// une fois pour tout le texte affiché, au chargement puis à chaque ajout de texte à la page (les champs de saisie ne sont pas touchés).
+(function nbspGuillemets() {
+  const RE_OPEN = /«[ \u202f]+/g, RE_CLOSE = /[ \u202f]+»/g, TEST = /«[ \u202f]|[ \u202f]»/;
+  const SKIP = /^(?:TEXTAREA|SCRIPT|STYLE|INPUT|SELECT|OPTION|NOSCRIPT)$/;
+  const fix = (root) => {
+    try {
+      if (!root) return;
+      if (root.nodeType === 3) { const v = root.nodeValue; if (v && TEST.test(v) && !(root.parentNode && (SKIP.test(root.parentNode.nodeName) || root.parentNode.isContentEditable))) { const w = v.replace(RE_OPEN, '«\u00a0').replace(RE_CLOSE, '\u00a0»'); if (w !== v) root.nodeValue = w; } return; }
+      if (root.nodeType !== 1 || SKIP.test(root.nodeName)) return;
+      const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (TEST.test(n.nodeValue || '') && !(n.parentNode && (SKIP.test(n.parentNode.nodeName) || n.parentNode.isContentEditable)) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT) });
+      const list = []; while (tw.nextNode()) list.push(tw.currentNode);
+      list.forEach((n) => { const v = n.nodeValue; const w = v.replace(RE_OPEN, '«\u00a0').replace(RE_CLOSE, '\u00a0»'); if (w !== v) n.nodeValue = w; });
+    } catch (e) { /* ignoré */ }
+  };
+  let queue = []; let timer = 0;
+  const flush = () => { timer = 0; const q = queue; queue = []; q.forEach(fix); };
+  const start = () => {
+    fix(document.body);
+    new MutationObserver((muts) => { for (const m of muts) m.addedNodes.forEach((n) => queue.push(n)); if (queue.length && !timer) timer = setTimeout(flush, 0); }).observe(document.body, { childList: true, subtree: true });
+  };
+  if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
 })();
