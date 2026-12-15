@@ -19,7 +19,7 @@ const $ = (id) => document.getElementById(id);
 // v393 : atelier de prononciation, export du 13 déc 20:29 : 47 nouvelles écritures communes (dont Fibonacci, Napier, Neper, Oughtred, Simon Stevin),
 //        3 écritures modifiées (Dürer, Buen Retiro, Teucer), « un an » et « Oughtred » propres à Hortense, Julie et Paul, « Simon Stevin » sur téléphone.
 // v394 : voix — hypothèses (« ? » après commanditaire / lieu initial), ensemble lu tel quel et en morceaux avec ses images.
-const APP_VERSION = 'v396';
+const APP_VERSION = 'v397';
 // v257 (profilage sur téléphone : chaque case cochée reconstruit la liste des ~500 artistes, triée avec localeCompare(…, 'fr')) :
 // sur mobile, « a.localeCompare(b, 'fr') » recrée en interne un comparateur de langue à CHAQUE comparaison — très lent (des milliers
 // de comparisons par tri). Ce correctif garde un comparateur Intl.Collator par couple (langue, options) et le réutilise : même
@@ -5238,7 +5238,28 @@ function selectedRubriquesLabel() {
 let currentPanelName = null, suppressHistoryPush = false;
 // v234 (cinéma) : déclarés ici, avant showPanel, pour que showPanel puisse les lire dès le démarrage
 let cinemaCat = null, cinemaTab = 'art', cinemaActive = false, cinemaOpening = false, cinemaSaved = null, cinemaPrev = 'welcome';
+// v397 (retour Stéphane, tablette : « une page de configuration qui n'a pas lieu d'être » au lancement d'un jeu) : le lancement direct
+// passait par l'écran de réglages (visible pendant le chargement des œuvres). On le remplace par un simple écran « Chargement… » ;
+// l'écran de réglages ne réapparaît que si le lancement échoue (message d'erreur) — il redevient alors visible avec son message.
+function mnAutoStart(key) {
+  const info = (typeof EXERCISE_INFO !== 'undefined' && EXERCISE_INFO[key]); const panel = info && $(info.panel); const startBtn = info && $(info.start);
+  if (!panel || !startBtn) { startBtn?.click(); return; }
+  const fb = panel.querySelector('[id$="-setup-feedback"]');
+  document.querySelectorAll('.mn-autoload').forEach((p) => p.classList.remove('mn-autoload'));
+  panel.querySelectorAll(':scope > .mn-autoload-box').forEach((x) => x.remove());
+  const box = document.createElement('div'); box.className = 'mn-autoload-box'; box.setAttribute('role', 'status');
+  const sp = document.createElement('div'); sp.className = 'mn-autoload-spin'; const tx = document.createElement('p'); tx.textContent = 'Chargement des œuvres…'; box.append(sp, tx);
+  panel.appendChild(box); panel.classList.add('mn-autoload');
+  let obs = null; let tm = 0;
+  const end = () => { try { obs && obs.disconnect(); } catch (e) { /* ignoré */ } clearTimeout(tm); panel.classList.remove('mn-autoload'); box.remove(); };
+  panel.__mnAutoEnd = end;
+  const sync = () => { if (!fb) return; const t = (fb.textContent || '').trim(); if (!t || /^Chargement/i.test(t)) { if (t) tx.textContent = t; } else end(); };
+  if (fb && window.MutationObserver) { obs = new MutationObserver(sync); obs.observe(fb, { childList: true, characterData: true, subtree: true }); }
+  tm = setTimeout(end, 90000);
+  startBtn.click();
+}
 function showPanel(name) {
+  document.querySelectorAll('.mn-autoload').forEach((p) => { try { p.__mnAutoEnd && p.__mnAutoEnd(); } catch (e) { /* ignoré */ } });   // v397 : fin de l'écran « Chargement » dès qu'on change d'écran
   // v271 : l'écran Imprégnation n'a de sens qu'avec une série d'œuvres choisie (ou pour le diaporama) ; sans elle (retour arrière du téléphone, page rechargée…), on ouvre son écran de réglages plutôt qu'un écran vide.
   if (name === 'impregnation' && !cinemaOpening && !cinemaActive) { let n = 1; try { n = IMP_SESSION.length; } catch (e) { /* pas encore initialisée */ } if (!n) name = 'impregnation-setup'; }
   try { bioPauseNow(); } catch (e) { /* ignoré */ }   // v235 : on quitte l'écran du film → pause, et la position est retenue
@@ -11169,7 +11190,7 @@ $('open-reconstitution-setup')?.addEventListener('click', () => {
   // navigateur, qui remplace le bouton "Retour au menu des jeux" retiré plus haut, ramènerait sur
   // cet écran de configuration au lieu du menu des jeux).
   showPanel('reconstitution-setup');
-  speakObjective('recon'); $('recon-start-button')?.click();
+  speakObjective('recon'); mnAutoStart('recon');
 });
 $('recon-exit-link')?.addEventListener('click', () => { speechSynthesis.cancel(); openGameConfig('recon'); });
 $('recon-scores-link')?.addEventListener('click', () => { speechSynthesis.cancel(); returnToExercisePanel = 'reconstitution'; showPanel('account'); loadAccountPage(); });
@@ -11187,7 +11208,7 @@ $('open-vraifaux-setup')?.addEventListener('click', () => {
   applyGlobalFieldDefaultsTo('vf');
   suppressSaveLastSelection = true;
   showPanel('vraifaux-setup'); // v77 : voir open-reconstitution-setup
-  speakObjective('vf'); $('vf-start-button')?.click();
+  speakObjective('vf'); mnAutoStart('vf');
 });
 $('vf-exit-link')?.addEventListener('click', () => { vfTimers.forEach(clearTimeout); speechSynthesis.cancel(); openGameConfig('vf'); });
 $('vf-scores-link')?.addEventListener('click', () => { speechSynthesis.cancel(); returnToExercisePanel = 'vraifaux'; showPanel('account'); loadAccountPage(); });
@@ -11215,7 +11236,7 @@ $('open-famille-setup')?.addEventListener('click', () => {
   suppressSaveLastSelection = true;
   showPanel('famille-setup'); // v77 : voir open-reconstitution-setup
   famUpdateImagesLabels();
-  speakObjective('fam'); $('fam-start-button')?.click();
+  speakObjective('fam'); mnAutoStart('fam');
 });
 $('fam-exit-link')?.addEventListener('click', () => { famTimers.forEach(clearTimeout); speechSynthesis.cancel(); openGameConfig('fam'); });
 $('fam-scores-link')?.addEventListener('click', () => { speechSynthesis.cancel(); returnToExercisePanel = 'famille'; showPanel('account'); loadAccountPage(); });
@@ -11242,7 +11263,7 @@ $('open-chrono-setup')?.addEventListener('click', () => {
   applyGlobalFieldDefaultsTo('chrono');
   suppressSaveLastSelection = true;
   showPanel('chrono-setup'); // v77 : voir open-reconstitution-setup
-  speakObjective('chrono'); $('chrono-start-button')?.click();
+  speakObjective('chrono'); mnAutoStart('chrono');
 });
 $('chrono-exit-link')?.addEventListener('click', () => { chronoTimers.forEach(clearTimeout); speechSynthesis.cancel(); openGameConfig('chrono'); });
 $('chrono-scores-link')?.addEventListener('click', () => { speechSynthesis.cancel(); returnToExercisePanel = 'chrono'; showPanel('account'); loadAccountPage(); });
@@ -15262,7 +15283,7 @@ $('open-impregnation-setup')?.addEventListener('click', () => {
   applyGlobalFieldDefaultsTo('imp');
   suppressSaveLastSelection = true;
   showPanel('impregnation-setup'); // v77 : voir open-reconstitution-setup
-  speakObjective('imp'); $('imp-start-button')?.click();
+  speakObjective('imp'); mnAutoStart('imp');
 });
 $('imp-exit-link')?.addEventListener('click', () => { impClearTimers(); speechSynthesis.cancel(); openGameConfig('imp'); });
 
@@ -16867,6 +16888,7 @@ function bioMakeChunks(plain, offset, marks) {
   }
   return out;
 }
+let bioVoiceFails = 0;   // v397 : échecs de voix consécutifs pendant un film
 function bioSpeakChunks(plain, offset, sid) {
   const A = bioAuto;
   if ((!impAudioOn && !A.force) || !window.speechSynthesis) return;
@@ -16894,9 +16916,26 @@ function bioSpeakChunks(plain, offset, sid) {
       bioDbg('morceau', i + 1 + '/' + chunks.length, 'début à', a, 'vitesse estimée', A.cpsEst.toFixed(1));
     };
     u.onboundary = (ev) => { if (sid !== bioAuto.sid || ctl.u !== u || !A.ck || A.ck.idx !== i) return; if (typeof ev.charIndex === 'number') bioProgress(ev.charIndex, spoken.length); };
-    const advance = (ok) => {
-      if (sid !== bioAuto.sid || ctl.u !== u || ctl.advanced) return; ctl.advanced = true; ctl.tries = 0;
-      if (ok && A.ck && A.ck.idx === i) {
+    // v397 (retour Stéphane, tablette : « les diaporamas vont tout de suite à la fin ») : quand la voix de l'appareil échoue (synthesis-failed…),
+    // chaque morceau « finissait » en quelques millisecondes et le film se terminait aussitôt. On passe alors en lecture MUETTE chronométrée :
+    // le texte et les images défilent à la vitesse de lecture estimée, comme si la voix parlait.
+    const silentChunk = () => {
+      if (sid !== bioAuto.sid || ctl.u !== u || ctl.advanced || ctl.silent) return;
+      ctl.silent = true; ctl.started = true; bioVoiceFails++; const now = performance.now(); ctl.t = now; ctl.idleSince = 0;
+      try { speechSynthesis.cancel(); } catch (e) { /* ignoré */ }
+      A.gotBoundaryOrSpoke = true; A.speaking = true; A.ck = { start: a, len: b - a, t0: now, idx: i };
+      A.baseFrac = a / L; A.startT = now; A.gotBoundary = false; A.lastCi = 0; A.cand = null; A.lastCiT = now; A.mapBase = a; A.map = map; A.frac = a / L; A.fshow = Math.max(A.fshow >= 0 ? A.fshow : 0, a / L);
+      bioNote('Voix indisponible sur cet appareil : le film défile sans le son.');
+      const ms = Math.max(900, ((b - a) / Math.max(6, A.cpsEst || 13)) * 1000);
+      ctl.silentTimer = setTimeout(() => advance(true, true), ms);
+    };
+    ctl.silentChunk = silentChunk;
+    const advance = (ok, silent) => {
+      if (sid !== bioAuto.sid || ctl.u !== u || ctl.advanced) return;
+      if (!ok && !silent && !ctl.started && !ctl.silent && bioVoiceFails < 50) { silentChunk(); return; }   // la voix n'a jamais démarré : lecture muette de ce morceau
+      ctl.advanced = true; ctl.tries = 0; clearTimeout(ctl.silentTimer);
+      if (ok && !silent) bioVoiceFails = 0;
+      if (ok && !silent && A.ck && A.ck.idx === i) {
         const dur = (performance.now() - A.ck.t0) / 1000;
         if (dur > 2 && b - a > 30) { const m = Math.max(6, Math.min(30, (b - a) / dur)); A.cpsEst = i === 0 && !bioCpsLearned ? m : A.cpsEst * 0.4 + m * 0.6; bioCpsLearned = A.cpsEst; bioDbg('morceau', i + 1, 'lu en', dur.toFixed(1) + 's →', m.toFixed(1), 'car/s'); }
       }
@@ -16905,15 +16944,16 @@ function bioSpeakChunks(plain, offset, sid) {
       setTimeout(() => speakAt(i + 1), 20);
     };
     ctl.advance = advance; ctl.speakAt = speakAt;
-    u.onend = () => advance(true); u.onerror = () => advance(false);
-    try { speechSynthesis.speak(u); } catch (e) { advance(false); }
+    u.onend = () => advance(true); u.onerror = (ev) => { const er = ev && ev.error; if (er === 'canceled' || er === 'interrupted') advance(false); else silentChunk(); };
+    if (bioVoiceFails >= 2 && (i % 6) !== 0) { silentChunk(); return; }   // la voix échoue de suite : on ne l'essaie plus que de temps en temps
+    try { speechSynthesis.speak(u); } catch (e) { silentChunk(); }
   };
   setTimeout(() => speakAt(0), 60);
 }
 // v235 : chien de garde de la voix (appelé à chaque image du film) — voix muette sans « fin » signalée, morceau jamais démarré, morceau trop long
 function bioWatchdog(now) {
   const A = bioAuto; const c = A.ctl; const ss = window.speechSynthesis;
-  if (!A.chunked || !c || c.sid !== A.sid || c.advanced || !A.speaking || A.paused || A.ended || !ss) return;
+  if (!A.chunked || !c || c.sid !== A.sid || c.advanced || c.silent || !A.speaking || A.paused || A.ended || !ss) return;
   const busy = ss.speaking || ss.pending;
   if (busy) c.idleSince = 0; else if (!c.idleSince) c.idleSince = now;
   const idle = c.idleSince ? now - c.idleSince : 0;
@@ -17290,7 +17330,7 @@ $('open-intrus-setup')?.addEventListener('click', () => {
   suppressSaveLastSelection = true;
   applyDefaultAdvance('intrus-opt-autoadvance', 'intrus-opt-delay', 'intrus-delay-row');
   showPanel('intrus-setup'); // v77 : voir open-reconstitution-setup
-  speakObjective('intrus'); $('intrus-start-button')?.click();
+  speakObjective('intrus'); mnAutoStart('intrus');
 });
 let returnToExercisePanel = null; // mémorise l'exercice en cours quand on consulte les scores depuis là
 $('intrus-scores-link')?.addEventListener('click', () => {

@@ -3206,3 +3206,11 @@ body.slideshow-open { overflow:hidden; }
   .imp-bio-split.bio-dual.bio-vert .imp-bio-split-caption { font-size:.9rem; padding:12px 14px 0; bottom:22px; }
   #imp-bio-split-close { width:42px; height:42px; font-size:1.2rem; }
 }
+
+/* v397 : écran « Chargement des œuvres… » à la place de la page de réglages pendant le lancement direct d'un jeu */
+.welcome-panel.mn-autoload > :not(.mn-autoload-box) { display: none !important; }
+.mn-autoload-box { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.1rem; min-height: 55vh; padding: 2rem 1rem; text-align: center; }
+.mn-autoload-box p { margin: 0; font-size: clamp(1.15rem, 3.2vw, 1.6rem); color: var(--accent, #7a5c2e); font-weight: 600; }
+.mn-autoload-spin { width: 3rem; height: 3rem; border-radius: 50%; border: 0.3rem solid rgba(128,128,128,.25); border-top-color: var(--accent, #7a5c2e); animation: mn-autoload-rot 0.9s linear infinite; }
+@keyframes mn-autoload-rot { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .mn-autoload-spin { animation-duration: 3s; } }
