@@ -67,7 +67,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png" />
     <meta name="theme-color" content="#1f3a5f" />
     <link rel="manifest" href="manifest.json" />
-    <link rel="stylesheet" href="style.css?v=344" />
+    <link rel="stylesheet" href="style.css?v=345" />
     <!-- Drapeaux rendus en vraies images (librairie flag-icons) plutôt qu'en emoji Unicode : sur
          certains systèmes (Windows notamment), l'emoji drapeau ne s'affiche pas comme une image et
          retombe sur les 2 lettres du code pays écrites telles quelles — bug réel repéré (« les
@@ -100,6 +100,7 @@
           <button type="button" class="volume-bar" data-level="4" style="width:4px;height:19px;border:none;padding:0;background:#ccc;"></button>
           <button type="button" class="volume-bar" data-level="5" style="width:4px;height:22px;border:none;padding:0;background:#ccc;"></button>
         </div>
+        <button type="button" id="global-speed-button" class="global-topbar-button" aria-label="Vitesse de la voix" title="Vitesse de la voix (touchez pour changer)">×1</button>
         <button type="button" id="global-fullscreen-button" class="global-topbar-button" aria-label="Basculer le mode plein écran" title="Plein écran">⛶</button>
         <button type="button" id="hamburger-button" aria-label="Menu" class="hamburger-button global-topbar-button">☰</button>
         <!-- v320 (retour Stéphane : « sur PC, on fait disparaître le menu hamburger et on remet ce qu'il contient à côté des autres icônes ») : sur grand écran (≥ 1025 px) tout est visible
@@ -2477,6 +2478,6 @@
       </div>
       <div id="report-sheet" class="report-sheet"></div>
     </div>
-    <script defer src="app.js?v=616"></script>
+    <script defer src="app.js?v=617"></script>
   </body>
 </html>

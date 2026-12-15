@@ -19,7 +19,7 @@ const $ = (id) => document.getElementById(id);
 // v393 : atelier de prononciation, export du 13 déc 20:29 : 47 nouvelles écritures communes (dont Fibonacci, Napier, Neper, Oughtred, Simon Stevin),
 //        3 écritures modifiées (Dürer, Buen Retiro, Teucer), « un an » et « Oughtred » propres à Hortense, Julie et Paul, « Simon Stevin » sur téléphone.
 // v394 : voix — hypothèses (« ? » après commanditaire / lieu initial), ensemble lu tel quel et en morceaux avec ses images.
-const APP_VERSION = 'v397';
+const APP_VERSION = 'v398';
 // v257 (profilage sur téléphone : chaque case cochée reconstruit la liste des ~500 artistes, triée avec localeCompare(…, 'fr')) :
 // sur mobile, « a.localeCompare(b, 'fr') » recrée en interne un comparateur de langue à CHAQUE comparaison — très lent (des milliers
 // de comparisons par tri). Ce correctif garde un comparateur Intl.Collator par couple (langue, options) et le réutilise : même
@@ -1186,6 +1186,9 @@ function getGlobalPrefs() {
   try { return { ...DEFAULT_PREFS, ...JSON.parse(localStorage.getItem('globalExercisePrefs') || '{}') }; }
   catch (e) { return { ...DEFAULT_PREFS }; }
 }
+// v397 (retour Stéphane : « une commande pour accélérer le débit de la voix ») : coefficient de vitesse, réglé par le bouton « × » du bandeau, appliqué à toutes les voix de l'appli
+const SPEECH_SPEEDS = [0.85, 1, 1.15, 1.3, 1.5];
+function spRate(base) { let m = Number(getGlobalPrefs().speechSpeed); if (!(m >= 0.5 && m <= 2)) m = 1; return Math.max(0.1, Math.min(2, base * m)); }
 function setGlobalPref(key, value) {
   const prefs = getGlobalPrefs();
   prefs[key] = value;
@@ -1206,6 +1209,15 @@ document.querySelectorAll('.volume-bar').forEach((bar) => {
   });
 });
 renderVolumeBars();
+function renderSpeedButton() {
+  const b = $('global-speed-button'); if (!b) return; let m = Number(getGlobalPrefs().speechSpeed); if (!(m >= 0.5 && m <= 2)) m = 1;
+  const t = String(m).replace('.', ','); b.textContent = '×' + t; b.title = 'Vitesse de la voix : ×' + t + ' (touchez pour changer)'; b.setAttribute('aria-label', b.title);
+}
+$('global-speed-button')?.addEventListener('click', () => {   // la nouvelle vitesse s'applique à la prochaine phrase lue
+  let m = Number(getGlobalPrefs().speechSpeed); if (!(m >= 0.5 && m <= 2)) m = 1;
+  const i = SPEECH_SPEEDS.indexOf(m); setGlobalPref('speechSpeed', SPEECH_SPEEDS[(i + 1) % SPEECH_SPEEDS.length]); renderSpeedButton();
+});
+renderSpeedButton();
 // v187 (« une voix de femme pour Vigée Le Brun, une voix d'homme pour Cole ») : on ne peut pas imposer une voix précise (chaque appareil a les siennes),
 // mais on peut demander « une voix de femme » ou « une voix d'homme » : le navigateur ne donne pas le sexe d'une voix, on le devine d'après le prénom
 // qui figure dans son nom (Denise, Hortense… / Rémy, Henri, Paul…). Le choix du joueur dans ses réglages passe toujours avant.
@@ -1402,7 +1414,7 @@ function populateReadyExplanation(prefix) {
   if (show && window.speechSynthesis && (guidedTourActive || getGlobalPrefs().audioOn)) {
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(fixSpeechPronunciation(rules.texte));
-    u.lang = 'fr-FR'; u.rate = 0.85; u.volume = getGlobalPrefs().speechVolume ?? 1;
+    u.lang = 'fr-FR'; u.rate = spRate(0.85); u.volume = getGlobalPrefs().speechVolume ?? 1;
     const voice = getGlobalVoice();
     if (voice) u.voice = voice;
     speechSynthesis.speak(u);
@@ -1541,7 +1553,7 @@ function guidedSpeak(text) {
   if (!window.speechSynthesis || !text) return;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(fixSpeechPronunciation(text));
-  u.lang = 'fr-FR'; u.rate = 0.85; u.volume = getGlobalPrefs().speechVolume ?? 1;
+  u.lang = 'fr-FR'; u.rate = spRate(0.85); u.volume = getGlobalPrefs().speechVolume ?? 1;
   const voice = getGlobalVoice();
   if (voice) u.voice = voice;
   speechSynthesis.speak(u);
@@ -1565,7 +1577,7 @@ function speakObjective(elementId) {
   if (!el) return;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(fixSpeechPronunciation(el.textContent));
-  u.lang = 'fr-FR'; u.rate = 0.85; u.volume = getGlobalPrefs().speechVolume ?? 1;
+  u.lang = 'fr-FR'; u.rate = spRate(0.85); u.volume = getGlobalPrefs().speechVolume ?? 1;
   speechSynthesis.speak(u);
 }
 
@@ -4177,7 +4189,7 @@ function pronunciationVariants(vo) {
     if (pl && simple.test(pl)) {   // w est un singulier : son pluriel pl l'imite
       if (inTable(pl)) {
         if (own(pl)) { if (!own(w)) follow.set(w, vo[pl]); }
-        else follow.set(pl, eff(w));
+        else if (own(w)) follow.set(pl, vo[w]);   // v397 : seul un singulier réglé POUR CETTE VOIX est imité par le pluriel ; si les deux sont dans la table commune, chacun garde sa propre écriture (« œuf » = euf, « œufs » = eux)
       } else if (eff(w) !== '' && eff(w) != null) derived.push([pl, eff(w)]);
       return;
     }
@@ -4300,10 +4312,12 @@ function fixSpeechPronunciation(text) {
     if (hasOverride && right === '' && fol === undefined) return; // '' = cette voix lit le mot tel quel
     // v358 (retour Stéphane : « j'ai rentré "œufs" comme se prononçant "eux", mais j'entends encore "la danse des ufs" ») : l'atelier écrit « oeufs » (oe, sans ligature) alors que les textes de l'application écrivent « œufs » :
     // un mot de la table qui contient « oe » s'applique donc aussi à sa forme avec la ligature « œ » (chef-d'œuvre, œufs, sœurs…) ; de même pour l'apostrophe droite ou courbe (chef-d’œuvre).
-    const simpleStem = /^[a-zà-ÿ0-9 '’-]+$/.test(stem);
-    const needNorm = simpleStem && (stem.includes('oe') || /['’]/.test(stem));
-    if (simpleStem && !(needNorm ? lowOut.replace(/’/g, "'").replace(/œ/g, 'oe') : lowOut).includes(stem.replace(/’/g, "'"))) return;
-    const next = out.replace(cachedRegExp(`${NB}${simpleStem ? stem.replace(/oe/g, '(?:oe|œ)').replace(/['’]/g, '[\'’]') : stem}${isPrefix ? '' : NA}`, 'giu'), fol === undefined ? (m) => protect(right) : (m, off, str) => {
+    // v397 (retour Stéphane : « l'application fait-elle la différence entre O suivi de E et oe ? ») : l'équivalence marchait dans un seul sens (mot de la table écrit « oe » → texte « œ » reconnu) ; un mot de la table écrit avec la ligature (chœur, nœud, vœu, œillet)
+    // n'était pas reconnu quand le texte l'écrit « oe » (choeur, noeud, voeu, oeillet). Désormais « oe » et « œ » sont interchangeables dans les deux sens (le mot entier est comparé : Goethe, Poe… ne sont pas touchés).
+    const simpleStem = /^[a-zà-ÿœæ0-9 '’-]+$/.test(stem);
+    const needNorm = simpleStem && (/oe|œ/.test(stem) || /['’]/.test(stem));
+    if (simpleStem && !(needNorm ? lowOut.replace(/’/g, "'").replace(/œ/g, 'oe') : lowOut).includes(stem.replace(/’/g, "'").replace(/œ/g, 'oe'))) return;
+    const next = out.replace(cachedRegExp(`${NB}${simpleStem ? stem.replace(/oe|œ/g, '(?:oe|œ)').replace(/['’]/g, '[\'’]') : stem}${isPrefix ? '' : NA}`, 'giu'), fol === undefined ? (m) => protect(right) : (m, off, str) => {
       const lw = nounCase(m, off, str, fol);
       if (lw === null) return right === '' ? m : protect(right);
       return fol === '' ? m : protect(lw);
@@ -5850,7 +5864,7 @@ function quizSpeak(text) {
   if (!getGlobalPrefs().audioOn || !window.speechSynthesis) return;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(fixSpeechPronunciation(text));
-  u.lang = 'fr-FR'; u.rate = 0.85; u.volume = getGlobalPrefs().speechVolume ?? 1;
+  u.lang = 'fr-FR'; u.rate = spRate(0.85); u.volume = getGlobalPrefs().speechVolume ?? 1;
   const voice = getGlobalVoice();
   if (voice) u.voice = voice;
   speechSynthesis.speak(u);
@@ -11493,7 +11507,7 @@ function famSpeak2(text, onEnd) {
   if (!chronoAudioOn || !window.speechSynthesis) { if (onEnd) onEnd(); return; }
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(fixSpeechPronunciation(text));
-  u.lang = 'fr-FR'; u.rate = 0.85; u.volume = getGlobalPrefs().speechVolume ?? 1;
+  u.lang = 'fr-FR'; u.rate = spRate(0.85); u.volume = getGlobalPrefs().speechVolume ?? 1;
   if (chronoSelectedVoiceRef) u.voice = chronoSelectedVoiceRef;
   if (onEnd) {
     let done = false;
@@ -11754,7 +11768,7 @@ function famSpeak(text, onEnd) {
   if (!famAudioOn || !window.speechSynthesis) { if (onEnd) onEnd(); return; }
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(fixSpeechPronunciation(text));
-  u.lang = 'fr-FR'; u.rate = 0.85; u.volume = getGlobalPrefs().speechVolume ?? 1;
+  u.lang = 'fr-FR'; u.rate = spRate(0.85); u.volume = getGlobalPrefs().speechVolume ?? 1;
   if (famSelectedVoiceRef) u.voice = famSelectedVoiceRef;
   if (onEnd) {
     let done = false;
@@ -12308,7 +12322,7 @@ function vfSpeak(text, onEnd) {
   if (!vfAudioOn || !window.speechSynthesis) { if (onEnd) onEnd(); return; }
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(fixSpeechPronunciation(text));
-  u.lang = 'fr-FR'; u.rate = 0.85; u.volume = getGlobalPrefs().speechVolume ?? 1;
+  u.lang = 'fr-FR'; u.rate = spRate(0.85); u.volume = getGlobalPrefs().speechVolume ?? 1;
   if (vfSelectedVoiceRef) u.voice = vfSelectedVoiceRef;
   if (onEnd) {
     // Filet de sécurité : certains navigateurs ne déclenchent pas toujours onend de façon
@@ -12791,7 +12805,7 @@ function reconSpeak(text) {
   if (!reconAudioOn || !window.speechSynthesis) return;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(fixSpeechPronunciation(text));
-  u.lang = 'fr-FR'; u.rate = 0.85; u.volume = getGlobalPrefs().speechVolume ?? 1;
+  u.lang = 'fr-FR'; u.rate = spRate(0.85); u.volume = getGlobalPrefs().speechVolume ?? 1;
   if (reconSelectedVoice) u.voice = reconSelectedVoice;
   speechSynthesis.speak(u);
 }
@@ -15360,7 +15374,7 @@ function impSpeak(text, onEnd, force, opts) {
   if ((!impAudioOn && !force) || !window.speechSynthesis) { if (onEnd) onEnd(); return; }
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(fixSpeechPronunciation(opts && opts.onProgress ? bioVoiceFlat(text) : text));
-  u.lang = 'fr-FR'; u.rate = 0.72; u.volume = getGlobalPrefs().speechVolume ?? 1;
+  u.lang = 'fr-FR'; u.rate = spRate(0.72); u.volume = getGlobalPrefs().speechVolume ?? 1;
   if (impSelectedVoice) u.voice = impSelectedVoice;
   if (opts && opts.onBoundary) { const spokenLenB = u.text.length; u.onboundary = (ev) => { if (typeof ev.charIndex === 'number') opts.onBoundary(ev.charIndex, spokenLenB); }; }   // v215 : position de la voix (déroulé d'images d'Imprégnation)
   if (opts && opts.onSpoken) opts.onSpoken(u.text);   // v186 : le texte réellement lu, pour l'aligner sur le texte affiché
@@ -16888,6 +16902,7 @@ function bioMakeChunks(plain, offset, marks) {
   }
   return out;
 }
+function bioIsTablet() { try { return /Android/i.test(navigator.userAgent || '') && Math.min(screen.width || 0, screen.height || 0) >= 600; } catch (e) { return false; } }   // v397 : tablette Android (écran ≥ 600 px de côté)
 let bioVoiceFails = 0;   // v397 : échecs de voix consécutifs pendant un film
 function bioSpeakChunks(plain, offset, sid) {
   const A = bioAuto;
@@ -16901,38 +16916,48 @@ function bioSpeakChunks(plain, offset, sid) {
   // On lance désormais UN morceau à la fois, et un chien de garde (bioWatchdog) relance la voix si elle s'est tue sans prévenir.
   const ctl = A.ctl = { sid, u: null, i: -1, t: 0, started: false, advanced: true, tries: 0, idleSince: 0, n: chunks.length, maxMs: 0, speakAt: null, advance: null };
   const finishAll = () => { A.speaking = false; if (A.dual && A.willSpeak) { A.ended = true; A.paused = false; bioMemClear(); $('imp-bio-split')?.classList.remove('bio-film'); bioSyncButton(); bioFilmExit(); bioAutoCloseSoon(); } };
-  const speakAt = (i) => {
-    if (sid !== bioAuto.sid) return;
-    if (i >= chunks.length) { finishAll(); return; }
+  // v397 (retour Stéphane, tablette : « la voix s'arrête entre chaque phrase ») : sur tablette Android, le morceau SUIVANT est confié à la voix dès que le morceau en cours a démarré,
+  // pour que le moteur le prépare pendant qu'on écoute le premier (plus de silence à la jonction). Pas sur téléphone, où l'enchaînement un par un se comporte bien.
+  const queueAhead = bioIsTablet();
+  const recs = new Map();   // morceaux déjà préparés (index → enregistrement)
+  const build = (i) => {
+    if (recs.has(i)) return recs.get(i);
     const [a, b] = chunks[i]; const raw = plain.slice(a, b); const spoken = fixSpeechPronunciation(bioVoiceFlat(raw));
-    const u = new SpeechSynthesisUtterance(spoken); u.lang = 'fr-FR'; u.rate = 0.72; u.volume = vol; if (impSelectedVoice) u.voice = impSelectedVoice;
+    const u = new SpeechSynthesisUtterance(spoken); u.lang = 'fr-FR'; u.rate = spRate(0.72); u.volume = vol; if (impSelectedVoice) u.voice = impSelectedVoice;
     const map = bioBuildMap(raw, spoken);
-    ctl.u = u; ctl.i = i; ctl.t = performance.now(); ctl.started = false; ctl.advanced = false; ctl.idleSince = 0; ctl.maxMs = Math.max(8000, ((b - a) / 6) * 1000 + 4000);
+    const R = { i, u, spoken: false, failed: false, activated: false, advance: null, silentChunk: null, activate: null };
+    recs.set(i, R);
+    R.activate = () => {
+      R.activated = true; ctl.u = u; ctl.i = i; ctl.t = performance.now(); ctl.started = false; ctl.advanced = false; ctl.idleSince = 0; ctl.silent = false; ctl.maxMs = Math.max(8000, ((b - a) / 6) * 1000 + 4000);
+      ctl.advance = R.advance; ctl.silentChunk = R.silentChunk;
+    };
     u.onstart = () => {
-      if (sid !== bioAuto.sid || ctl.u !== u) return; const now = performance.now(); ctl.started = true; ctl.t = now; ctl.idleSince = 0;
+      if (sid !== bioAuto.sid) return;
+      if (ctl.u !== u) { const prev = recs.get(i - 1); if (queueAhead && prev && ctl.u === prev.u && !ctl.advanced && prev.advance) prev.advance(true); if (ctl.u !== u) return; }   // le moteur a enchaîné avant la fin signalée du morceau précédent
+      const now = performance.now(); ctl.started = true; ctl.t = now; ctl.idleSince = 0;
       A.gotBoundaryOrSpoke = true; A.speaking = true; A.rate = u.rate; A.ck = { start: a, len: b - a, t0: now, idx: i };
       A.baseFrac = a / L; A.startT = now; A.gotBoundary = false; A.lastCi = 0; A.cand = null; A.lastCiT = now; A.mapBase = a; A.map = map; A.spokenLen = Math.max(1, spoken.length);
       A.frac = a / L; A.fshow = Math.max(A.fshow >= 0 ? A.fshow : 0, a / L); A.cpsLast = A.cpsEst;
       bioDbg('morceau', i + 1 + '/' + chunks.length, 'début à', a, 'vitesse estimée', A.cpsEst.toFixed(1));
+      if (queueAhead && i + 1 < chunks.length && bioVoiceFails < 2) { const N = build(i + 1); if (!N.spoken) { N.spoken = true; try { speechSynthesis.speak(N.u); } catch (e) { N.failed = true; } } }   // v397 : on prépare déjà le suivant
     };
     u.onboundary = (ev) => { if (sid !== bioAuto.sid || ctl.u !== u || !A.ck || A.ck.idx !== i) return; if (typeof ev.charIndex === 'number') bioProgress(ev.charIndex, spoken.length); };
-    // v397 (retour Stéphane, tablette : « les diaporamas vont tout de suite à la fin ») : quand la voix de l'appareil échoue (synthesis-failed…),
-    // chaque morceau « finissait » en quelques millisecondes et le film se terminait aussitôt. On passe alors en lecture MUETTE chronométrée :
-    // le texte et les images défilent à la vitesse de lecture estimée, comme si la voix parlait.
-    const silentChunk = () => {
+    // v397 (retour Stéphane, tablette : « les diaporamas vont tout de suite à la fin ») : quand la voix de l'appareil échoue (synthesis-failed…), chaque morceau « finissait » en quelques millisecondes et le film se terminait aussitôt.
+    // On passe alors en lecture MUETTE chronométrée : le texte et les images défilent à la vitesse de lecture estimée, comme si la voix parlait.
+    R.silentChunk = () => {
       if (sid !== bioAuto.sid || ctl.u !== u || ctl.advanced || ctl.silent) return;
       ctl.silent = true; ctl.started = true; bioVoiceFails++; const now = performance.now(); ctl.t = now; ctl.idleSince = 0;
+      [...recs.keys()].filter((k) => k > i).forEach((k) => recs.delete(k));   // les morceaux déjà confiés à la voix seront refaits (le cancel() ci-dessous les annule)
       try { speechSynthesis.cancel(); } catch (e) { /* ignoré */ }
       A.gotBoundaryOrSpoke = true; A.speaking = true; A.ck = { start: a, len: b - a, t0: now, idx: i };
       A.baseFrac = a / L; A.startT = now; A.gotBoundary = false; A.lastCi = 0; A.cand = null; A.lastCiT = now; A.mapBase = a; A.map = map; A.frac = a / L; A.fshow = Math.max(A.fshow >= 0 ? A.fshow : 0, a / L);
       bioNote('Voix indisponible sur cet appareil : le film défile sans le son.');
       const ms = Math.max(900, ((b - a) / Math.max(6, A.cpsEst || 13)) * 1000);
-      ctl.silentTimer = setTimeout(() => advance(true, true), ms);
+      ctl.silentTimer = setTimeout(() => R.advance(true, true), ms);
     };
-    ctl.silentChunk = silentChunk;
-    const advance = (ok, silent) => {
+    R.advance = (ok, silent) => {
       if (sid !== bioAuto.sid || ctl.u !== u || ctl.advanced) return;
-      if (!ok && !silent && !ctl.started && !ctl.silent && bioVoiceFails < 50) { silentChunk(); return; }   // la voix n'a jamais démarré : lecture muette de ce morceau
+      if (!ok && !silent && !ctl.started && !ctl.silent && bioVoiceFails < 50) { R.silentChunk(); return; }   // la voix n'a jamais démarré : lecture muette de ce morceau
       ctl.advanced = true; ctl.tries = 0; clearTimeout(ctl.silentTimer);
       if (ok && !silent) bioVoiceFails = 0;
       if (ok && !silent && A.ck && A.ck.idx === i) {
@@ -16941,13 +16966,25 @@ function bioSpeakChunks(plain, offset, sid) {
       }
       if (i === chunks.length - 1) { finishAll(); return; }
       A.fshow = Math.max(A.fshow >= 0 ? A.fshow : 0, b / L);   // le morceau est fini : la lecture est au moins arrivée à sa fin
-      setTimeout(() => speakAt(i + 1), 20);
+      const nx = recs.get(i + 1);
+      if (nx && nx.spoken) go(i + 1); else setTimeout(() => go(i + 1), 20);   // déjà confié à la voix : on le déclare tout de suite en cours
     };
-    ctl.advance = advance; ctl.speakAt = speakAt;
-    u.onend = () => advance(true); u.onerror = (ev) => { const er = ev && ev.error; if (er === 'canceled' || er === 'interrupted') advance(false); else silentChunk(); };
-    if (bioVoiceFails >= 2 && (i % 6) !== 0) { silentChunk(); return; }   // la voix échoue de suite : on ne l'essaie plus que de temps en temps
-    try { speechSynthesis.speak(u); } catch (e) { silentChunk(); }
+    u.onend = () => R.advance(true);
+    u.onerror = (ev) => { const er = ev && ev.error; if (ctl.u !== u) { if (er !== 'canceled' && er !== 'interrupted') R.failed = true; return; } if (er === 'canceled' || er === 'interrupted') R.advance(false); else R.silentChunk(); };
+    return R;
   };
+  const go = (i) => {
+    if (sid !== bioAuto.sid) return;
+    if (i >= chunks.length) { finishAll(); return; }
+    const R = build(i); R.activate();
+    if (R.failed) { R.silentChunk(); return; }
+    if (R.spoken) return;
+    if (bioVoiceFails >= 2 && (i % 6) !== 0) { R.silentChunk(); return; }   // la voix échoue de suite : on ne l'essaie plus que de temps en temps
+    R.spoken = true;
+    try { speechSynthesis.speak(R.u); } catch (e) { R.silentChunk(); }
+  };
+  ctl.speakAt = (i) => { recs.clear(); go(i); };   // relance du chien de garde : on refait le morceau (et le suivant)
+  const speakAt = go;
   setTimeout(() => speakAt(0), 60);
 }
 // v235 : chien de garde de la voix (appelé à chaque image du film) — voix muette sans « fin » signalée, morceau jamais démarré, morceau trop long
@@ -17223,7 +17260,7 @@ function openImpArtistBio(work, force, opts) {
     bioSyncButton();
     bioAuto.parsed = parsedBio; bioAuto.baseFrac = 0;
     if (srcText) {
-      bioAuto.rate = 0.72; bioChooseVoice(work, isWork);
+      bioAuto.rate = spRate(0.72); bioChooseVoice(work, isWork);
       bioAuto.chunked = dual && bioWantChunks(); bioAuto.ck = null;
       if (memOff && willSpeak) { bioStartPaused(memOff); return; }
       if (bioAuto.chunked) { if (willSpeak) bioSpeakFrom(0); return; }
@@ -17386,7 +17423,7 @@ function intrusSpeak(text, onEnd) {
   if (!intrusAudioOn || !window.speechSynthesis) { if (onEnd) onEnd(); return; }
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(fixSpeechPronunciation(text));
-  u.lang = 'fr-FR'; u.rate = 0.85; u.volume = getGlobalPrefs().speechVolume ?? 1;
+  u.lang = 'fr-FR'; u.rate = spRate(0.85); u.volume = getGlobalPrefs().speechVolume ?? 1;
   if (intrusSelectedVoice) u.voice = intrusSelectedVoice;
   if (onEnd) {
     let done = false;
