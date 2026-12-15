@@ -19,7 +19,7 @@ const $ = (id) => document.getElementById(id);
 // v393 : atelier de prononciation, export du 13 déc 20:29 : 47 nouvelles écritures communes (dont Fibonacci, Napier, Neper, Oughtred, Simon Stevin),
 //        3 écritures modifiées (Dürer, Buen Retiro, Teucer), « un an » et « Oughtred » propres à Hortense, Julie et Paul, « Simon Stevin » sur téléphone.
 // v394 : voix — hypothèses (« ? » après commanditaire / lieu initial), ensemble lu tel quel et en morceaux avec ses images.
-const APP_VERSION = 'v398';
+const APP_VERSION = 'v399';
 // v257 (profilage sur téléphone : chaque case cochée reconstruit la liste des ~500 artistes, triée avec localeCompare(…, 'fr')) :
 // sur mobile, « a.localeCompare(b, 'fr') » recrée en interne un comparateur de langue à CHAQUE comparaison — très lent (des milliers
 // de comparisons par tri). Ce correctif garde un comparateur Intl.Collator par couple (langue, options) et le réutilise : même
@@ -1186,9 +1186,8 @@ function getGlobalPrefs() {
   try { return { ...DEFAULT_PREFS, ...JSON.parse(localStorage.getItem('globalExercisePrefs') || '{}') }; }
   catch (e) { return { ...DEFAULT_PREFS }; }
 }
-// v397 (retour Stéphane : « une commande pour accélérer le débit de la voix ») : coefficient de vitesse, réglé par le bouton « × » du bandeau, appliqué à toutes les voix de l'appli
-const SPEECH_SPEEDS = [0.85, 1, 1.15, 1.3, 1.5];
-function spRate(base) { let m = Number(getGlobalPrefs().speechSpeed); if (!(m >= 0.5 && m <= 2)) m = 1; return Math.max(0.1, Math.min(2, base * m)); }
+// v399 : le bouton de vitesse de la voix a été retiré (Stéphane : « ne sert pas à grand-chose ») ; spRate() renvoie la vitesse de base, sans coefficient
+function spRate(base) { return base; }
 function setGlobalPref(key, value) {
   const prefs = getGlobalPrefs();
   prefs[key] = value;
@@ -1209,15 +1208,6 @@ document.querySelectorAll('.volume-bar').forEach((bar) => {
   });
 });
 renderVolumeBars();
-function renderSpeedButton() {
-  const b = $('global-speed-button'); if (!b) return; let m = Number(getGlobalPrefs().speechSpeed); if (!(m >= 0.5 && m <= 2)) m = 1;
-  const t = String(m).replace('.', ','); b.textContent = '×' + t; b.title = 'Vitesse de la voix : ×' + t + ' (touchez pour changer)'; b.setAttribute('aria-label', b.title);
-}
-$('global-speed-button')?.addEventListener('click', () => {   // la nouvelle vitesse s'applique à la prochaine phrase lue
-  let m = Number(getGlobalPrefs().speechSpeed); if (!(m >= 0.5 && m <= 2)) m = 1;
-  const i = SPEECH_SPEEDS.indexOf(m); setGlobalPref('speechSpeed', SPEECH_SPEEDS[(i + 1) % SPEECH_SPEEDS.length]); renderSpeedButton();
-});
-renderSpeedButton();
 // v187 (« une voix de femme pour Vigée Le Brun, une voix d'homme pour Cole ») : on ne peut pas imposer une voix précise (chaque appareil a les siennes),
 // mais on peut demander « une voix de femme » ou « une voix d'homme » : le navigateur ne donne pas le sexe d'une voix, on le devine d'après le prénom
 // qui figure dans son nom (Denise, Hortense… / Rémy, Henri, Paul…). Le choix du joueur dans ses réglages passe toujours avant.

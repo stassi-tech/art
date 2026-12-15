@@ -3215,6 +3215,3 @@ body.slideshow-open { overflow:hidden; }
 @keyframes mn-autoload-rot { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .mn-autoload-spin { animation-duration: 3s; } }
 
-/* v398 : bouton de vitesse de la voix dans le bandeau (masqué sur petit téléphone, où la place manque) */
-#global-speed-button { font-size: 0.85rem; font-weight: 700; min-width: 2.4rem; padding-left: 0.3rem; padding-right: 0.3rem; font-variant-numeric: tabular-nums; }
-@media (max-width: 560px) { #global-speed-button { display: none; } }
