@@ -3184,3 +3184,25 @@ body.slideshow-open { overflow:hidden; }
 
 /* v390 (retour Stéphane : « enlever la consigne « Écoutez ces références pour vous en imprégner » et remonter l'ensemble, pour être mieux centré sur l'écran ») : la consigne n'est plus affichée (la voix la lit toujours une fois, au début de la 1re œuvre) */
 #impregnation-panel #imp-instruction { display:none; }
+
+/* v395 (retour Stéphane, tablette tenue debout : « il y a beaucoup de place : images un peu plus grandes, texte plus grand ») : entre 761 et 999 px de large
+   (tablette en portrait) aucune des deux règles « film pleine hauteur » ne s'appliquait (téléphone ≤ 760 px, PC ≥ 1000 px) : le cadre n'occupait que la moitié
+   haute de l'écran, avec un grand vide dessous et seulement une ligne et demie de texte visible. Même règle pleine hauteur, plus images et texte agrandis. */
+@media (min-width:761px) and (max-width:999px) {
+  #imp-quiz-grid.imp-bio-open .artwork-card { min-height:calc(100vh - 92px); min-height:calc(100svh - 92px); max-height:none; }
+  .imp-bio-split.bio-dual.bio-vert .imp-bio-vert-title { padding:10px 64px 8px 18px; }
+  .imp-bio-vert-title .vt-name { font-size:1.45rem; }
+  .imp-bio-vert-title .vt-sub { font-size:1.05rem; }
+  .imp-bio-split.bio-dual.bio-vert .imp-bio-photo-col { flex:0 0 40%; }
+  .imp-bio-split.bio-dual.bio-vert .imp-bio-slide-col { flex:0 0 32%; }
+  .imp-bio-split.bio-dual.bio-vert:not(.bio-solo):not(.bio-noslide) .imp-bio-slide-col { flex:0 0 56%; }
+  .imp-bio-split.bio-dual.bio-vert.bio-solo .imp-bio-photo-col { flex:0 0 64%; }
+  .imp-bio-split.bio-dual.bio-vert.bio-noslide .imp-bio-photo-col { flex:0 0 60%; }
+  .imp-bio-split.bio-dual.bio-vert .imp-bio-text-col { padding:12px 30px 8px; }
+  .imp-bio-split.bio-dual.bio-vert #imp-bio-split-text { font-size:clamp(1.4rem,3.4vw,1.9rem) !important; line-height:1.55 !important; }
+  .imp-bio-split.bio-dual.bio-vert .imp-bio-controls { padding:10px 14px; margin:8px -30px -8px -30px; }
+  .imp-bio-split.bio-dual.bio-vert .imp-bio-toggle { font-size:1.1rem; padding:10px 30px; }
+  .imp-bio-split.bio-dual.bio-vert .imp-bio-seek { width:48px; height:48px; }
+  .imp-bio-split.bio-dual.bio-vert .imp-bio-split-caption { font-size:.9rem; padding:12px 14px 0; bottom:22px; }
+  #imp-bio-split-close { width:42px; height:42px; font-size:1.2rem; }
+}

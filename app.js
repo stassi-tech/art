@@ -8,10 +8,16 @@ const $ = (id) => document.getElementById(id);
 // CHAQUE livraison : mettre à jour CETTE ligne (et elle seule pour le numéro affiché), plus les
 // paramètres ?v= de app.js/style.css dans le <head> de index.html (cache-busting, sujet séparé).
 // v352 : la Disposition (boutons à droite / à gauche) est aussi dans le menu 🎨, sous les ambiances.
+// v394 : lieu « hypothèse » (« ? ») dit au conditionnel ; Ensemble lu tel quel quand c'est un texte rédigé, un morceau de texte par image.
+// v395 (retour Stéphane, tablette Android : « Intrus : chargement extrêmement lent, puis plus de son nulle part » ; « sur tablette, diaporamas : images et texte plus grands ») :
+//   (1) les fichiers d'œuvres sont préchargés discrètement en arrière-plan (un à la fois, au repos) : le clic sur « Commencer le jeu » trouve déjà tout lu ; Intrus affiche « Chargement des œuvres… n/N » ;
+//   (2) la voix passe par un petit garde-fou (reprise si elle est restée en pause ; sur Android, courte pause entre l'arrêt d'une phrase et la suivante, que Chrome Android ignore sinon) ;
+//       si la voix échoue ou ne démarre pas, un bandeau bleu en haut de l'écran dit pourquoi (à photographier) ;
+//   (3) style.css : film de bio pleine hauteur sur tablette debout (761-999 px), images et texte agrandis.
 // v393 : atelier de prononciation, export du 13 déc 20:29 : 47 nouvelles écritures communes (dont Fibonacci, Napier, Neper, Oughtred, Simon Stevin),
 //        3 écritures modifiées (Dürer, Buen Retiro, Teucer), « un an » et « Oughtred » propres à Hortense, Julie et Paul, « Simon Stevin » sur téléphone.
 // v394 : voix — hypothèses (« ? » après commanditaire / lieu initial), ensemble lu tel quel et en morceaux avec ses images.
-const APP_VERSION = 'v394';
+const APP_VERSION = 'v395';
 // v257 (profilage sur téléphone : chaque case cochée reconstruit la liste des ~500 artistes, triée avec localeCompare(…, 'fr')) :
 // sur mobile, « a.localeCompare(b, 'fr') » recrée en interne un comparateur de langue à CHAQUE comparaison — très lent (des milliers
 // de comparisons par tri). Ce correctif garde un comparateur Intl.Collator par couple (langue, options) et le réutilise : même
@@ -1240,8 +1246,36 @@ function impDefaultFrVoice() {
 }
 try {
   if (window.speechSynthesis && !speechSynthesis.__voiceWrapped) {
-    const origSpeak = speechSynthesis.speak.bind(speechSynthesis);
-    speechSynthesis.speak = function (u) { try { if (u && !u.voice && /^fr/i.test(u.lang || 'fr-FR')) { const dv = impDefaultFrVoice(); if (dv) u.voice = dv; } } catch (e) { /* ignoré */ } return origSpeak(u); };
+    const ss = speechSynthesis; const origSpeak = ss.speak.bind(ss); const origCancel = ss.cancel.bind(ss);
+    // v395 : garde-fou de la voix. (a) Android (Chrome) ignore souvent une phrase lancée juste après cancel() : on laisse 120 ms entre les deux ; si cancel() revient entre-temps, la phrase en attente
+    // est annulée comme le ferait le navigateur (événement « error / canceled »), pour que les enchaînements du jeu se comportent pareil. (b) voix restée en pause : reprise. (c) diagnostic visible.
+    const isAndroid = /Android/i.test(navigator.userAgent || ''); let lastCancel = 0; const waiting = new Set(); let diagCount = 0, diagLast = 0;
+    const diag = (msg) => {
+      try {
+        const now = Date.now(); if (diagCount >= 3 || now - diagLast < 60000 || !window.__debugBanner) return; diagCount++; diagLast = now;
+        const vs = ss.getVoices(); const pr = getGlobalPrefs(); const dv = impDefaultFrVoice();
+        window.__debugBanner(`VOIX : ${msg} — voix ${vs.length} (françaises ${vs.filter((x) => /^fr/i.test(x.lang)).length}), choisie : ${dv ? dv.name + ' ' + dv.lang + (dv.localService ? ' locale' : ' réseau') : 'aucune'} ; parle=${ss.speaking} attente=${ss.pending} pause=${ss.paused} ; son ${pr.audioOn ? 'activé' : 'DÉSACTIVÉ'}, volume ${pr.speechVolume == null ? 1 : pr.speechVolume}`, 'info');
+      } catch (e) { /* ignoré */ }
+    };
+    ss.cancel = function () {
+      lastCancel = Date.now();
+      waiting.forEach((w) => { clearTimeout(w.t); try { w.u.dispatchEvent(new SpeechSynthesisErrorEvent('error', { utterance: w.u, error: 'canceled' })); } catch (e) { /* ignoré */ } });
+      waiting.clear(); return origCancel();
+    };
+    ss.speak = function (u) {
+      try { if (u && !u.voice && /^fr/i.test(u.lang || 'fr-FR')) { const dv = impDefaultFrVoice(); if (dv) u.voice = dv; } } catch (e) { /* ignoré */ }
+      try {
+        if (u && u.addEventListener) {
+          u.addEventListener('start', () => { u.__st = 1; }); u.addEventListener('end', () => { u.__en = 1; });
+          u.addEventListener('error', (e) => { u.__en = 1; if (e && e.error && !/^(canceled|interrupted)$/.test(e.error)) diag(`la voix du navigateur signale l'erreur « ${e.error} »`); });
+          setTimeout(() => { if (!u.__st && !u.__en && !ss.speaking && !document.hidden) diag("une phrase n'a pas démarré après 8 s"); }, 8000);
+        }
+      } catch (e) { /* ignoré */ }
+      try { if (ss.paused) ss.resume(); } catch (e) { /* ignoré */ }
+      const gap = isAndroid ? 120 - (Date.now() - lastCancel) : 0;
+      if (gap > 0 && u) { const w = { u, t: 0 }; w.t = setTimeout(() => { waiting.delete(w); origSpeak(u); }, gap); waiting.add(w); return; }
+      return origSpeak(u);
+    };
     speechSynthesis.__voiceWrapped = true;
   }
 } catch (e) { /* ignoré */ }
@@ -17446,9 +17480,10 @@ $('intrus-start-button')?.addEventListener('click', async () => {
   feedback.textContent = 'Chargement des œuvres…';
   try {
     const zones = intrusSelectedZones();
-    let allRows = [];
+    let allRows = []; let loadedN = 0; const totalN = arts.length * centuries.length;
     for (const art of arts) {
       for (const century of centuries) {
+        loadedN++; if (totalN > 1) { feedback.textContent = `Chargement des œuvres… ${loadedN}/${totalN}`; await new Promise((r) => setTimeout(r, 0)); }   // v395 : le texte avance, l'écran ne paraît plus figé
         // v82 (retour Stéphane : « la voix dit encore tableau quand c'est une sculpture », exemple
         // donné : le Mercure volant de Giambologna) : même bug déjà corrigé en v65 pour Famille
         // (voir plus haut dans ce fichier) — Intrus ne posait jamais r.artType sur ses lignes, alors
@@ -17968,6 +18003,19 @@ async function fetchQuizRows(art, century) {
   }
 }
 
+// v395 : préchargement discret des fichiers d'œuvres. Sur une tablette lente, lire les ~11 fichiers Excel au clic sur « Commencer le jeu » prenait très longtemps (tout est lu l'un après l'autre) ;
+// on les lit maintenant en arrière-plan, un à la fois, quand l'appareil est au repos et quelques secondes après l'ouverture : le jeu trouve ensuite tout prêt (même cache que d'habitude).
+(function prefetchQuizFiles() {
+  try {
+    const conn = navigator.connection; if (conn && conn.saveData) return;
+    const jobs = []; ['peinture', 'sculpture'].forEach((a) => ['15e', '16e', '17e', '18e', '19e', '20e'].forEach((c) => jobs.push([a, c])));
+    const idle = (f) => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 5000 }) : setTimeout(f, 100));
+    let i = 0;
+    const next = () => { if (i >= jobs.length) return; const [a, c] = jobs[i++]; fetchQuizRows(a, c).catch(() => { /* ignoré : le jeu retentera au besoin */ }).then(() => setTimeout(() => idle(next), 900)); };
+    let tries = 0; const go = () => setTimeout(() => { if (!window.XLSX) { if (++tries < 8) go(); return; } idle(next); }, 6000);
+    if (document.readyState === 'complete') go(); else window.addEventListener('load', go);
+  } catch (e) { /* ignoré */ }
+})();
 let quizFieldLabel = '';
 $('launch-quiz-button')?.addEventListener('click', async () => {
   let arts = selectedArts(); if (!arts.length) arts = ['peinture', 'sculpture'];
