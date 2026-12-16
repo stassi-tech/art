@@ -1,4 +1,5 @@
 // MNEMART v352 — app.js
+// v401 (16 déc. 2026, demande de Stéphane) : lien direct depuis Mneméducation vers le diaporama d'un artiste : https://mnemart.fr/?diaporama=Henri%20ROUSSEAU
 const $ = (id) => document.getElementById(id);
 // v87 (retour Stéphane : « remets-moi le numéro de version... je ne sais jamais si je suis sur la
 // bonne version, dans la salle de musée ») : source UNIQUE du numéro de version affiché — avant cette
@@ -19,7 +20,7 @@ const $ = (id) => document.getElementById(id);
 // v393 : atelier de prononciation, export du 13 déc 20:29 : 47 nouvelles écritures communes (dont Fibonacci, Napier, Neper, Oughtred, Simon Stevin),
 //        3 écritures modifiées (Dürer, Buen Retiro, Teucer), « un an » et « Oughtred » propres à Hortense, Julie et Paul, « Simon Stevin » sur téléphone.
 // v394 : voix — hypothèses (« ? » après commanditaire / lieu initial), ensemble lu tel quel et en morceaux avec ses images.
-const APP_VERSION = 'v400';
+const APP_VERSION = 'v401';
 // v257 (profilage sur téléphone : chaque case cochée reconstruit la liste des ~500 artistes, triée avec localeCompare(…, 'fr')) :
 // sur mobile, « a.localeCompare(b, 'fr') » recrée en interne un comparateur de langue à CHAQUE comparaison — très lent (des milliers
 // de comparisons par tri). Ce correctif garde un comparateur Intl.Collator par couple (langue, options) et le réutilise : même
@@ -18524,6 +18525,29 @@ function openPanelFromHash() {
 }
 window.addEventListener('DOMContentLoaded', openPanelFromHash);
 if (document.readyState !== 'loading') openPanelFromHash();
+
+// v401 (16 déc. 2026, demande de Stéphane) : les diaporamas d'œuvres de Mneméducation (mnemeducation.fr) ont un lien
+// « 🎨 L'artiste dans Mnemart » qui doit tomber sur le diaporama de CET artiste, pas sur l'accueil.
+// Adresse : https://mnemart.fr/?diaporama=Prénom%20Patronyme (tels qu'ils sont écrits dans le maître).
+// Pourquoi on ouvre la liste des diaporamas filtrée sur l'artiste au lieu de lancer le film : la voix du navigateur
+// ne démarre pas sans un geste de l'utilisateur ; un seul toucher sur ▶ suffit alors (biographie, ou son œuvre principale).
+let cinemaDepuisLienFait = false;
+async function openCinemaFromUrl() {
+  if (cinemaDepuisLienFait) return;
+  const q = (new URLSearchParams(location.search).get('diaporama') || '').trim(); if (!q) return;
+  cinemaDepuisLienFait = true;
+  try {
+    cinemaTab = 'art';
+    await openCinemaPicker();
+    const s = $('cinema-search'); if (s) s.value = q;
+    cinemaRender();
+    const list = $('cinema-list');
+    if (list && !list.querySelector('.cinema-item')) { if (s) s.value = q.split(/\s+/).pop(); cinemaRender(); }   // pas trouvé avec le nom complet : on cherche le patronyme seul
+    if (list && list.querySelector('.cinema-item')) list.insertAdjacentHTML('afterbegin', '<div class="cinema-empty cinema-lien-aide">Touchez ▶ pour lancer le diaporama.</div>');
+  } catch (e) { /* liste indisponible : on reste sur l'accueil */ }
+}
+window.addEventListener('DOMContentLoaded', openCinemaFromUrl);
+if (document.readyState !== 'loading') openCinemaFromUrl();
 
 // Écoute les flèches précédent/suivant du navigateur : on rejoue le panneau mémorisé dans l'état
 // d'historique plutôt que de laisser le navigateur quitter l'application. Le drapeau évite de
