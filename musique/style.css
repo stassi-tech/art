@@ -1,14 +1,40 @@
-/* MNEMOMUSIQUE v1 — feuille de style (couleurs du « Salon Renoir » de Mnemart) */
+/* MNEMOMUSIQUE v2 — feuille de style (couleurs du « Salon Renoir » de Mnemart) */
 :root { --ink:#24313f; --muted:#65707d; --paper:#fffdf9; --canvas:#f1eee7; --accent:#9c7a4a; --accent-dark:#7a5c35; --cta:#b5766a; --cta-dark:#8a5449; --border:#ded8cc; --ok:#15734b; --wrong:#b3392d; }
 * { box-sizing:border-box; }
 body { margin:0; background:var(--canvas); color:var(--ink); font-family:Arial,sans-serif; font-size:17px; }
-.shell { max-width:760px; margin:0 auto; min-height:100vh; background:var(--paper); box-shadow:0 0 24px rgba(0,0,0,.06); }
+.shell { position:relative; z-index:1; max-width:760px; margin:0 auto; min-height:100vh; background:var(--paper); box-shadow:0 0 24px rgba(0,0,0,.06); }
+body.accueil .shell { background:rgba(255,253,249,.88); }
 .bandeau { display:flex; align-items:center; gap:12px; padding:12px 16px; background:var(--accent-dark); color:#fff; }
 .marque { flex:1; margin:0; font-family:Georgia,'Times New Roman',serif; font-size:1.35em; letter-spacing:.08em; text-align:center; }
 .retour-mnemart { white-space:nowrap; color:#fff; text-decoration:none; font-size:.9em; opacity:.9; }
 .version { font-size:.75em; opacity:.8; min-width:60px; text-align:right; }
 .ecran { padding:18px 18px 40px; }
 .cache { display:none !important; }
+/* Mosaïque de l'accueil (même principe que Mnemart et MNEMOMATHS) : tableaux floutés et pâlis, nets au survol ou au toucher */
+.mosaique { position:fixed; inset:0; z-index:0; display:grid; grid-template-columns:repeat(4,1fr); grid-template-rows:repeat(3,1fr); gap:2px; overflow:hidden; }
+body:not(.accueil) .mosaique { display:none; }
+.tuile { position:relative; overflow:hidden; background:#c9c1ae; cursor:pointer; }
+.tuile::before { content:''; position:absolute; inset:0; pointer-events:none; mix-blend-mode:multiply; opacity:.55; z-index:1; background:#f0e6d2; transition:opacity .35s; }
+.tuile:nth-child(even)::before { background:#e8d078; }
+.tuile img { width:100%; height:100%; object-fit:cover; display:block; filter:blur(6px) grayscale(.3); opacity:.45; transform:scale(1.15); transition:filter .35s, opacity .35s, transform .35s; -webkit-user-drag:none; user-select:none; }
+.tuile.touchee { z-index:2; box-shadow:inset 0 0 0 3px var(--accent); }
+.tuile.touchee::before { opacity:0; }
+.tuile.touchee img { filter:none; opacity:1; transform:scale(1.3); }
+@media (hover:hover) { .tuile:hover { z-index:2; box-shadow:inset 0 0 0 3px var(--accent); } .tuile:hover::before { opacity:0; } .tuile:hover img { filter:none; opacity:1; transform:scale(1.3); } }
+.tuile.centre { grid-column:2 / 4; grid-row:2; }
+@media (max-width:640px) { .tuile.centre { grid-column:2; grid-row:2 / 4; } }
+.eyebrow { text-align:center; text-transform:uppercase; letter-spacing:.15em; font-size:.8em; color:var(--accent-dark); margin:6px 0 0; }
+.tagline { text-align:center; font-size:1.45em; color:var(--ink); margin:8px 0 14px; }
+.nombre-ligne { display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap; margin:18px 0 10px; color:var(--muted); }
+.choix-nombre { display:flex; gap:6px; }
+.choix-nombre .choix-btn { flex:none; min-width:54px; padding:8px 10px; }
+.jeux { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+@media (max-width:520px) { .jeux { grid-template-columns:1fr; } }
+.jeu { display:grid; grid-template-columns:auto 1fr; grid-template-rows:auto auto; column-gap:10px; align-items:center; text-align:left; padding:14px; border-radius:12px; border:2px solid var(--accent-dark); background:var(--accent); color:#fff; cursor:pointer; font-size:1em; }
+.jeu .ico { grid-row:1 / 3; font-size:1.8em; }
+.jeu small { opacity:.9; }
+.jeu:hover:not(:disabled) { background:var(--accent-dark); }
+.jeu.bientot { background:#cfc6b6; border-color:#b8ad99; color:#5d5548; cursor:default; }
 h2 { font-family:Georgia,'Times New Roman',serif; font-weight:normal; color:var(--accent-dark); margin:22px 0 10px; font-size:1.25em; }
 .tableau-accueil { margin:0 auto; text-align:center; }
 .tableau-accueil img { max-width:100%; max-height:46vh; border:6px solid #fff; box-shadow:0 2px 12px rgba(0,0,0,.25); }
@@ -51,3 +77,4 @@ h2 { font-family:Georgia,'Times New Roman',serif; font-weight:normal; color:var(
 .lien-quitter { display:block; margin:28px auto 0; background:none; border:none; color:var(--muted); cursor:pointer; font-size:.9em; }
 .erreur-ligne { display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid var(--border); }
 .erreur-ligne button { border:none; background:var(--accent); color:#fff; border-radius:50%; width:36px; height:36px; cursor:pointer; flex:none; }
+@media (max-width:480px) { .bandeau { gap:6px; padding:10px; } .marque { font-size:1.05em; letter-spacing:.04em; } .version { min-width:0; } }

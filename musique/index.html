@@ -1,14 +1,15 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<!-- MNEMOMUSIQUE v1 (16 déc. 2026) : première page de jeu (écouter 30 secondes, reconnaître l'époque, le compositeur ou l'œuvre). -->
+<!-- MNEMOMUSIQUE v2 (16 déc. 2026) : portail avec la mosaïque de tableaux, comme Mnemart. v1 : première page de jeu (écouter 30 secondes, reconnaître l'époque, le compositeur ou l'œuvre). -->
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>MNEMOMUSIQUE — Reconnaître la musique, du Moyen Âge au XXe siècle</title>
 <link rel="icon" type="image/png" href="../icons/icon-32.png" />
-<link rel="stylesheet" href="style.css?v=1" />
+<link rel="stylesheet" href="style.css?v=2" />
 </head>
 <body>
+<div class="mosaique" id="mosaique" aria-hidden="true"></div>
 <div class="shell">
   <header class="bandeau">
     <a class="retour-mnemart" href="../" title="Revenir à Mnemart">← Mnemart</a>
@@ -16,36 +17,40 @@
     <span class="version" id="version"></span>
   </header>
 
-  <!-- ACCUEIL -->
+  <!-- ACCUEIL : même portail que Mnemart et les applis Mneméducation (mosaïque de tableaux en fond, floutés, nets au survol) -->
   <main id="ecran-accueil" class="ecran">
+    <p class="eyebrow">La musique à travers la mémoire</p>
+    <h2 class="tagline">Reconnaître la musique en jouant,<br>du Moyen Âge au XXe siècle.</h2>
     <figure class="tableau-accueil">
       <img id="img-accueil" alt="Rutilio Manetti, Allégorie de la musique" />
-      <figcaption>Rutilio Manetti, <em>Allégorie de la musique</em></figcaption>
+      <figcaption>Rutilio MANETTI, <em>Allégorie de la musique</em>, XVIIe siècle.</figcaption>
     </figure>
     <p class="intro">Écoutez 30 secondes d'un morceau, puis retrouvez ce que vous entendez.</p>
 
-    <h2>Que voulez-vous reconnaître ?</h2>
-    <div class="choix" id="choix-type">
-      <button data-type="epoque" class="choix-btn actif">🕰️ L'époque</button>
-      <button data-type="compositeur" class="choix-btn">🎼 Le compositeur</button>
-      <button data-type="oeuvre" class="choix-btn">🎵 L'œuvre</button>
-      <button data-type="melange" class="choix-btn">🔀 Un peu de tout</button>
+    <div class="nombre-ligne">Nombre de morceaux :
+      <div class="choix-nombre" id="choix-nombre">
+        <button data-n="5" class="choix-btn">5</button>
+        <button data-n="10" class="choix-btn actif">10</button>
+        <button data-n="20" class="choix-btn">20</button>
+        <button data-n="0" class="choix-btn">Tous</button>
+      </div>
     </div>
 
-    <h2>Combien de morceaux ?</h2>
-    <div class="choix" id="choix-nombre">
-      <button data-n="5" class="choix-btn">5</button>
-      <button data-n="10" class="choix-btn actif">10</button>
-      <button data-n="20" class="choix-btn">20</button>
-      <button data-n="0" class="choix-btn">Tous</button>
+    <div class="jeux" id="jeux">
+      <button class="jeu" data-type="epoque"><span class="ico">🕰️</span><strong>Reconnaître l'époque</strong><small>Moyen Âge, baroque, romantique…</small></button>
+      <button class="jeu" data-type="compositeur"><span class="ico">🎼</span><strong>Reconnaître le compositeur</strong><small>Bach, Mozart, Debussy…</small></button>
+      <button class="jeu" data-type="oeuvre"><span class="ico">🎵</span><strong>Reconnaître l'œuvre</strong><small>Le Boléro, la Lettre à Élise…</small></button>
+      <button class="jeu" data-type="melange"><span class="ico">🔀</span><strong>Un peu de tout</strong><small>Les trois questions mélangées</small></button>
+      <button class="jeu" id="btn-epoques"><span class="ico">📜</span><strong>Les époques de la musique</strong><small>Ce qu'on y entend</small></button>
+      <button class="jeu bientot" disabled><span class="ico">🎬</span><strong>Les grands musiciens</strong><small>Diaporamas : bientôt</small></button>
     </div>
+  </main>
 
-    <button class="bouton-principal" id="btn-jouer">▶ Commencer</button>
-
-    <details class="epoques">
-      <summary>Les grandes époques de la musique</summary>
-      <div id="liste-epoques"></div>
-    </details>
+  <!-- LES ÉPOQUES -->
+  <main id="ecran-epoques" class="ecran cache">
+    <h2>Les grandes époques de la musique</h2>
+    <div id="liste-epoques"></div>
+    <div class="actions"><button class="bouton-secondaire" id="btn-retour-epoques">← Accueil</button></div>
   </main>
 
   <!-- QUESTION -->
@@ -82,7 +87,7 @@
   </main>
 </div>
 <audio id="audio" preload="none"></audio>
-<script src="donnees.js?v=1"></script>
-<script src="app.js?v=1"></script>
+<script src="donnees.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

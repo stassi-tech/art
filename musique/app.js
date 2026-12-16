@@ -1,10 +1,12 @@
-// MNEMOMUSIQUE v1 — app.js
+// MNEMOMUSIQUE v2 — app.js
+// v2 (16 déc. 2026, demande de Stéphane) : même portail que Mnemart et les applis Mneméducation : mosaïque de tableaux sur la musique
+// en fond (floutés, nets au survol ou au toucher), l'Allégorie de Manetti au centre, et les jeux en grandes cases.
 // v1 (16 déc. 2026, demande de Stéphane) : première page de jeu. On écoute 30 secondes d'un morceau (joué directement depuis
 // Wikimedia Commons, dans la version MP3 que Commons fabrique pour chaque fichier son : elle marche aussi sur iPhone),
 // puis on retrouve l'époque, le compositeur ou l'œuvre parmi 4 propositions. Les données viennent de donnees.js,
 // fabriqué à partir de musique.xlsx.
 // Pourquoi il faut toucher ▶ : les navigateurs refusent de jouer un son tant que l'utilisateur n'a pas touché la page.
-const APP_VERSION = 'v1';
+const APP_VERSION = 'v2';
 const DUREE = 30;                 // secondes d'écoute par extrait
 const $ = (id) => document.getElementById(id);
 const D = window.MUSIQUE || { morceaux: [], epoques: [], accueil: '' };
@@ -20,21 +22,52 @@ const uniques = (a) => [...new Set(a)];
 const esc = (s) => String(s || '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ordreEpoques = D.epoques.map((e) => e.nom);
 const rangEpoque = (e) => { const k = ordreEpoques.indexOf(e); return k < 0 ? 99 : k; };
-function montre(ecran) { ['ecran-accueil', 'ecran-question', 'ecran-bilan'].forEach((id) => $(id).classList.toggle('cache', id !== ecran)); window.scrollTo(0, 0); }
+function montre(ecran) { ['ecran-accueil', 'ecran-epoques', 'ecran-question', 'ecran-bilan'].forEach((id) => $(id).classList.toggle('cache', id !== ecran)); document.body.classList.toggle('accueil', ecran === 'ecran-accueil'); window.scrollTo(0, 0); }
 
 // ---------- accueil ----------
 $('version').textContent = APP_VERSION;
 if (D.accueil) $('img-accueil').src = D.accueil; else document.querySelector('.tableau-accueil').classList.add('cache');
 $('liste-epoques').innerHTML = D.epoques.map((e) => `<div class="epoque"><b>${esc(e.nom)}</b> <small>${esc(e.dates)}</small><br>${esc(e.texte)}</div>`).join('');
-function boutons(idGroupe, attr, cle, conv) {
-  $(idGroupe).addEventListener('click', (ev) => {
-    const b = ev.target.closest('button'); if (!b) return;
-    $(idGroupe).querySelectorAll('button').forEach((x) => x.classList.toggle('actif', x === b));
-    reglage[cle] = conv(b.dataset[attr]);
-  });
-}
-boutons('choix-type', 'type', 'type', (v) => v);
-boutons('choix-nombre', 'n', 'n', (v) => Number(v));
+$('choix-nombre').addEventListener('click', (ev) => {
+  const b = ev.target.closest('button'); if (!b) return;
+  $('choix-nombre').querySelectorAll('button').forEach((x) => x.classList.toggle('actif', x === b));
+  reglage.n = Number(b.dataset.n);
+});
+$('jeux').addEventListener('click', (ev) => {
+  const b = ev.target.closest('.jeu'); if (!b || b.disabled) return;
+  if (b.id === 'btn-epoques') { montre('ecran-epoques'); return; }
+  reglage.type = b.dataset.type; nouvellePartie();
+});
+$('btn-retour-epoques').addEventListener('click', () => montre('ecran-accueil'));
+
+// Mosaïque : des tableaux sur la musique (Commons, domaine public), l'Allégorie de Manetti au centre sur deux cases.
+const C = 'https://upload.wikimedia.org/wikipedia/commons/thumb/';
+const MOSAIQUE_CENTRE = ['2/20/Rutilio_Manetti_-_An_Allegory_of_Music.jpg', 'Rutilio Manetti, Allégorie de la musique'];
+const MOSAIQUE = [
+  ['8/80/The_Musicians_MET_DP-687-001.jpg', 'Caravage, Les Musiciens'],
+  ['b/bc/Johannes_Vermeer_-_Lady_at_the_Virginal_with_a_Gentleman%2C_%27The_Music_Lesson%27_-_Google_Art_Project.jpg', 'Vermeer, La Leçon de musique'],
+  ['7/73/Auguste_Renoir_-_Young_Girls_at_the_Piano_-_Google_Art_Project.jpg', 'Renoir, Jeunes filles au piano'],
+  ['8/8a/Edgar_Degas_-_The_Orchestra_at_the_Opera_-_Google_Art_Project.jpg', 'Degas, L\'Orchestre de l\'Opéra'],
+  ['a/a2/Manet%2C_Edouard_-_Young_Flautist%2C_or_The_Fifer%2C_1866_%282%29.jpg', 'Manet, Le Fifre'],
+  ['6/6a/Frans_Hals_-_Luitspelende_nar.jpg', 'Frans Hals, Le Bouffon au luth'],
+  ['2/20/Jean-Antoine_Watteau-Mezzetin-Metropolitan_Museum_of_Art.jpg', 'Watteau, Mezzetin'],
+  ['e/e0/Josef_Danhauser_Liszt_am_Fl%C3%BCgel_1840_01.jpg', 'Danhauser, Liszt au piano'],
+  ['4/4d/Le_Concert_champ%C3%AAtre%2C_by_Titian%2C_from_C2RMF_retouchedFXD.jpg', 'Titien, Le Concert champêtre'],
+  ['d/dd/Jean_Sim%C3%A9on_Chardin_-_Attributes_of_Music_-_WGA04774.jpg', 'Chardin, Les Attributs de la musique'],
+  ['7/79/Gerard_van_Honthorst_-_Concert_on_a_Balcony_-_WGA11671.jpg', 'Honthorst, Concert sur un balcon'],
+];
+function vignette(chemin) { const f = chemin.split('/').pop(); return `${C}${chemin}/960px-${f}`; }
+(function initMosaique() {
+  const m = $('mosaique');
+  const tuile = ([ch, t], cl) => `<div class="tuile${cl ? ' ' + cl : ''}" title="${esc(t)}"><img src="${vignette(ch)}" alt="" loading="lazy" draggable="false" onerror="this.style.visibility='hidden'" /></div>`;
+  m.innerHTML = tuile(MOSAIQUE_CENTRE, 'centre') + MOSAIQUE.map((x) => tuile(x)).join('');
+  m.querySelectorAll('.tuile').forEach((t) => t.addEventListener('click', () => {
+    const avant = t.classList.contains('touchee');
+    m.querySelectorAll('.tuile.touchee').forEach((x) => x.classList.remove('touchee'));
+    if (!avant) t.classList.add('touchee');
+  }));
+})();
+document.body.classList.add('accueil');
 
 // ---------- questions ----------
 function choisirType(m) {
@@ -113,7 +146,6 @@ $('btn-suivant').addEventListener('click', () => {
 });
 $('btn-reecouter').addEventListener('click', () => jouer(partie.q.m));
 $('btn-quitter').addEventListener('click', () => { arreter(); montre('ecran-accueil'); });
-$('btn-jouer').addEventListener('click', nouvellePartie);
 $('btn-rejouer').addEventListener('click', nouvellePartie);
 $('btn-accueil').addEventListener('click', () => { arreter(); montre('ecran-accueil'); });
 
