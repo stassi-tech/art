@@ -1,4 +1,8 @@
-// MNEMOMUSIQUE v2 — app.js
+// MNEMOMUSIQUE v3 — app.js
+// v3 (17 déc. 2026, retour de Stéphane : « ne correspond pas à la présentation habituelle ») : même présentation que les autres applis :
+// bandeau du haut (retour, accueil, plein écran, diaporamas, époques, version), mosaïque de 10 tableaux + l'Allégorie au centre,
+// carte d'accueil avec le nom, la devise, le tableau, la présentation et les boutons de jeux. Pour le tableau d'accueil, Commons ne
+// fabrique plus que des largeurs standard (960, 1280 px…) : le lien « 1200px » ne marchait pas, on prend 960 px.
 // v2 (16 déc. 2026, demande de Stéphane) : même portail que Mnemart et les applis Mneméducation : mosaïque de tableaux sur la musique
 // en fond (floutés, nets au survol ou au toucher), l'Allégorie de Manetti au centre, et les jeux en grandes cases.
 // v1 (16 déc. 2026, demande de Stéphane) : première page de jeu. On écoute 30 secondes d'un morceau (joué directement depuis
@@ -6,7 +10,7 @@
 // puis on retrouve l'époque, le compositeur ou l'œuvre parmi 4 propositions. Les données viennent de donnees.js,
 // fabriqué à partir de musique.xlsx.
 // Pourquoi il faut toucher ▶ : les navigateurs refusent de jouer un son tant que l'utilisateur n'a pas touché la page.
-const APP_VERSION = 'v2';
+const APP_VERSION = 'v3';
 const DUREE = 30;                 // secondes d'écoute par extrait
 const $ = (id) => document.getElementById(id);
 const D = window.MUSIQUE || { morceaux: [], epoques: [], accueil: '' };
@@ -22,11 +26,17 @@ const uniques = (a) => [...new Set(a)];
 const esc = (s) => String(s || '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ordreEpoques = D.epoques.map((e) => e.nom);
 const rangEpoque = (e) => { const k = ordreEpoques.indexOf(e); return k < 0 ? 99 : k; };
-function montre(ecran) { ['ecran-accueil', 'ecran-epoques', 'ecran-question', 'ecran-bilan'].forEach((id) => $(id).classList.toggle('cache', id !== ecran)); document.body.classList.toggle('accueil', ecran === 'ecran-accueil'); window.scrollTo(0, 0); }
+let ecranCourant = 'ecran-accueil', ecranPrecedent = 'ecran-accueil';
+function montre(ecran) {
+  if (ecran !== ecranCourant) { ecranPrecedent = ecranCourant; ecranCourant = ecran; }
+  ['ecran-accueil', 'ecran-epoques', 'ecran-question', 'ecran-bilan'].forEach((id) => $(id).classList.toggle('cache', id !== ecran));
+  $('bg-mosaic').classList.toggle('hidden', ecran !== 'ecran-accueil');
+  document.body.classList.toggle('in-exercise', ecran !== 'ecran-accueil');
+  window.scrollTo(0, 0);
+}
 
 // ---------- accueil ----------
-$('version').textContent = APP_VERSION;
-if (D.accueil) $('img-accueil').src = D.accueil; else document.querySelector('.tableau-accueil').classList.add('cache');
+$('global-version-badge').textContent = APP_VERSION;
 $('liste-epoques').innerHTML = D.epoques.map((e) => `<div class="epoque"><b>${esc(e.nom)}</b> <small>${esc(e.dates)}</small><br>${esc(e.texte)}</div>`).join('');
 $('choix-nombre').addEventListener('click', (ev) => {
   const b = ev.target.closest('button'); if (!b) return;
@@ -34,11 +44,11 @@ $('choix-nombre').addEventListener('click', (ev) => {
   reglage.n = Number(b.dataset.n);
 });
 $('jeux').addEventListener('click', (ev) => {
-  const b = ev.target.closest('.jeu'); if (!b || b.disabled) return;
+  const b = ev.target.closest('.home-mode-button'); if (!b || b.disabled) return;
   if (b.id === 'btn-epoques') { montre('ecran-epoques'); return; }
   reglage.type = b.dataset.type; nouvellePartie();
 });
-$('btn-retour-epoques').addEventListener('click', () => montre('ecran-accueil'));
+$('btn-retour-epoques').addEventListener('click', () => montre(ecranPrecedent === 'ecran-epoques' ? 'ecran-accueil' : ecranPrecedent));
 
 // Mosaïque : des tableaux sur la musique (Commons, domaine public), l'Allégorie de Manetti au centre sur deux cases.
 const C = 'https://upload.wikimedia.org/wikipedia/commons/thumb/';
@@ -54,20 +64,39 @@ const MOSAIQUE = [
   ['e/e0/Josef_Danhauser_Liszt_am_Fl%C3%BCgel_1840_01.jpg', 'Danhauser, Liszt au piano'],
   ['4/4d/Le_Concert_champ%C3%AAtre%2C_by_Titian%2C_from_C2RMF_retouchedFXD.jpg', 'Titien, Le Concert champêtre'],
   ['d/dd/Jean_Sim%C3%A9on_Chardin_-_Attributes_of_Music_-_WGA04774.jpg', 'Chardin, Les Attributs de la musique'],
-  ['7/79/Gerard_van_Honthorst_-_Concert_on_a_Balcony_-_WGA11671.jpg', 'Honthorst, Concert sur un balcon'],
 ];
+// 4 colonnes × 3 rangées = 12 cases : l'Allégorie au centre en prend 2, les 10 autres tableaux remplissent le reste.
 function vignette(chemin) { const f = chemin.split('/').pop(); return `${C}${chemin}/960px-${f}`; }
+$('img-accueil').src = vignette(MOSAIQUE_CENTRE[0]);
 (function initMosaique() {
-  const m = $('mosaique');
-  const tuile = ([ch, t], cl) => `<div class="tuile${cl ? ' ' + cl : ''}" title="${esc(t)}"><img src="${vignette(ch)}" alt="" loading="lazy" draggable="false" onerror="this.style.visibility='hidden'" /></div>`;
-  m.innerHTML = tuile(MOSAIQUE_CENTRE, 'centre') + MOSAIQUE.map((x) => tuile(x)).join('');
-  m.querySelectorAll('.tuile').forEach((t) => t.addEventListener('click', () => {
-    const avant = t.classList.contains('touchee');
-    m.querySelectorAll('.tuile.touchee').forEach((x) => x.classList.remove('touchee'));
-    if (!avant) t.classList.add('touchee');
-  }));
+  const m = $('bg-mosaic');
+  const tuile = ([ch, t], cl) => `<div class="bg-tile${cl ? ' ' + cl : ''}" title="${esc(t)}"><img src="${vignette(ch)}" alt="" loading="lazy" draggable="false" onerror="this.style.visibility='hidden'" /></div>`;
+  m.innerHTML = tuile(MOSAIQUE_CENTRE, 'bg-centre') + MOSAIQUE.map((x) => tuile(x)).join('');
+  m.querySelectorAll('.bg-tile').forEach((t) => {
+    t.addEventListener('click', () => {
+      const avant = t.classList.contains('touched');
+      m.querySelectorAll('.bg-tile.touched').forEach((x) => x.classList.remove('touched'));
+      if (!avant) t.classList.add('touched');
+    });
+    t.addEventListener('mouseenter', () => t.classList.add('touched'));
+    t.addEventListener('mouseleave', () => t.classList.remove('touched'));
+  });
 })();
-document.body.classList.add('accueil');
+
+// Bandeau du haut
+$('global-home-button').addEventListener('click', () => { arreter(); montre('ecran-accueil'); });
+$('global-back-button').addEventListener('click', () => {
+  arreter();
+  if (ecranCourant === 'ecran-question' || ecranCourant === 'ecran-bilan' || ecranCourant === 'ecran-epoques') montre(ecranCourant === 'ecran-epoques' ? ecranPrecedent : 'ecran-accueil');
+  else history.back();
+});
+$('global-fullscreen-button').addEventListener('click', () => {
+  if (document.fullscreenElement) document.exitFullscreen && document.exitFullscreen();
+  else document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => {});
+});
+$('global-epoques-button').addEventListener('click', () => { arreter(); montre('ecran-epoques'); });
+$('global-cinema-button').style.opacity = '.45';   // les diaporamas arrivent bientôt
+
 
 // ---------- questions ----------
 function choisirType(m) {

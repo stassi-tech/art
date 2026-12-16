@@ -1,60 +1,89 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
 <head>
-<!-- MNEMOMUSIQUE v2 (16 déc. 2026) : portail avec la mosaïque de tableaux, comme Mnemart. v1 : première page de jeu (écouter 30 secondes, reconnaître l'époque, le compositeur ou l'œuvre). -->
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>MNEMOMUSIQUE — Reconnaître la musique, du Moyen Âge au XXe siècle</title>
-<link rel="icon" type="image/png" href="../icons/icon-32.png" />
-<link rel="stylesheet" href="style.css?v=2" />
+<!-- MNEMOMUSIQUE v3 (17 déc. 2026) : présentation identique aux autres applis (bandeau du haut, mosaïque de tableaux en fond,
+     carte centrale avec le nom, la devise, le tableau d'accueil, la présentation et les boutons de jeux).
+     v2 : mosaïque. v1 : première page de jeu (écouter 30 secondes, reconnaître l'époque, le compositeur ou l'œuvre). -->
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="Jeux gratuits pour reconnaître la musique à l'écoute : époques, compositeurs, œuvres, du Moyen Âge au XXe siècle." />
+<title>MNEMOMUSIQUE — La musique à travers la mémoire</title>
+<meta name="theme-color" content="#9c7a4a" />
+<link rel="apple-touch-icon" sizes="180x180" href="../icons/icon-180.png" />
+<link rel="icon" type="image/png" sizes="32x32" href="../icons/icon-32.png" />
+<link rel="stylesheet" href="style.css?v=3" />
+<style>
+  .mnemo-portail { display:inline-flex; align-items:center; gap:7px; text-decoration:none; color:#5b4128; font:600 .85rem/1 system-ui, -apple-system, "Segoe UI", sans-serif; border-radius:10px; padding:3px 8px 3px 3px; }
+  .mnemo-portail:hover { background:rgba(0,0,0,.06); }
+  .mnemo-portail img { width:30px; height:30px; border-radius:7px; box-shadow:0 1px 3px rgba(0,0,0,.25); display:block; }
+  @media (max-width:900px) { .mnemo-portail span { display:none; } .mnemo-portail { padding:2px; } .mnemo-portail img { width:28px; height:28px; } }
+</style>
 </head>
 <body>
-<div class="mosaique" id="mosaique" aria-hidden="true"></div>
-<div class="shell">
-  <header class="bandeau">
-    <a class="retour-mnemart" href="../" title="Revenir à Mnemart">← Mnemart</a>
-    <h1 class="marque" id="marque">MNEMOMUSIQUE</h1>
-    <span class="version" id="version"></span>
-  </header>
+<!-- Même principe que la mosaïque de Mnemart : des tableaux flous et pâlis, nets au survol. -->
+<div class="bg-mosaic" aria-hidden="true" id="bg-mosaic"></div>
 
-  <!-- ACCUEIL : même portail que Mnemart et les applis Mneméducation (mosaïque de tableaux en fond, floutés, nets au survol) -->
-  <main id="ecran-accueil" class="ecran">
-    <p class="eyebrow">La musique à travers la mémoire</p>
-    <h2 class="tagline">Reconnaître la musique en jouant,<br>du Moyen Âge au XXe siècle.</h2>
-    <figure class="tableau-accueil">
-      <img id="img-accueil" alt="Rutilio Manetti, Allégorie de la musique" />
-      <figcaption>Rutilio MANETTI, <em>Allégorie de la musique</em>, XVIIe siècle.</figcaption>
-    </figure>
-    <p class="intro">Écoutez 30 secondes d'un morceau, puis retrouvez ce que vous entendez.</p>
+<div class="topbar-banner" id="global-topbar">
+  <div class="topbar-zone topbar-zone-left"><a class="mnemo-portail" href="../" title="Revenir à Mnemart" aria-label="Revenir à Mnemart"><img src="../icons/icon-180.png" alt="" /><span>Mnemart</span></a></div>
+  <div class="topbar-zone topbar-zone-center">
+    <button type="button" id="global-back-button" class="global-topbar-button" aria-label="Revenir à la page précédente" title="Revenir à la page précédente">←</button>
+    <button type="button" id="global-home-button" class="global-topbar-button" aria-label="Retour à l'accueil" title="Retour à l'accueil">🏠</button>
+    <button type="button" id="global-fullscreen-button" class="global-topbar-button" aria-label="Plein écran" title="Plein écran">⛶</button>
+    <button type="button" id="global-cinema-button" class="global-topbar-button" aria-label="Diaporamas des grands musiciens (bientôt)" title="Diaporamas des grands musiciens (bientôt)">🎬</button>
+    <button type="button" id="global-epoques-button" class="global-topbar-button" aria-label="Les époques de la musique" title="Les époques de la musique">📖</button>
+    <span id="global-version-badge" class="global-version-badge" aria-hidden="true"></span>
+  </div>
+  <div class="topbar-zone topbar-zone-right"></div>
+</div>
 
-    <div class="nombre-ligne">Nombre de morceaux :
-      <div class="choix-nombre" id="choix-nombre">
-        <button data-n="5" class="choix-btn">5</button>
-        <button data-n="10" class="choix-btn actif">10</button>
-        <button data-n="20" class="choix-btn">20</button>
-        <button data-n="0" class="choix-btn">Tous</button>
+<div class="app-shell">
+  <main class="main-content">
+
+    <!-- ===================== ACCUEIL ===================== -->
+    <section id="ecran-accueil" class="welcome-panel">
+      <p class="app-brand-name">MNEMOMUSIQUE</p>
+      <p class="eyebrow home-eyebrow">La musique à travers la mémoire</p>
+      <h1 class="home-tagline">Reconnaître la musique en jouant,<br>c'est possible.</h1>
+
+      <figure class="home-illustration">
+        <img id="img-accueil" alt="Allégorie de la musique : une jeune femme joue du luth" onerror="this.closest('figure').style.display='none'" />
+        <figcaption>Rutilio MANETTI, <em>Allégorie de la musique</em>, XVIIe siècle.</figcaption>
+      </figure>
+
+      <p class="intro-banner">Du chant grégorien au Boléro de Ravel, écoutez 30 secondes d'un morceau, puis retrouvez son époque, son compositeur ou son titre. Les enregistrements sont parfois très anciens : certains ont été dirigés ou joués par les compositeurs eux-mêmes !</p>
+
+      <div class="nombre-ligne">Nombre de morceaux :
+        <div class="choix-nombre" id="choix-nombre">
+          <button type="button" data-n="5" class="choix-btn">5</button>
+          <button type="button" data-n="10" class="choix-btn actif">10</button>
+          <button type="button" data-n="20" class="choix-btn">20</button>
+          <button type="button" data-n="0" class="choix-btn">Tous</button>
+        </div>
       </div>
-    </div>
 
-    <div class="jeux" id="jeux">
-      <button class="jeu" data-type="epoque"><span class="ico">🕰️</span><strong>Reconnaître l'époque</strong><small>Moyen Âge, baroque, romantique…</small></button>
-      <button class="jeu" data-type="compositeur"><span class="ico">🎼</span><strong>Reconnaître le compositeur</strong><small>Bach, Mozart, Debussy…</small></button>
-      <button class="jeu" data-type="oeuvre"><span class="ico">🎵</span><strong>Reconnaître l'œuvre</strong><small>Le Boléro, la Lettre à Élise…</small></button>
-      <button class="jeu" data-type="melange"><span class="ico">🔀</span><strong>Un peu de tout</strong><small>Les trois questions mélangées</small></button>
-      <button class="jeu" id="btn-epoques"><span class="ico">📜</span><strong>Les époques de la musique</strong><small>Ce qu'on y entend</small></button>
-      <button class="jeu bientot" disabled><span class="ico">🎬</span><strong>Les grands musiciens</strong><small>Diaporamas : bientôt</small></button>
-    </div>
-  </main>
+      <div class="home-mode-buttons">
+        <div class="home-games-row" id="jeux">
+          <button type="button" class="home-mode-button" data-type="epoque"><span class="label"><strong>🕰️ Reconnaître l'époque</strong></span><span class="desc">Moyen Âge, baroque, romantique…</span></button>
+          <button type="button" class="home-mode-button" data-type="compositeur"><span class="label"><strong>🎼 Reconnaître le compositeur</strong></span><span class="desc">Bach, Mozart, Debussy…</span></button>
+          <button type="button" class="home-mode-button" data-type="oeuvre"><span class="label"><strong>🎵 Reconnaître l'œuvre</strong></span><span class="desc">Le Boléro, la Lettre à Élise…</span></button>
+          <button type="button" class="home-mode-button" data-type="melange"><span class="label"><strong>🔀 Un peu de tout</strong></span><span class="desc">Les trois questions mélangées</span></button>
+          <button type="button" class="home-mode-button" id="btn-epoques"><span class="label"><strong>📖 Les époques de la musique</strong></span><span class="desc">Ce qu'on y entend</span></button>
+          <button type="button" class="home-mode-button avenir" disabled><span class="label"><strong>🎬 Les grands musiciens</strong></span><span class="desc">Diaporamas : bientôt</span></button>
+        </div>
+      </div>
 
-  <!-- LES ÉPOQUES -->
-  <main id="ecran-epoques" class="ecran cache">
-    <h2>Les grandes époques de la musique</h2>
-    <div id="liste-epoques"></div>
-    <div class="actions"><button class="bouton-secondaire" id="btn-retour-epoques">← Accueil</button></div>
-  </main>
+      <p class="copyright-notice">© 2026 MNEMART, Tours, France</p>
+    </section>
+
+    <!-- ===================== LES ÉPOQUES ===================== -->
+    <section id="ecran-epoques" class="welcome-panel jeu-panel cache">
+      <h2>Les grandes époques de la musique</h2>
+      <div id="liste-epoques"></div>
+      <div class="actions"><button class="bouton-secondaire" id="btn-retour-epoques">← Accueil</button></div>
+    </section>
 
   <!-- QUESTION -->
-  <main id="ecran-question" class="ecran cache">
+  <section id="ecran-question" class="welcome-panel jeu-panel cache">
     <div class="progression"><span id="num-question"></span><span id="score-cours"></span></div>
     <div class="lecteur">
       <button class="bouton-ecoute" id="btn-ecoute" aria-label="Écouter l'extrait">▶</button>
@@ -73,10 +102,10 @@
       </div>
     </div>
     <button class="lien-quitter" id="btn-quitter">✕ Arrêter la partie</button>
-  </main>
+  </section>
 
   <!-- BILAN -->
-  <main id="ecran-bilan" class="ecran cache">
+  <section id="ecran-bilan" class="welcome-panel jeu-panel cache">
     <h2 id="bilan-titre"></h2>
     <p id="bilan-texte"></p>
     <div id="bilan-erreurs"></div>
@@ -84,10 +113,12 @@
       <button class="bouton-secondaire" id="btn-accueil">Accueil</button>
       <button class="bouton-principal" id="btn-rejouer">▶ Rejouer</button>
     </div>
+  </section>
+
   </main>
 </div>
 <audio id="audio" preload="none"></audio>
-<script src="donnees.js?v=2"></script>
-<script src="app.js?v=2"></script>
+<script src="donnees.js?v=3"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>
