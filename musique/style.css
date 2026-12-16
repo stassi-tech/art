@@ -1,0 +1,53 @@
+/* MNEMOMUSIQUE v1 — feuille de style (couleurs du « Salon Renoir » de Mnemart) */
+:root { --ink:#24313f; --muted:#65707d; --paper:#fffdf9; --canvas:#f1eee7; --accent:#9c7a4a; --accent-dark:#7a5c35; --cta:#b5766a; --cta-dark:#8a5449; --border:#ded8cc; --ok:#15734b; --wrong:#b3392d; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--canvas); color:var(--ink); font-family:Arial,sans-serif; font-size:17px; }
+.shell { max-width:760px; margin:0 auto; min-height:100vh; background:var(--paper); box-shadow:0 0 24px rgba(0,0,0,.06); }
+.bandeau { display:flex; align-items:center; gap:12px; padding:12px 16px; background:var(--accent-dark); color:#fff; }
+.marque { flex:1; margin:0; font-family:Georgia,'Times New Roman',serif; font-size:1.35em; letter-spacing:.08em; text-align:center; }
+.retour-mnemart { white-space:nowrap; color:#fff; text-decoration:none; font-size:.9em; opacity:.9; }
+.version { font-size:.75em; opacity:.8; min-width:60px; text-align:right; }
+.ecran { padding:18px 18px 40px; }
+.cache { display:none !important; }
+h2 { font-family:Georgia,'Times New Roman',serif; font-weight:normal; color:var(--accent-dark); margin:22px 0 10px; font-size:1.25em; }
+.tableau-accueil { margin:0 auto; text-align:center; }
+.tableau-accueil img { max-width:100%; max-height:46vh; border:6px solid #fff; box-shadow:0 2px 12px rgba(0,0,0,.25); }
+.tableau-accueil figcaption { color:var(--muted); font-size:.85em; margin-top:6px; }
+.intro { text-align:center; font-size:1.05em; margin:14px 0 4px; }
+.choix { display:flex; flex-wrap:wrap; gap:8px; }
+.choix-btn { flex:1 1 140px; padding:12px 10px; border:2px solid var(--border); background:#fff; border-radius:10px; font-size:1em; cursor:pointer; color:var(--ink); }
+.choix-btn.actif { border-color:var(--accent); background:#f6efe3; font-weight:bold; }
+.bouton-principal, .bouton-secondaire { padding:14px 22px; border-radius:10px; font-size:1.05em; cursor:pointer; border:2px solid var(--cta-dark); }
+.bouton-principal { background:var(--cta); color:#fff; }
+.bouton-secondaire { background:#fff; color:var(--cta-dark); }
+#btn-jouer { display:block; width:100%; margin-top:24px; font-size:1.2em; }
+.epoques { margin-top:26px; border-top:1px solid var(--border); padding-top:12px; }
+.epoques summary { cursor:pointer; color:var(--accent-dark); font-family:Georgia,serif; font-size:1.1em; }
+.epoque { margin:12px 0; }
+.epoque b { color:var(--accent-dark); }
+.epoque small { color:var(--muted); }
+.progression { display:flex; justify-content:space-between; color:var(--muted); font-size:.9em; }
+.lecteur { text-align:center; margin:18px 0 6px; }
+.bouton-ecoute { width:92px; height:92px; border-radius:50%; border:none; background:var(--accent); color:#fff; font-size:2.4em; cursor:pointer; box-shadow:0 3px 10px rgba(0,0,0,.2); }
+.bouton-ecoute.joue { background:var(--accent-dark); }
+.barre { height:8px; background:var(--border); border-radius:4px; margin:16px auto 6px; max-width:420px; overflow:hidden; }
+.barre-remplie { height:100%; width:0; background:var(--accent); transition:width .25s linear; }
+.etat-son { color:var(--muted); font-size:.9em; min-height:1.2em; }
+.question { text-align:center; }
+.reponses { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+@media (max-width:520px) { .reponses { grid-template-columns:1fr; } }
+.reponse { padding:14px 10px; border:2px solid var(--border); border-radius:10px; background:#fff; font-size:1em; cursor:pointer; color:var(--ink); }
+.reponse:disabled { cursor:default; }
+.reponse.bonne { border-color:var(--ok); background:#e6f4ec; font-weight:bold; }
+.reponse.fausse { border-color:var(--wrong); background:#fbe9e7; }
+.correction { margin-top:18px; border-top:1px solid var(--border); padding-top:12px; }
+.verdict { font-size:1.15em; font-weight:bold; margin-bottom:8px; }
+.verdict.ok { color:var(--ok); } .verdict.ko { color:var(--wrong); }
+.fiche { line-height:1.5; }
+.fiche .titre { font-family:Georgia,serif; font-size:1.2em; font-style:italic; }
+.fiche .credit { color:var(--muted); font-size:.8em; margin-top:8px; }
+.fiche .credit a { color:var(--muted); }
+.actions { display:flex; gap:10px; justify-content:flex-end; margin-top:16px; flex-wrap:wrap; }
+.lien-quitter { display:block; margin:28px auto 0; background:none; border:none; color:var(--muted); cursor:pointer; font-size:.9em; }
+.erreur-ligne { display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid var(--border); }
+.erreur-ligne button { border:none; background:var(--accent); color:#fff; border-radius:50%; width:36px; height:36px; cursor:pointer; flex:none; }

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<!-- MNEMOMUSIQUE v1 (16 déc. 2026) : première page de jeu (écouter 30 secondes, reconnaître l'époque, le compositeur ou l'œuvre). -->
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>MNEMOMUSIQUE — Reconnaître la musique, du Moyen Âge au XXe siècle</title>
+<link rel="icon" type="image/png" href="../icons/icon-32.png" />
+<link rel="stylesheet" href="style.css?v=1" />
+</head>
+<body>
+<div class="shell">
+  <header class="bandeau">
+    <a class="retour-mnemart" href="../" title="Revenir à Mnemart">← Mnemart</a>
+    <h1 class="marque" id="marque">MNEMOMUSIQUE</h1>
+    <span class="version" id="version"></span>
+  </header>
+
+  <!-- ACCUEIL -->
+  <main id="ecran-accueil" class="ecran">
+    <figure class="tableau-accueil">
+      <img id="img-accueil" alt="Rutilio Manetti, Allégorie de la musique" />
+      <figcaption>Rutilio Manetti, <em>Allégorie de la musique</em></figcaption>
+    </figure>
+    <p class="intro">Écoutez 30 secondes d'un morceau, puis retrouvez ce que vous entendez.</p>
+
+    <h2>Que voulez-vous reconnaître ?</h2>
+    <div class="choix" id="choix-type">
+      <button data-type="epoque" class="choix-btn actif">🕰️ L'époque</button>
+      <button data-type="compositeur" class="choix-btn">🎼 Le compositeur</button>
+      <button data-type="oeuvre" class="choix-btn">🎵 L'œuvre</button>
+      <button data-type="melange" class="choix-btn">🔀 Un peu de tout</button>
+    </div>
+
+    <h2>Combien de morceaux ?</h2>
+    <div class="choix" id="choix-nombre">
+      <button data-n="5" class="choix-btn">5</button>
+      <button data-n="10" class="choix-btn actif">10</button>
+      <button data-n="20" class="choix-btn">20</button>
+      <button data-n="0" class="choix-btn">Tous</button>
+    </div>
+
+    <button class="bouton-principal" id="btn-jouer">▶ Commencer</button>
+
+    <details class="epoques">
+      <summary>Les grandes époques de la musique</summary>
+      <div id="liste-epoques"></div>
+    </details>
+  </main>
+
+  <!-- QUESTION -->
+  <main id="ecran-question" class="ecran cache">
+    <div class="progression"><span id="num-question"></span><span id="score-cours"></span></div>
+    <div class="lecteur">
+      <button class="bouton-ecoute" id="btn-ecoute" aria-label="Écouter l'extrait">▶</button>
+      <div class="barre"><div class="barre-remplie" id="barre"></div></div>
+      <div class="etat-son" id="etat-son">Touchez ▶ pour écouter l'extrait</div>
+    </div>
+    <h2 class="question" id="texte-question"></h2>
+    <div class="reponses" id="reponses"></div>
+
+    <div class="correction cache" id="correction">
+      <div class="verdict" id="verdict"></div>
+      <div class="fiche" id="fiche"></div>
+      <div class="actions">
+        <button class="bouton-secondaire" id="btn-reecouter">🔁 Réécouter</button>
+        <button class="bouton-principal" id="btn-suivant">Suivant →</button>
+      </div>
+    </div>
+    <button class="lien-quitter" id="btn-quitter">✕ Arrêter la partie</button>
+  </main>
+
+  <!-- BILAN -->
+  <main id="ecran-bilan" class="ecran cache">
+    <h2 id="bilan-titre"></h2>
+    <p id="bilan-texte"></p>
+    <div id="bilan-erreurs"></div>
+    <div class="actions">
+      <button class="bouton-secondaire" id="btn-accueil">Accueil</button>
+      <button class="bouton-principal" id="btn-rejouer">▶ Rejouer</button>
+    </div>
+  </main>
+</div>
+<audio id="audio" preload="none"></audio>
+<script src="donnees.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>
