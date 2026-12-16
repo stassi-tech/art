@@ -1,4 +1,7 @@
 // MNEMART v352 — app.js
+// v402 (17 déc. 2026, décision de Stéphane : deux portails) : l'application passe à mnemart.fr/peinturesculpture/ (peinturesculpture/index.html, avec <base href="/"> pour que
+// tous les fichiers restent lus à la racine : app.js, style.css, assets, quizzes, textes…) ; mnemart.fr/ devient le portail adultes.
+// Seule retouche du code : l'adresse mémorisée par le bouton « précédent » garde le chemin /peinturesculpture/ (sinon « #panneau » renverrait au portail).
 // v401 (16 déc. 2026, demande de Stéphane) : lien direct depuis Mneméducation vers le diaporama d'un artiste : https://mnemart.fr/?diaporama=Henri%20ROUSSEAU
 const $ = (id) => document.getElementById(id);
 // v87 (retour Stéphane : « remets-moi le numéro de version... je ne sais jamais si je suis sur la
@@ -20,7 +23,7 @@ const $ = (id) => document.getElementById(id);
 // v393 : atelier de prononciation, export du 13 déc 20:29 : 47 nouvelles écritures communes (dont Fibonacci, Napier, Neper, Oughtred, Simon Stevin),
 //        3 écritures modifiées (Dürer, Buen Retiro, Teucer), « un an » et « Oughtred » propres à Hortense, Julie et Paul, « Simon Stevin » sur téléphone.
 // v394 : voix — hypothèses (« ? » après commanditaire / lieu initial), ensemble lu tel quel et en morceaux avec ses images.
-const APP_VERSION = 'v401';
+const APP_VERSION = 'v402';
 // v257 (profilage sur téléphone : chaque case cochée reconstruit la liste des ~500 artistes, triée avec localeCompare(…, 'fr')) :
 // sur mobile, « a.localeCompare(b, 'fr') » recrée en interne un comparateur de langue à CHAQUE comparaison — très lent (des milliers
 // de comparisons par tri). Ce correctif garde un comparateur Intl.Collator par couple (langue, options) et le réutilise : même
@@ -5304,7 +5307,7 @@ function showPanel(name) {
   if (name !== currentPanelName) {
     currentPanelName = name;
     if (!suppressHistoryPush) {
-      try { history.pushState({ panel: name }, '', `#${name}`); } catch (e) { /* ignoré si l'historique est indisponible */ }
+      try { history.pushState({ panel: name }, '', `${location.pathname}${location.search}#${name}`); } catch (e) { /* ignoré si l'historique est indisponible */ }
     }
   }
   impTimers = []; vfTimers = []; famTimers = []; reconTimers = []; intrusTimers = []; chronoTimers = [];
