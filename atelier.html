@@ -192,7 +192,7 @@ details summary{cursor:pointer;font-weight:600}
   </aside>
 
   <main>
-    <h1>Atelier de prononciation <span style="font-size:.7em">MNEMART · MNEMOGRAM · MNEMOMATHS · MNEMOSCIENCES · MNEMORTHO</span> <small style="font-size:.6em;font-weight:600;color:var(--muted);margin-left:6px" title="Numéro de version de cet outil : il augmente à chaque modification">v16</small></h1>
+    <h1>Atelier de prononciation <span style="font-size:.7em">MNEMART · MNEMOGRAM · MNEMOMATHS · MNEMOSCIENCES · MNEMORTHO</span> <small style="font-size:.6em;font-weight:600;color:var(--muted);margin-left:6px" title="Numéro de version de cet outil : il augmente à chaque modification">v17</small></h1>
     <p class="sub">Choisissez une voix : elle lit toute la liste. Quand un mot est mal dit, appuyez sur <b>Stop</b> (ou sur la barre Espace). Ce mot s'ouvre alors ici pour être corrigé.</p>
     <div class="novoice" id="novoice">Aucune voix française n'est disponible dans ce navigateur pour le moment (réessayez dans quelques secondes, ou utilisez Chrome / Edge).</div>
 
@@ -331,7 +331,10 @@ const alpha = (a,b)=> a.localeCompare(b,'fr',{sensitivity:'base'}) || (a<b?-1:a>
 const allKeys = ()=> everyKey().filter(k=>!S.removed[k]).sort(alpha);
 /* v13 : un mot est « de Mneméducation » s'il vient de sa liste, ou si on l'a coché 🎓 ; il est alors publié pour les quatre applications.
    Les mots de Mnemart seuls ne sont pas publiés : beaucoup de leurs écritures (« as », « x », « v ») gêneraient des textes ordinaires. */
-const estEdu = (k)=> { const m = S.edu && S.edu[k]; return m === 'non' ? false : m === true || (ORIG[k]||'').includes('e'); };
+/* v17 (23 déc. 2026, Stéphane : « Assouan » lié à « Assuan » n'avait pas le 🎓 et restait mal dit dans les applis de Mneméducation) :
+   une autre orthographe liée (S.alias) suit le mot principal : si le mot principal est 🎓, sa variante l'est aussi, et elle est publiée avec lui. */
+const estEduPropre = (k)=> { const m = S.edu && S.edu[k]; return m === 'non' ? false : m === true || (ORIG[k]||'').includes('e'); };
+const estEdu = (k)=> { const m = S.alias && S.alias[k]; return (m && m !== k) ? (estEduPropre(m) || estEduPropre(k)) : estEduPropre(k); };
 const filtreOrig = (k)=> true;   // v14 : une seule liste, tous les mots mélangés
 const listKeys = ()=> allKeys().filter(filtreOrig);
 const baseVal = (k)=> BASEMAP[k] || '';
@@ -690,6 +693,7 @@ $('vpWord').addEventListener('click', e=>{
 });
 function basculeEdu(k){
   S.edu = S.edu || {};
+  if (S.alias && S.alias[k] && S.alias[k] !== k) { if (S.edu[k] === true) delete S.edu[k]; k = S.alias[k]; }   // v17 : on règle le mot principal (la variante le suit)
   const deBase = (ORIG[k]||'').includes('e');
   if (estEdu(k)) { if (deBase) S.edu[k] = 'non'; else delete S.edu[k]; toast('« '+k+' » : Mnemart seulement, plus publié pour Mneméducation'); }
   else { if (deBase) delete S.edu[k]; else S.edu[k] = true; toast('🎓 « '+k+' » : publié aussi pour les quatre applications de Mneméducation'); }
