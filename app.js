@@ -1,4 +1,5 @@
 // MNEMART v352 — app.js
+// v403 (22 déc. 2026) : export de l'atelier de prononciation du 22 déc 23:51 intégré (35 mots nouveaux, 16 écritures modifiées, réglages de voix).
 // v402 (17 déc. 2026, décision de Stéphane : deux portails) : l'application passe à mnemart.fr/peinturesculpture/ (peinturesculpture/index.html, avec <base href="/"> pour que
 // tous les fichiers restent lus à la racine : app.js, style.css, assets, quizzes, textes…) ; mnemart.fr/ devient le portail adultes.
 // Seule retouche du code : l'adresse mémorisée par le bouton « précédent » garde le chemin /peinturesculpture/ (sinon « #panneau » renverrait au portail).
@@ -23,7 +24,7 @@ const $ = (id) => document.getElementById(id);
 // v393 : atelier de prononciation, export du 13 déc 20:29 : 47 nouvelles écritures communes (dont Fibonacci, Napier, Neper, Oughtred, Simon Stevin),
 //        3 écritures modifiées (Dürer, Buen Retiro, Teucer), « un an » et « Oughtred » propres à Hortense, Julie et Paul, « Simon Stevin » sur téléphone.
 // v394 : voix — hypothèses (« ? » après commanditaire / lieu initial), ensemble lu tel quel et en morceaux avec ses images.
-const APP_VERSION = 'v402';
+const APP_VERSION = 'v403';
 // v257 (profilage sur téléphone : chaque case cochée reconstruit la liste des ~500 artistes, triée avec localeCompare(…, 'fr')) :
 // sur mobile, « a.localeCompare(b, 'fr') » recrée en interne un comparateur de langue à CHAQUE comparaison — très lent (des milliers
 // de comparisons par tri). Ce correctif garde un comparateur Intl.Collator par couple (langue, options) et le réutilise : même
@@ -1993,6 +1994,12 @@ allFields.forEach(({ key, input }) => {
 // est collé au suivant dans un composé allemand (« Kunsthistorisches », « Kunstmuseum »...) — la
 // limite de mot n'est alors imposée qu'au début, pas à la fin.
 const PRONUNCIATION_FIXES = {
+  // v403 : atelier du 22 déc 23:51 : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
+  'av. j.-c': 'avant jésu-cri',  // v403 : atelier du 22 déc 23:51
+  'c\'est-y un nez': 'cetti un nez',  // v403 : atelier du 22 déc 23:51
+  'cent ans': 'sentans',  // v403 : atelier du 22 déc 23:51
+  'cents ans': 'senzans',  // v403 : atelier du 22 déc 23:51
+  'vél d\'hiv': 'veldive',  // v403 : atelier du 22 déc 23:51
   // v393 : atelier du 13 déc 20:29 : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
   'bon appétit': 'bonappétit',  // v393 : atelier du 13 déc 20:29
   'cascia di reggello.': 'kâchiâ di régélô',  // v393 : atelier du 13 déc 20:29
@@ -2087,14 +2094,14 @@ const PRONUNCIATION_FIXES = {
   'bakst': 'bakstte',
   'guidi': 'gwidi',
   'ilya': 'riya',
-  'fountain': 'fonntaine',  // v269 : atelier du 30 oct
+  'fountain': 'fwaontène',  // v403 : atelier du 22 déc 23:51 (écriture modifiée)
   'osmer': 'osmère',
   'ariette': 'ariette',
   'xxiii': 'vingt-trois',
   'brueghel': 'breuguel',
   'bruegel': 'breuguel',  // v343 : « Pieter BRUEGEL L'ANCIEN » (sans h) : la voix ne prononçait pas le g dur, comme pour « brueghel »
   'guglielmo': 'goulyélmo',  // v269 : atelier du 30 oct
-  'tino di camaino': 'tino di kama-i-no',  // v269 : atelier du 30 oct
+  'tino di camaino': 'tino di kama-ï-no',  // v403 : atelier du 22 déc 23:51 (écriture modifiée)
   // « van lo » tout court restait mal prononcé (« vané lo ») : le simple « n » de « van » se
   // nasalise en français (comme dans « vent »), puis le moteur ajoutait un « é » en bout de
   // syllabe. Doubler le « n » (« vanne ») bloque cette nasalisation — comme dans « Anne », qui se
@@ -2130,7 +2137,7 @@ const PRONUNCIATION_FIXES = {
   'fabritius': 'fabritsiousse',
   'bartolomeo': 'bartoloméo',
   'gibson': 'gibssone',  // v269 : atelier du 30 oct
-  'pollaiolo': 'pollaïeuolo',  // v269 : atelier du 30 oct
+  'pollaiolo': 'pollaîyuolo',  // v403 : atelier du 22 déc 23:51 (écriture modifiée)
   'juan gris': 'jouane griss',
   'bandini': 'bândini',  // v269 : atelier du 30 oct
   'masaccio': 'mazatchio',  // v269 : atelier du 30 oct
@@ -2162,9 +2169,9 @@ const PRONUNCIATION_FIXES = {
   'straub': 'chtraob',
   'agnolo': 'aniolo',
   'faydherbe': 'féderbe',
-  'emmaüs': 'émmaüs',  // v269 : atelier du 30 oct
+  'emmaüs': 'émaûs',  // v403 : atelier du 22 déc 23:51 (écriture modifiée)
   'emmaus': 'émaûs', // v152 (atelier 16 oct)
-  'thomas ball': 'thomass boll',  // v269 : atelier du 30 oct
+  'thomas ball': 'thomas bwôle',  // v403 : atelier du 22 déc 23:51 (écriture modifiée)
   // v157 : expression anglaise (portraits de famille). Seule l'EXPRESSION est réécrite : le mot « conversation » seul,
   // en français, n'est pas touché. Le * couvre aussi « conversation pieces » (la fin « s » est conservée).
   'conversation piece*': 'konveuséïchenne pîce',
@@ -2179,7 +2186,7 @@ const PRONUNCIATION_FIXES = {
   'vuillard': 'vuiyar',
   'damian forment': 'damianne formente', // v150 (atelier 15 oct, validé à l'oreille) ; avant : 'damianne formènnte' // v152 (atelier 16 oct)
   'damián forment': 'damianne formente',  // v269 : atelier du 30 oct
-  'ambrogio lorenzetti': 'ambrogio loréndzéti',  // v276 : atelier du 2 nov
+  'ambrogio lorenzetti': 'ambbrogio loréndzéti',  // v403 : atelier du 22 déc 23:51 (écriture modifiée)
   'borghese': 'borguêzze',  // v269 : atelier du 30 oct
   'borghèse': 'borguêzze', // v152 (atelier 16 oct)
   'bernini': 'bêrnini',  // v269 : atelier du 30 oct
@@ -2189,7 +2196,7 @@ const PRONUNCIATION_FIXES = {
   // "é" accentué plutôt qu'un e muet. "-èze" calque la finale sur des mots français courants
   // (ex. "obèse") dont le e final reste bien muet.
   'velasquez': 'vélaskèze',
-  'gentileschi': 'djentilésski',  // v269 : atelier du 30 oct
+  'gentileschi': 'djéntilésski',  // v403 : atelier du 22 déc 23:51 (écriture modifiée)
   'chassériau': 'Chassériau',  // v269 : atelier du 30 oct
   'malevitch': 'Malévitch',
   'poyer': 'Pôyé',  // v269 : atelier du 30 oct
@@ -2222,7 +2229,7 @@ const PRONUNCIATION_FIXES = {
   'sacrements': 'sakremans',
   'cosmè': 'Kossmè',  // v269 : atelier du 30 oct
   'fiore': 'Fioré',
-  'schifanoia': 'Skifanno-ya',  // v269 : atelier du 30 oct
+  'schifanoia': 'Skifannôya',  // v403 : atelier du 22 déc 23:51 (écriture modifiée)
   'bouts': 'Bout',
   'alte': 'Alté',
   'gemäldegalerie': 'Guémeldegalery',
@@ -2230,7 +2237,7 @@ const PRONUNCIATION_FIXES = {
   'botticelli': 'Bottitchelli',
   'groeninge': 'Grouningue',
   'francesca': 'Frantchésska',  // v269 : atelier du 30 oct
-  'gentile': 'djentilé',  // v269 : atelier du 30 oct
+  'gentile': 'Génntilé',  // v403 : atelier du 22 déc 23:51 (écriture modifiée)
   'vecchietta': 'Vékietta',  // v269 : atelier du 30 oct
   'patmos': 'Patmoss',
   'verrocchio': 'Verrokio',
@@ -2252,9 +2259,9 @@ const PRONUNCIATION_FIXES = {
   'orsanmichele': 'Orsanmikélé',
   'santa croce': 'Santa Crotché',  // v269 : atelier du 30 oct
   'cimabue': 'Tchimaboué',  // v269 : atelier du 30 oct
-  'menabuoi': 'Ménabwo-y',  // v269 : atelier du 30 oct
+  'menabuoi': 'Ménabwôy',  // v403 : atelier du 22 déc 23:51 (écriture modifiée)
   'duccio': 'Doutchio',  // v269 : atelier du 30 oct
-  'buoninsegna': 'Bwonine-ségna',  // v269 : atelier du 30 oct
+  'buoninsegna': 'Bwoninneségna',  // v403 : atelier du 22 déc 23:51 (écriture modifiée)
   'firenze': 'Firennzé',  // v269 : atelier du 30 oct
   'modena': 'Modéna',
   'aretino': 'Arétino',
@@ -2269,9 +2276,9 @@ const PRONUNCIATION_FIXES = {
   'thorvaldsen': 'Thordvalsenne',
   'tate britain': 'Téte Britenn',  // v269 : atelier du 30 oct
   'mcneill': 'Macknil',  // v269 : atelier du 30 oct
-  'jongkind': 'jonkinnd',  // v269 : atelier du 30 oct
+  'jongkind': 'jonkinde',  // v403 : atelier du 22 déc 23:51 (écriture modifiée)
   'fine': 'Faillne',  // v269 : atelier du 30 oct
-  'oxbow': 'oxbo',  // v269 : atelier du 30 oct
+  'oxbow': 'Oksse-bô',  // v403 : atelier du 22 déc 23:51 (écriture modifiée)
   'jaleo': 'raléo',
   'repin': 'Riépine',  // v269 : atelier du 30 oct
   'waterhouse': 'WaterHaouse',
@@ -2320,7 +2327,7 @@ const PRONUNCIATION_FIXES = {
   // Musée d'art Nelson-Atkins (Kansas City) : le "s" final anglais de "Atkins" restait muet.
   'atkins': 'atkiinnse',  // v269 : atelier du 30 oct
   // Bernardo Strozzi : le double "z" italien se prononce "ts", pas comme un "z" français.
-  'strozzi': 'strozzi',  // v269 : atelier du 30 oct
+  'strozzi': 'strotzzi',  // v403 : atelier du 22 déc 23:51 (écriture modifiée)
   // Metropolitan Museum of Art : le "n" final anglais se perdait dans la nasalisation française.
   'metropolitan': 'métropolitanne',  // v269 : atelier du 30 oct
   // Piet Mondrian : prénom néerlandais (se prononce "pite"), pas le "pyè" que donnerait la lecture
@@ -2336,7 +2343,7 @@ const PRONUNCIATION_FIXES = {
   // Saint-Germain-en-Laye : "Laye" se prononce "lè", pas épelé ou lu autrement.
   'laye': 'lè',
   // Mount Rushmore : nom anglais, "mount" ne se prononce pas comme le mot français "mont".
-  'mount': 'maount',  // v269 : atelier du 30 oct
+  'mount': 'maounnte',  // v403 : atelier du 22 déc 23:51 (écriture modifiée)
   // Juan de Pareja (portrait peint par Vélasquez) : confirmé par Stéphane. Règle qu'il a donnée
   // pour l'espagnol — le "j" (jota, un son guttural absent du français) s'approche par un "r"
   // français, le son le plus proche dans notre alphabet — d'où "Rouanne" (Juan) et "Parera"
@@ -2352,7 +2359,7 @@ const PRONUNCIATION_FIXES = {
   'baie': 'bè', // « Baie de Naples »
   'sangallo': 'Sangalo', // on entendait « sangalio »
   'schwerin': 'Schwérinne', // « n » prononcé
-  'algardi': 'algardi',  // v269 : atelier du 30 oct
+  'algardi': 'Âl-gardi',  // v403 : atelier du 22 déc 23:51 (écriture modifiée)
   'sebastiano': 'Sébastiano',
   'cáceres': 'Cassérèsse', // v150 (atelier 15 oct, validé à l'oreille) ; avant : 'Cacérés' // v155 (atelier 16 oct, série finale)
   'caceres': 'Cassérèsse',  // v269 : atelier du 30 oct
@@ -2383,8 +2390,8 @@ const PRONUNCIATION_FIXES = {
   // v168 (atelier de prononciation, export du 16 oct 21:51) : écritures communes à toutes les voix. La dernière écriture
   // d'une même clé l'emporte ; les écritures propres à une voix sont dans PRONUNCIATION_BY_VOICE plus bas.
   'adam': 'Adan',  // v269 : atelier du 30 oct
-  'algardi': 'algardi',  // v269 : atelier du 30 oct
-  'ambrogio lorenzetti': 'ambrogio loréndzéti',  // v276 : atelier du 2 nov
+  'algardi': 'Âl-gardi',  // v403 : atelier du 22 déc 23:51 (écriture modifiée)
+  'ambrogio lorenzetti': 'ambbrogio loréndzéti',  // v403 : atelier du 22 déc 23:51 (écriture modifiée)
   'angelico': 'Anddgéliko',  // v269 : atelier du 30 oct
   'arcimboldo': 'archimmeboldo',  // v269 : atelier du 30 oct
   'atkins': 'atkiinnse',  // v269 : atelier du 30 oct
@@ -2396,7 +2403,7 @@ const PRONUNCIATION_FIXES = {
   'boccioni': 'botchyoni',  // v269 : atelier du 30 oct
   'bocklin': 'beuklinne',  // v269 : atelier du 30 oct
   'borghese': 'borguêzze',  // v269 : atelier du 30 oct
-  'buoninsegna': 'Bwonine-ségna',  // v269 : atelier du 30 oct
+  'buoninsegna': 'Bwoninneségna',  // v403 : atelier du 22 déc 23:51 (écriture modifiée)
   'ca\'d\'oro': 'ka\'dôro',  // v269 : atelier du 30 oct
   'ca\'rezzonico': 'ka\'rrétzzonico',  // v269 : atelier du 30 oct
   'caceres': 'Cassérèsse',  // v269 : atelier du 30 oct
@@ -2412,16 +2419,16 @@ const PRONUNCIATION_FIXES = {
   'cumes': 'cûmes',  // v269 : atelier du 30 oct
   'damián forment': 'damianne formente',  // v269 : atelier du 30 oct
   'duccio': 'Doutchio',  // v269 : atelier du 30 oct
-  'emmaüs': 'émmaüs',  // v269 : atelier du 30 oct
+  'emmaüs': 'émaûs',  // v403 : atelier du 22 déc 23:51 (écriture modifiée)
   'epsom': 'éppsomm',  // v269 : atelier du 30 oct
   'escorial': 'Esskôrial',  // v269 : atelier du 30 oct
   'fine': 'Faillne',  // v269 : atelier du 30 oct
   'firenze': 'Firennzé',  // v269 : atelier du 30 oct
   'flaxman': 'flaksmane',  // v269 : atelier du 30 oct
-  'fountain': 'fonntaine',  // v269 : atelier du 30 oct
+  'fountain': 'fwaontène',  // v403 : atelier du 22 déc 23:51 (écriture modifiée)
   'francesca': 'Frantchésska',  // v269 : atelier du 30 oct
-  'gentile': 'djentilé',  // v269 : atelier du 30 oct
-  'gentileschi': 'djentilésski',  // v269 : atelier du 30 oct
+  'gentile': 'Génntilé',  // v403 : atelier du 22 déc 23:51 (écriture modifiée)
+  'gentileschi': 'djéntilésski',  // v403 : atelier du 22 déc 23:51 (écriture modifiée)
   'gibson': 'gibssone',  // v269 : atelier du 30 oct
   'giobbe': 'djiobbé',  // v269 : atelier du 30 oct
   'gismonda': 'DjismonDa',  // v269 : atelier du 30 oct
@@ -2429,30 +2436,30 @@ const PRONUNCIATION_FIXES = {
   'haussmann': 'Hossmann',  // v269 : atelier du 30 oct
   'institute of arts': 'Institute of Artz',  // v269 : atelier du 30 oct
   'jacopo': 'djiacopo',  // v269 : atelier du 30 oct
-  'jongkind': 'jonkinnd',  // v269 : atelier du 30 oct
+  'jongkind': 'jonkinde',  // v403 : atelier du 22 déc 23:51 (écriture modifiée)
   'juan de pareja': 'rouanne de paréra',  // v269 : atelier du 30 oct
   'kalf': 'kalfe',  // v269 : atelier du 30 oct
   'leone': 'léonné',  // v269 : atelier du 30 oct
   'loggetta': 'lodjêta',  // v269 : atelier du 30 oct
   'mcneill': 'Macknil',  // v269 : atelier du 30 oct
-  'menabuoi': 'Ménabwo-y',  // v269 : atelier du 30 oct
+  'menabuoi': 'Ménabwôy',  // v403 : atelier du 22 déc 23:51 (écriture modifiée)
   'méphistophélès': 'méfistofélesse',  // v269 : atelier du 30 oct
   'metropolitan': 'métropolitanne',  // v269 : atelier du 30 oct
   'mochi': 'môki',  // v269 : atelier du 30 oct
-  'oxbow': 'oxbo',  // v269 : atelier du 30 oct
+  'oxbow': 'Oksse-bô',  // v403 : atelier du 22 déc 23:51 (écriture modifiée)
   'pajarito': 'pararrito',  // v269 : atelier du 30 oct
-  'pollaiolo': 'pollaïeuolo',  // v269 : atelier du 30 oct
+  'pollaiolo': 'pollaîyuolo',  // v403 : atelier du 22 déc 23:51 (écriture modifiée)
   'poyer': 'Pôyé',  // v269 : atelier du 30 oct
   'rijksmuseum': 'riksmûseom',  // v269 : atelier du 30 oct
   'rijn': 'riinne',  // v269 : atelier du 30 oct
   'salute': 'salouté',  // v269 : atelier du 30 oct
   'samson': 'sansont',  // v269 : atelier du 30 oct
   'santa croce': 'Santa Crotché',  // v269 : atelier du 30 oct
-  'schifanoia': 'Skifanno-ya',  // v269 : atelier du 30 oct
-  'strozzi': 'strozzi',  // v269 : atelier du 30 oct
+  'schifanoia': 'Skifannôya',  // v403 : atelier du 22 déc 23:51 (écriture modifiée)
+  'strozzi': 'strotzzi',  // v403 : atelier du 22 déc 23:51 (écriture modifiée)
   'tate britain': 'Téte Britenn',  // v269 : atelier du 30 oct
-  'thomas ball': 'thomass boll',  // v269 : atelier du 30 oct
-  'tino di camaino': 'tino di kama-i-no',  // v269 : atelier du 30 oct
+  'thomas ball': 'thomas bwôle',  // v403 : atelier du 22 déc 23:51 (écriture modifiée)
+  'tino di camaino': 'tino di kama-ï-no',  // v403 : atelier du 22 déc 23:51 (écriture modifiée)
   'titien': 'TISSIEN',  // v269 : atelier du 30 oct
   'ursins': 'ûrsin',  // v269 : atelier du 30 oct
   'vecchietta': 'Vékietta',  // v269 : atelier du 30 oct
@@ -2473,7 +2480,7 @@ const PRONUNCIATION_FIXES = {
   // même clé l'emporte. Les mots sans écriture commune mais propres à certaines voix reçoivent ici leur forme d'origine (« lire tel quel »),
   // faute de quoi l'écriture propre à la voix ne s'appliquerait pas.
   'adam': 'Adan',  // v269 : atelier du 30 oct
-  'algardi': 'algardi',  // v269 : atelier du 30 oct
+  'algardi': 'Âl-gardi',  // v403 : atelier du 22 déc 23:51 (écriture modifiée)
   'alyscamps': 'Aliscant',  // v269 : atelier du 30 oct
   'angelico': 'Anddgéliko',  // v269 : atelier du 30 oct
   'arcimboldo': 'archimmeboldo',  // v269 : atelier du 30 oct
@@ -2487,7 +2494,7 @@ const PRONUNCIATION_FIXES = {
   'boccioni': 'botchyoni',  // v269 : atelier du 30 oct
   'bocklin': 'beuklinne',  // v269 : atelier du 30 oct
   'borghese': 'borguêzze',  // v269 : atelier du 30 oct
-  'buoninsegna': 'Bwonine-ségna',  // v269 : atelier du 30 oct
+  'buoninsegna': 'Bwoninneségna',  // v403 : atelier du 22 déc 23:51 (écriture modifiée)
   'ca\'d\'oro': 'ka\'dôro',  // v269 : atelier du 30 oct
   'ca\'rezzonico': 'ka\'rrétzzonico',  // v269 : atelier du 30 oct
   'caceres': 'Cassérèsse',  // v269 : atelier du 30 oct
@@ -2504,16 +2511,16 @@ const PRONUNCIATION_FIXES = {
   'damián forment': 'damianne formente',  // v269 : atelier du 30 oct
   'duccio': 'Doutchio',  // v269 : atelier du 30 oct
   'élément': 'élément',  // v269 : atelier du 30 oct
-  'emmaüs': 'émmaüs',  // v269 : atelier du 30 oct
+  'emmaüs': 'émaûs',  // v403 : atelier du 22 déc 23:51 (écriture modifiée)
   'epsom': 'éppsomm',  // v269 : atelier du 30 oct
   'escorial': 'Esskôrial',  // v269 : atelier du 30 oct
   'fine': 'Faillne',  // v269 : atelier du 30 oct
   'firenze': 'Firennzé',  // v269 : atelier du 30 oct
   'flaxman': 'flaksmane',  // v269 : atelier du 30 oct
-  'fountain': 'fonntaine',  // v269 : atelier du 30 oct
+  'fountain': 'fwaontène',  // v403 : atelier du 22 déc 23:51 (écriture modifiée)
   'francesca': 'Frantchésska',  // v269 : atelier du 30 oct
-  'gentile': 'djentilé',  // v269 : atelier du 30 oct
-  'gentileschi': 'djentilésski',  // v269 : atelier du 30 oct
+  'gentile': 'Génntilé',  // v403 : atelier du 22 déc 23:51 (écriture modifiée)
+  'gentileschi': 'djéntilésski',  // v403 : atelier du 22 déc 23:51 (écriture modifiée)
   'gibson': 'gibssone',  // v269 : atelier du 30 oct
   'giobbe': 'djiobbé',  // v269 : atelier du 30 oct
   'gismonda': 'DjismonDa',  // v269 : atelier du 30 oct
@@ -2524,7 +2531,7 @@ const PRONUNCIATION_FIXES = {
   'institute of arts': 'Institute of Artz',  // v269 : atelier du 30 oct
   'jacopo': 'djiacopo',  // v269 : atelier du 30 oct
   'jason': 'Jazont',  // v269 : atelier du 30 oct
-  'jongkind': 'jonkinnd',  // v269 : atelier du 30 oct
+  'jongkind': 'jonkinde',  // v403 : atelier du 22 déc 23:51 (écriture modifiée)
   'juan de pareja': 'rouanne de paréra',  // v269 : atelier du 30 oct
   'kalf': 'kalfe',  // v269 : atelier du 30 oct
   'kirchner': 'kircheneur',  // v269 : atelier du 30 oct
@@ -2534,15 +2541,15 @@ const PRONUNCIATION_FIXES = {
   'marmion': 'Marmion',  // v269 : atelier du 30 oct
   'masaccio': 'mazatchio',  // v269 : atelier du 30 oct
   'mcneill': 'Macknil',  // v269 : atelier du 30 oct
-  'menabuoi': 'Ménabwo-y',  // v269 : atelier du 30 oct
+  'menabuoi': 'Ménabwôy',  // v403 : atelier du 22 déc 23:51 (écriture modifiée)
   'méphistophélès': 'méfistofélesse',  // v269 : atelier du 30 oct
   'metropolitan': 'métropolitanne',  // v269 : atelier du 30 oct
   'mochi': 'môki',  // v269 : atelier du 30 oct
-  'mount': 'maount',  // v269 : atelier du 30 oct
+  'mount': 'maounnte',  // v403 : atelier du 22 déc 23:51 (écriture modifiée)
   'orlov': 'orlof',  // v269 : atelier du 30 oct
-  'oxbow': 'oxbo',  // v269 : atelier du 30 oct
+  'oxbow': 'Oksse-bô',  // v403 : atelier du 22 déc 23:51 (écriture modifiée)
   'pajarito': 'pararrito',  // v269 : atelier du 30 oct
-  'pollaiolo': 'pollaïeuolo',  // v269 : atelier du 30 oct
+  'pollaiolo': 'pollaîyuolo',  // v403 : atelier du 22 déc 23:51 (écriture modifiée)
   'pollux': 'Pollux',  // v269 : atelier du 30 oct
   'poyer': 'Pôyé',  // v269 : atelier du 30 oct
   'repin': 'Riépine',  // v269 : atelier du 30 oct
@@ -2551,11 +2558,11 @@ const PRONUNCIATION_FIXES = {
   'salute': 'salouté',  // v269 : atelier du 30 oct
   'samson': 'sansont',  // v269 : atelier du 30 oct
   'santa croce': 'Santa Crotché',  // v269 : atelier du 30 oct
-  'schifanoia': 'Skifanno-ya',  // v269 : atelier du 30 oct
-  'strozzi': 'strozzi',  // v269 : atelier du 30 oct
+  'schifanoia': 'Skifannôya',  // v403 : atelier du 22 déc 23:51 (écriture modifiée)
+  'strozzi': 'strotzzi',  // v403 : atelier du 22 déc 23:51 (écriture modifiée)
   'tate britain': 'Téte Britenn',  // v269 : atelier du 30 oct
-  'thomas ball': 'thomass boll',  // v269 : atelier du 30 oct
-  'tino di camaino': 'tino di kama-i-no',  // v269 : atelier du 30 oct
+  'thomas ball': 'thomas bwôle',  // v403 : atelier du 22 déc 23:51 (écriture modifiée)
+  'tino di camaino': 'tino di kama-ï-no',  // v403 : atelier du 22 déc 23:51 (écriture modifiée)
   'titien': 'TISSIEN',  // v269 : atelier du 30 oct
   'tretiakov': 'tré-tiakof',  // v269 : atelier du 30 oct
   'ursins': 'ûrsin',  // v269 : atelier du 30 oct
@@ -2569,8 +2576,8 @@ const PRONUNCIATION_FIXES = {
   'valmondois': 'valmondois',  // identité : sert de support aux écritures propres à certaines voix
   'werefkin': 'véréfkine',  // v269 : atelier du 30 oct
   // atelier 18 oct 16:13 : corrections de la table commune
-  'menabuoi': 'Ménabwo-y',  // v269 : atelier du 30 oct
-  'tino di camaino': 'tino di kama-i-no',  // v269 : atelier du 30 oct
+  'menabuoi': 'Ménabwôy',  // v403 : atelier du 22 déc 23:51 (écriture modifiée)
+  'tino di camaino': 'tino di kama-ï-no',  // v403 : atelier du 22 déc 23:51 (écriture modifiée)
   'werefkin': 'véréfkine',  // v269 : atelier du 30 oct
   'houston': 'Youstonne',
   // variantes accentuées (celles du texte) : l'atelier n'a gardé que la variante sans accent, on lui applique la même écriture validée
@@ -2622,7 +2629,7 @@ const PRONUNCIATION_FIXES = {
   'rogers': 'rogers',  // identité : support des écritures propres aux voix
   'vasari': 'vasari',  // identité : support des écritures propres aux voix
   'adam': 'Adan',  // v269 : atelier du 30 oct
-  'algardi': 'algardi',  // v269 : atelier du 30 oct
+  'algardi': 'Âl-gardi',  // v403 : atelier du 22 déc 23:51 (écriture modifiée)
   'alyscamps': 'Aliscant',  // v269 : atelier du 30 oct
   'angelico': 'Anddgéliko',  // v269 : atelier du 30 oct
   'arcimboldo': 'archimmeboldo',  // v269 : atelier du 30 oct
@@ -2638,7 +2645,7 @@ const PRONUNCIATION_FIXES = {
   'bocklin': 'beuklinne',  // v269 : atelier du 30 oct
   'borghese': 'borguêzze',  // v269 : atelier du 30 oct
   'brunelleschi': 'brounélleski',  // v269 : atelier du 30 oct
-  'buoninsegna': 'Bwonine-ségna',  // v269 : atelier du 30 oct
+  'buoninsegna': 'Bwoninneségna',  // v403 : atelier du 22 déc 23:51 (écriture modifiée)
   'ca\'d\'oro': 'ka\'dôro',  // v269 : atelier du 30 oct
   'ca\'rezzonico': 'ka\'rrétzzonico',  // v269 : atelier du 30 oct
   'caceres': 'Cassérèsse',  // v269 : atelier du 30 oct
@@ -2658,18 +2665,18 @@ const PRONUNCIATION_FIXES = {
   'duccio': 'Doutchio',  // v269 : atelier du 30 oct
   'edward burne-jones': 'Edward BeURNE-Jones',  // v269 : atelier du 30 oct
   'élément': 'élément',  // v269 : atelier du 30 oct
-  'emmaüs': 'émmaüs',  // v269 : atelier du 30 oct
+  'emmaüs': 'émaûs',  // v403 : atelier du 22 déc 23:51 (écriture modifiée)
   'epsom': 'éppsomm',  // v269 : atelier du 30 oct
   'escorial': 'Esskôrial',  // v269 : atelier du 30 oct
   'fiesole': 'fiésole',  // v269 : atelier du 30 oct
   'fine': 'Faillne',  // v269 : atelier du 30 oct
   'firenze': 'Firennzé',  // v269 : atelier du 30 oct
   'flaxman': 'flaksmane',  // v269 : atelier du 30 oct
-  'fountain': 'fonntaine',  // v269 : atelier du 30 oct
+  'fountain': 'fwaontène',  // v403 : atelier du 22 déc 23:51 (écriture modifiée)
   'francesca': 'Frantchésska',  // v269 : atelier du 30 oct
   'gattamelata': 'gattamélata',  // v269 : atelier du 30 oct
-  'gentile': 'djentilé',  // v269 : atelier du 30 oct
-  'gentileschi': 'djentilésski',  // v269 : atelier du 30 oct
+  'gentile': 'Génntilé',  // v403 : atelier du 22 déc 23:51 (écriture modifiée)
+  'gentileschi': 'djéntilésski',  // v403 : atelier du 22 déc 23:51 (écriture modifiée)
   'gian': 'djiane',  // v269 : atelier du 30 oct
   'gibson': 'gibssone',  // v269 : atelier du 30 oct
   'giobbe': 'djiobbé',  // v269 : atelier du 30 oct
@@ -2680,7 +2687,7 @@ const PRONUNCIATION_FIXES = {
   'institute of arts': 'Institute of Artz',  // v269 : atelier du 30 oct
   'jacopo': 'djiacopo',  // v269 : atelier du 30 oct
   'jason': 'Jazont',  // v269 : atelier du 30 oct
-  'jongkind': 'jonkinnd',  // v269 : atelier du 30 oct
+  'jongkind': 'jonkinde',  // v403 : atelier du 22 déc 23:51 (écriture modifiée)
   'juan de pareja': 'rouanne de paréra',  // v269 : atelier du 30 oct
   'jungle': 'junngle',  // v269 : atelier du 30 oct
   'kalf': 'kalfe',  // v269 : atelier du 30 oct
@@ -2695,19 +2702,19 @@ const PRONUNCIATION_FIXES = {
   'masaccio': 'mazatchio',  // v269 : atelier du 30 oct
   'mcneill': 'Macknil',  // v269 : atelier du 30 oct
   'melchiorre': 'melkioré',  // v269 : atelier du 30 oct
-  'menabuoi': 'Ménabwo-y',  // v269 : atelier du 30 oct
+  'menabuoi': 'Ménabwôy',  // v403 : atelier du 22 déc 23:51 (écriture modifiée)
   'méphistophélès': 'méfistofélesse',  // v269 : atelier du 30 oct
   'metropolitan': 'métropolitanne',  // v269 : atelier du 30 oct
   'mochi': 'môki',  // v269 : atelier du 30 oct
-  'mount': 'maount',  // v269 : atelier du 30 oct
+  'mount': 'maounnte',  // v403 : atelier du 22 déc 23:51 (écriture modifiée)
   'munch': 'mounq',  // v338 : atelier du 18 nov
   'neue': 'neuyeu',  // v269 : atelier du 30 oct
   'odilon': 'odilon',  // v269 : atelier du 30 oct
   'of art': 'off artte',  // v269 : atelier du 30 oct
   'orlov': 'orlof',  // v269 : atelier du 30 oct
-  'oxbow': 'oxbo',  // v269 : atelier du 30 oct
+  'oxbow': 'Oksse-bô',  // v403 : atelier du 22 déc 23:51 (écriture modifiée)
   'pajarito': 'pararrito',  // v269 : atelier du 30 oct
-  'pollaiolo': 'pollaïeuolo',  // v269 : atelier du 30 oct
+  'pollaiolo': 'pollaîyuolo',  // v403 : atelier du 22 déc 23:51 (écriture modifiée)
   'pollux': 'Pollux',  // v269 : atelier du 30 oct
   'poyer': 'Pôyé',  // v269 : atelier du 30 oct
   'raggi': 'râdji',  // v269 : atelier du 30 oct
@@ -2717,14 +2724,14 @@ const PRONUNCIATION_FIXES = {
   'salute': 'salouté',  // v269 : atelier du 30 oct
   'samson': 'sansont',  // v269 : atelier du 30 oct
   'santa croce': 'Santa Crotché',  // v269 : atelier du 30 oct
-  'schifanoia': 'Skifanno-ya',  // v269 : atelier du 30 oct
+  'schifanoia': 'Skifannôya',  // v403 : atelier du 22 déc 23:51 (écriture modifiée)
   'signoria': 'signorilla',  // v269 : atelier du 30 oct
   'singer sargent': 'sinngger sargente',  // v269 : atelier du 30 oct
   'slevogt': 'sléfokt',  // v269 : atelier du 30 oct
-  'strozzi': 'strozzi',  // v269 : atelier du 30 oct
+  'strozzi': 'strotzzi',  // v403 : atelier du 22 déc 23:51 (écriture modifiée)
   'tate britain': 'Téte Britenn',  // v269 : atelier du 30 oct
-  'thomas ball': 'thomass boll',  // v269 : atelier du 30 oct
-  'tino di camaino': 'tino di kama-i-no',  // v269 : atelier du 30 oct
+  'thomas ball': 'thomas bwôle',  // v403 : atelier du 22 déc 23:51 (écriture modifiée)
+  'tino di camaino': 'tino di kama-ï-no',  // v403 : atelier du 22 déc 23:51 (écriture modifiée)
   'titien': 'TISSIEN',  // v269 : atelier du 30 oct
   'tretiakov': 'tré-tiakof',  // v269 : atelier du 30 oct
   'troubetzkoi': 'troubetz-koye',  // v269 : atelier du 30 oct
@@ -3156,6 +3163,36 @@ const PRONUNCIATION_FIXES = {
   'songez-y': 'songézi',  // v393 : atelier du 13 déc 20:29
   'succinct': 'suxin',  // v393 : atelier du 13 déc 20:29
   'trampoline': 'tranpoline',  // v393 : atelier du 13 déc 20:29
+  // v403 : atelier du 22 déc 23:51 : nouveaux mots
+  'al-andalus': 'Al-Andalousse',  // v403 : atelier du 22 déc 23:51
+  'an': 'an',  // v403 : atelier du 22 déc 23:51
+  'assouan': 'assouant',  // v403 : atelier du 22 déc 23:51
+  'bellatores': 'bellatorèss',  // v403 : atelier du 22 déc 23:51
+  'caesar': 'kaésar',  // v403 : atelier du 22 déc 23:51
+  'ce1': 'c-e-1',  // v403 : atelier du 22 déc 23:51
+  'ce2': 'c-e-2',  // v403 : atelier du 22 déc 23:51
+  'co₂': 'c-o-2',  // v403 : atelier du 22 déc 23:51
+  'domestication': 'domesticassion',  // v403 : atelier du 22 déc 23:51
+  'euclide': 'euxclide',  // v403 : atelier du 22 déc 23:51
+  'fukushima': 'foukouchimâ',  // v403 : atelier du 22 déc 23:51
+  'hanap': 'hanapp',  // v403 : atelier du 22 déc 23:51
+  'hub': 'heub',  // v403 : atelier du 22 déc 23:51
+  'humanistes': 'umanistes',  // v403 : atelier du 22 déc 23:51
+  'ibben': 'ibène',  // v403 : atelier du 22 déc 23:51
+  'jésus-christ': 'Jésus-Chri',  // v403 : atelier du 22 déc 23:51
+  'laboratores': 'laboratorès',  // v403 : atelier du 22 déc 23:51
+  'mercator': 'merkâtor',  // v403 : atelier du 22 déc 23:51
+  'nogent': 'Nogeant',  // v403 : atelier du 22 déc 23:51
+  'oratores': 'oratorès',  // v403 : atelier du 22 déc 23:51
+  'ormuz': 'ormouz',  // v403 : atelier du 22 déc 23:51
+  'périclès': 'périclesse',  // v403 : atelier du 22 déc 23:51
+  'pnyx': 'pnikss',  // v403 : atelier du 22 déc 23:51
+  'richmond': 'richmonde',  // v403 : atelier du 22 déc 23:51
+  'rocinha': 'rociniâ',  // v403 : atelier du 22 déc 23:51
+  'roland-garros': 'roland-garosse',  // v403 : atelier du 22 déc 23:51
+  'simbel': 'simm-bel',  // v403 : atelier du 22 déc 23:51
+  'skeeter': 'skiteur',  // v403 : atelier du 22 déc 23:51
+  'vraquier': 'vraquié',  // v403 : atelier du 22 déc 23:51
 };
 // Corrections qui dépendent de la nationalité de l'artiste (ex. « Michael » se prononce à
 // l'anglaise pour un artiste anglais, mais pas pour un Michael allemand/autrichien/néerlandais).
@@ -3239,6 +3276,10 @@ const PHONE_PRONUNCIATION = {
   'ossian': 'ossyant',  // v360 : atelier du 7 déc 22:53
   'upsalla': 'üppsallâ',  // v360 : atelier du 7 déc 22:53
   'windsheim': '',  // v360 : atelier du 7 déc 22:53
+  // v403 : atelier du 22 déc 23:51 : nouveaux mots
+  'bellatores': 'bellatorès',  // v403 : atelier du 22 déc 23:51
+  'cents ans': 'sanzans',  // v403 : atelier du 22 déc 23:51
+  'indus': 'indusse',  // v403 : atelier du 22 déc 23:51
 };
 
 const PHONE_PRONUNCIATION_CA = {
@@ -3295,6 +3336,11 @@ const PHONE_PRONUNCIATION_CA = {
   'nœud': 'neud',  // v360 : atelier du 7 déc 22:53
   'ossian': 'ossyant',  // v360 : atelier du 7 déc 22:53
   'windsheim': '',  // v360 : atelier du 7 déc 22:53
+  // v403 : atelier du 22 déc 23:51 : nouveaux mots
+  'bellatores': 'bellatorès',  // v403 : atelier du 22 déc 23:51
+  'cents ans': 'sanzans',  // v403 : atelier du 22 déc 23:51
+  'indus': 'indusse',  // v403 : atelier du 22 déc 23:51
+  'jésus-christ': 'Jésus-Christ',  // v403 : atelier du 22 déc 23:51
 };
 
 const PHONE_VOICE_KEYS = ['français france', 'français canada'];
@@ -3396,7 +3442,6 @@ const PRONUNCIATION_BY_VOICE = {
     'ludgarde': 'lude-guarde',  // v280 : atelier du 5 nov
     'valle': 'vâlé',  // v280 : atelier du 5 nov
     'zwinger': 'tsvinne-guer',  // v280 : atelier du 5 nov
-    'algardi': 'âlgardi',  // v285 : atelier du 7 nov
     'annunziata': 'ânoune-tziatâ',  // v285 : atelier du 7 nov
     'bentivoglio': 'bentivolio',  // v285 : atelier du 7 nov
     'costanza': 'costantza',  // v285 : atelier du 7 nov
@@ -3471,6 +3516,11 @@ const PRONUNCIATION_BY_VOICE = {
   'mainfränkisches': 'maïnfrennkichesse',  // v360 : atelier du 7 déc 22:53
     // v393 : atelier du 13 déc 20:29 : nouveaux mots
     'oughtred': 'ortrendd',  // v393 : atelier du 13 déc 20:29
+    // v403 : atelier du 22 déc 23:51 : nouveaux mots
+    'an': 'han',  // v403 : atelier du 22 déc 23:51
+    'bellatores': 'bellatorès',  // v403 : atelier du 22 déc 23:51
+    'pnyx': 'nix',  // v403 : atelier du 22 déc 23:51
+    'simbel': 'simme-bel',  // v403 : atelier du 22 déc 23:51
   },
   'charline': {
   // v338 (atelier de prononciation, export du 7 déc 22:53) : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
@@ -3482,18 +3532,18 @@ const PRONUNCIATION_BY_VOICE = {
     'emmaüs': 'émaüsse',
     'epsom': 'épsomm',
     'gentile': 'Génntilé',
-    'giusto di menabuoi': 'djousto di ménabw-oï',  // v276 : atelier du 2 nov
+    'giusto di menabuoi': 'djousto di ménabwoille',  // v403 : atelier du 22 déc 23:51 (écriture modifiée)
     'jefferson': 'jeffersone',
     'jongkind': 'jonkinnde',
     'lescot': 'laisscot',
-    'menabuoi': 'Ménabwo-ylle',
+    'menabuoi': 'Ménabwo-y',  // v403 : atelier du 22 déc 23:51 (écriture modifiée)
     'pollaiolo': '',
     'schifanoia': 'Skifannôya',
     'singer sargent': 'singer sargente',
     'tate britain': 'Tête Britenn',
     'tino di camaino': 'tino di kama-ï-no',
     'venise': 'Venize',
-    'werefkin': 'vérefkine',
+    'werefkin': 'weréfkine',  // v403 : atelier du 22 déc 23:51 (écriture modifiée)
     'noli me tangere': 'nôli mé tangéré',  // v274 : atelier du 1er nov
     'burgoyne': 'bér-gogne',  // v280 : atelier du 5 nov
     'zwinger': 'tsvinn-guer',  // v280 : atelier du 5 nov
@@ -3503,6 +3553,8 @@ const PRONUNCIATION_BY_VOICE = {
     'mrs.': 'miss-izz',  // v303 : atelier du 12 nov
     'mrs': 'miss-izz',  // v303 : atelier du 12 nov
 
+    // v403 : atelier du 22 déc 23:51 : nouveaux mots
+    'euclide': 'euclide',  // v403 : atelier du 22 déc 23:51
   },
   'julie': {
     // v393 : atelier du 13 déc 20:29 : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
@@ -3598,7 +3650,6 @@ const PRONUNCIATION_BY_VOICE = {
     'ludgarde': 'lude-guarde',  // v280 : atelier du 5 nov
     'valle': 'vâlé',  // v280 : atelier du 5 nov
     'zwinger': 'tsvinne-guer',  // v280 : atelier du 5 nov
-    'algardi': 'âlgardi',  // v285 : atelier du 7 nov
     'annunziata': 'ânoune-tziattâ',  // v285 : atelier du 7 nov
     'bentivoglio': 'bentivolio',  // v285 : atelier du 7 nov
     'costanza': 'costantza',  // v285 : atelier du 7 nov
@@ -3671,6 +3722,11 @@ const PRONUNCIATION_BY_VOICE = {
   'mainfränkisches': 'maïnfrennkichesse',  // v360 : atelier du 7 déc 22:53
     // v393 : atelier du 13 déc 20:29 : nouveaux mots
     'oughtred': 'ortrendd',  // v393 : atelier du 13 déc 20:29
+    // v403 : atelier du 22 déc 23:51 : nouveaux mots
+    'an': 'han',  // v403 : atelier du 22 déc 23:51
+    'bellatores': 'bellatorès',  // v403 : atelier du 22 déc 23:51
+    'pnyx': 'nikss',  // v403 : atelier du 22 déc 23:51
+    'simbel': 'simme-bel',  // v403 : atelier du 22 déc 23:51
   },
   'paul': {
     // v393 : atelier du 13 déc 20:29 : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
@@ -3762,7 +3818,6 @@ const PRONUNCIATION_BY_VOICE = {
     'ludgarde': 'lude-guarde',  // v280 : atelier du 5 nov
     'valle': 'vâlé',  // v280 : atelier du 5 nov
     'zwinger': 'tsvinne-guer',  // v280 : atelier du 5 nov
-    'algardi': 'âlgardi',  // v285 : atelier du 7 nov
     'annunziata': 'ânoune-tziattâ',  // v285 : atelier du 7 nov
     'bentivoglio': 'bentivolio',  // v285 : atelier du 7 nov
     'costanza': 'costantza',  // v285 : atelier du 7 nov
@@ -3834,6 +3889,11 @@ const PRONUNCIATION_BY_VOICE = {
   'mainfränkisches': 'maïnfrennkichesse',  // v360 : atelier du 7 déc 22:53
     // v393 : atelier du 13 déc 20:29 : nouveaux mots
     'oughtred': 'ortrendd',  // v393 : atelier du 13 déc 20:29
+    // v403 : atelier du 22 déc 23:51 : nouveaux mots
+    'an': 'han',  // v403 : atelier du 22 déc 23:51
+    'bellatores': 'bellatorès',  // v403 : atelier du 22 déc 23:51
+    'pnyx': 'nikss',  // v403 : atelier du 22 déc 23:51
+    'simbel': 'simme-bel',  // v403 : atelier du 22 déc 23:51
   },
   'gerard': {
   // v338 (atelier de prononciation, export du 7 déc 22:53) : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
@@ -3855,6 +3915,9 @@ const PRONUNCIATION_BY_VOICE = {
     'mrs.': 'miss-izz',  // v303 : atelier du 12 nov
     'mrs': 'miss-izz',  // v303 : atelier du 12 nov
 
+    // v403 : atelier du 22 déc 23:51 : nouveaux mots
+    'ce1': 'c-e1',  // v403 : atelier du 22 déc 23:51
+    'euclide': 'euclide',  // v403 : atelier du 22 déc 23:51
   },
   'sylvie': {
     'giusto di menabuoi': 'djousto di ménabw-oy',  // v276 : atelier du 2 nov
@@ -3872,6 +3935,8 @@ const PRONUNCIATION_BY_VOICE = {
     'burgoyne': 'bér-gogne',  // v280 : atelier du 5 nov
     // v288 (atelier de prononciation, export du 10 nov 09:32) : nouveaux mots pour cette voix.
     'southampton': 'saowf-hamp-tonn',  // v288 : atelier du 10 nov
+    // v403 : atelier du 22 déc 23:51 : nouveaux mots
+    'euclide': 'euclide',  // v403 : atelier du 22 déc 23:51
   },
   'jean': {
     'giusto di menabuoi': 'djousto di ménabw-oy',  // v276 : atelier du 2 nov
@@ -3889,6 +3954,9 @@ const PRONUNCIATION_BY_VOICE = {
     'annunziata': 'ânoune-tziattâ',  // v285 : atelier du 7 nov
     // v288 (atelier de prononciation, export du 10 nov 09:32) : nouveaux mots pour cette voix.
     'southampton': 'saowf-hamp-tonn',  // v288 : atelier du 10 nov
+    // v403 : atelier du 22 déc 23:51 : nouveaux mots
+    'al-andalus': 'Al-Andalus',  // v403 : atelier du 22 déc 23:51
+    'euclide': 'euclide',  // v403 : atelier du 22 déc 23:51
   },
   'antoine': {
     'giusto di menabuoi': 'djousto di ménabw-oy',  // v276 : atelier du 2 nov
@@ -3903,6 +3971,8 @@ const PRONUNCIATION_BY_VOICE = {
     'singer sargent': 'singer sargente',
     'venise': 'Venîz',
     'werefkin': 'vérefkine',
+    // v403 : atelier du 22 déc 23:51 : nouveaux mots
+    'euclide': 'euclide',  // v403 : atelier du 22 déc 23:51
   },
   'thierry': {
     'giusto di menabuoi': 'djousto di ménabw-oy',  // v276 : atelier du 2 nov
@@ -3917,6 +3987,8 @@ const PRONUNCIATION_BY_VOICE = {
     'singer sargent': 'singer sargente',
     'venise': 'Venîz',
     'werefkin': 'vérefkine',
+    // v403 : atelier du 22 déc 23:51 : nouveaux mots
+    'euclide': 'euclide',  // v403 : atelier du 22 déc 23:51
   },
   'denise': {
     // v269 : atelier du 30 oct 22:18 : table complète de la voix (remplace les écritures précédentes) ; les écritures « conservées » sont absentes de l'export.
@@ -3930,6 +4002,8 @@ const PRONUNCIATION_BY_VOICE = {
     'singer sargent': 'singer sargente',
     'venise': 'Venîz',
     'werefkin': 'vérefkine',
+    // v403 : atelier du 22 déc 23:51 : nouveaux mots
+    'euclide': 'euclide',  // v403 : atelier du 22 déc 23:51
   },
   'henri': {
     // v269 : atelier du 30 oct 22:18 : table complète de la voix (remplace les écritures précédentes) ; les écritures « conservées » sont absentes de l'export.
@@ -3945,6 +4019,8 @@ const PRONUNCIATION_BY_VOICE = {
     'werefkin': 'vérefkine',
   // v338 (atelier de prononciation, export du 18 nov 09:09) : nouveaux mots pour cette voix / table commune.
   'jongkind': 'jon-kinde',  // v338 : atelier du 18 nov
+    // v403 : atelier du 22 déc 23:51 : nouveaux mots
+    'euclide': 'euclide',  // v403 : atelier du 22 déc 23:51
   },
   'ariane': {
   // v338 (atelier de prononciation, export du 7 déc 22:53) : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
@@ -3966,6 +4042,8 @@ const PRONUNCIATION_BY_VOICE = {
 
   // v338 (atelier de prononciation, export du 28 nov 23:54) : nouveaux mots pour cette voix / table commune.
   'atheneum': 'athénéhomm',  // v346 : atelier du 28 nov
+    // v403 : atelier du 22 déc 23:51 : nouveaux mots
+    'euclide': 'euclide',  // v403 : atelier du 22 déc 23:51
   },
   'fabrice': {
   // v338 (atelier de prononciation, export du 7 déc 22:53) : nouvelles expressions de plusieurs mots, placées AVANT les mots seuls
@@ -3986,6 +4064,8 @@ const PRONUNCIATION_BY_VOICE = {
     'mrs.': 'miss-izz',  // v303 : atelier du 12 nov
     'mrs': 'miss-izz',  // v303 : atelier du 12 nov
 
+    // v403 : atelier du 22 déc 23:51 : nouveaux mots
+    'euclide': 'euclide',  // v403 : atelier du 22 déc 23:51
   },
   'vivienne': {
     // v269 : atelier du 30 oct 22:18 : table complète de la voix (remplace les écritures précédentes) ; les écritures « conservées » sont absentes de l'export.
@@ -4026,6 +4106,8 @@ const PRONUNCIATION_BY_VOICE = {
   'poison': 'pwason',  // v341 : atelier du 23 nov
   // v338 (atelier de prononciation, export du 30 nov 23:03) : nouveaux mots pour cette voix / table commune.
   'mordaunt': 'mordént',  // v349 : atelier du 30 nov
+    // v403 : atelier du 22 déc 23:51 : nouveaux mots
+    'euclide': 'euclide',  // v403 : atelier du 22 déc 23:51
   },
   'rémy': {
     // v269 : atelier du 30 oct 22:18 : table complète de la voix (remplace les écritures précédentes) ; les écritures « conservées » sont absentes de l'export.
@@ -4066,6 +4148,8 @@ const PRONUNCIATION_BY_VOICE = {
   'poison': 'pwason',  // v341 : atelier du 23 nov
   // v338 (atelier de prononciation, export du 30 nov 23:03) : nouveaux mots pour cette voix / table commune.
   'mordaunt': 'mordént',  // v349 : atelier du 30 nov
+    // v403 : atelier du 22 déc 23:51 : nouveaux mots
+    'euclide': 'euclide',  // v403 : atelier du 22 déc 23:51
   },
   'eloise': {
     'cassai': 'casaille',  // v319 : atelier du 14 nov
@@ -4083,6 +4167,8 @@ const PRONUNCIATION_BY_VOICE = {
   // v338 (atelier de prononciation, export du 23 nov 14:01) : nouveaux mots pour cette voix / table commune.
   'danae': 'dâna-héé',  // v341 : atelier du 23 nov
   'montañés': 'mont',  // v341 : atelier du 23 nov
+    // v403 : atelier du 22 déc 23:51 : nouveaux mots
+    'euclide': 'euclide',  // v403 : atelier du 22 déc 23:51
   },
 };
 function currentPronunciationOverrides() {
